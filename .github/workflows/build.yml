@@ -143,6 +143,7 @@ jobs:
 
           dependencies {
             implementation 'com.google.android.gms:play-services-ads:23.2.0'
+            implementation 'androidx.core:core-ktx:1.8.0'
           }
           X
 
@@ -152,6 +153,7 @@ jobs:
 
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+            <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
             <application
               android:label="@string/app_name"
@@ -173,6 +175,16 @@ jobs:
                   <category android:name="android.intent.category.LAUNCHER" />
                 </intent-filter>
               </activity>
+
+              <provider
+                android:name="androidx.core.content.FileProvider"
+                android:authorities="${applicationId}.fileprovider"
+                android:exported="false"
+                android:grantUriPermissions="true">
+                <meta-data
+                  android:name="android.support.FILE_PROVIDER_PATHS"
+                  android:resource="@xml/file_paths" />
+              </provider>
             </application>
           </manifest>
           X
@@ -184,33 +196,57 @@ jobs:
           </resources>
           X
 
+          mkdir -p app/src/main/res/xml
+          cat > app/src/main/res/xml/file_paths.xml <<'X'
+          <?xml version="1.0" encoding="utf-8"?>
+          <paths>
+            <cache-path name="cache" path="." />
+            <files-path name="files" path="." />
+          </paths>
+          X
+
           cat > app/src/main/java/com/memy/cash/MainActivity.kt <<'X'
           package com.memy.cash
 
           import android.app.Activity
           import android.content.Intent
           import android.net.Uri
+          import android.os.Build
           import android.os.Bundle
+          import android.provider.Settings
           import android.view.ViewGroup
           import android.webkit.DownloadListener
+          import android.webkit.JavascriptInterface
           import android.webkit.WebResourceRequest
           import android.webkit.WebSettings
           import android.webkit.WebView
           import android.webkit.WebViewClient
           import android.widget.LinearLayout
+          import android.widget.Toast
+          import androidx.core.content.FileProvider
           import com.google.android.gms.ads.AdRequest
           import com.google.android.gms.ads.AdSize
           import com.google.android.gms.ads.AdView
           import com.google.android.gms.ads.MobileAds
+          import java.io.File
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.security.MessageDigest
 
           class MainActivity : Activity() {
 
               private lateinit var web: WebView
+              private val wwwDir: File by lazy { File(filesDir, "www") }
+              private val liveFile: File by lazy { File(wwwDir, "index.html") }
+              private val candFile: File by lazy { File(wwwDir, "index.new") }
+              private val triesFile: File by lazy { File(wwwDir, "tries") }
 
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
 
                   MobileAds.initialize(this) {}
+
+                  try { wwwDir.mkdirs() } catch (e: Exception) {}
 
                   val root = LinearLayout(this)
                   root.orientation = LinearLayout.VERTICAL
@@ -242,7 +278,10 @@ jobs:
                       if (url != null && url.isNotEmpty()) openOutside(Uri.parse(url))
                   })
 
-                  web.loadUrl("file:///android_asset/index.html")
+                  web.addJavascriptInterface(InstallBridge(), "MCInstall")
+                  web.addJavascriptInterface(ContentLoader(), "MCLoader")
+
+                  web.loadUrl(startUrl())
 
                   root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
@@ -254,6 +293,180 @@ jobs:
                   root.addView(adView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
                   setContentView(root)
+              }
+
+              // ---------- which copy of the app to run ----------
+              private fun startUrl(): String {
+                  return try {
+                      if (candFile.exists()) {
+                          val tries = if (triesFile.exists()) (triesFile.readText().trim().toIntOrNull() ?: 0) else 0
+                          if (tries >= 1) {
+                              // the candidate never reported ready: roll back to the known good copy
+                              candFile.delete()
+                              triesFile.delete()
+                              if (liveFile.exists()) "file://" + liveFile.absolutePath else "file:///android_asset/index.html"
+                          } else {
+                              triesFile.writeText("1")
+                              "file://" + candFile.absolutePath
+                          }
+                      } else if (liveFile.exists()) {
+                          "file://" + liveFile.absolutePath
+                      } else {
+                          "file:///android_asset/index.html"
+                      }
+                  } catch (e: Exception) {
+                      "file:///android_asset/index.html"
+                  }
+              }
+
+              private fun currentBytes(): ByteArray? {
+                  return try {
+                      when {
+                          candFile.exists() && triesFile.exists() -> candFile.readBytes()
+                          liveFile.exists() -> liveFile.readBytes()
+                          else -> assets.open("index.html").readBytes()
+                      }
+                  } catch (e: Exception) { null }
+              }
+
+              private fun sha256(b: ByteArray): String {
+                  val d = MessageDigest.getInstance("SHA-256").digest(b)
+                  val sb = StringBuilder()
+                  for (x in d) sb.append(String.format("%02x", x))
+                  return sb.toString()
+              }
+
+              inner class ContentLoader {
+                  @JavascriptInterface
+                  fun sha(): String {
+                      val b = currentBytes() ?: return ""
+                      return try { sha256(b) } catch (e: Exception) { "" }
+                  }
+
+                  @JavascriptInterface
+                  fun save(html: String, expectSha: String): Boolean {
+                      return try {
+                          val bytes = html.toByteArray(Charsets.UTF_8)
+                          if (bytes.size < 20000) return false
+                          if (expectSha.isNotEmpty() && !sha256(bytes).equals(expectSha, true)) return false
+                          wwwDir.mkdirs()
+                          candFile.writeText(html)
+                          triesFile.writeText("0")
+                          true
+                      } catch (e: Exception) { false }
+                  }
+
+                  @JavascriptInterface
+                  fun ready() {
+                      runOnUiThread {
+                          try {
+                              if (candFile.exists()) {
+                                  if (liveFile.exists()) liveFile.delete()
+                                  candFile.renameTo(liveFile)
+                              }
+                              triesFile.delete()
+                          } catch (e: Exception) {}
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun reload() {
+                      runOnUiThread { web.reload() }
+                  }
+              }
+
+              // ---------- in-app APK install ----------
+              inner class InstallBridge {
+                  @Suppress("DEPRECATION")
+                  @JavascriptInterface
+                  fun versionCode(): Int {
+                      return try {
+                          if (Build.VERSION.SDK_INT >= 28) packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
+                          else packageManager.getPackageInfo(packageName, 0).versionCode
+                      } catch (e: Exception) { 0 }
+                  }
+
+                  @JavascriptInterface
+                  fun canInstall(): Boolean {
+                      return try {
+                          if (Build.VERSION.SDK_INT >= 26) packageManager.canRequestPackageInstalls() else true
+                      } catch (e: Exception) { true }
+                  }
+
+                  @JavascriptInterface
+                  fun openInstallSettings() {
+                      runOnUiThread {
+                          try {
+                              if (Build.VERSION.SDK_INT >= 26) {
+                                  startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                                  toast("اسمح للبرنامج إنه يثبّت تحديثاته")
+                              }
+                          } catch (e: Exception) {
+                              toast("افتح إعدادات الجهاز واسمح بالتثبيت للبرنامج")
+                          }
+                      }
+                  }
+
+                  @JavascriptInterface
+                  fun install(url: String, expectSha: String) {
+                      Thread {
+                          var ok = false
+                          var msg = ""
+                          try {
+                              val f = File(cacheDir, "update.apk")
+                              if (f.exists()) f.delete()
+                              val c = URL(url).openConnection() as HttpURLConnection
+                              c.connectTimeout = 20000
+                              c.readTimeout = 90000
+                              c.instanceFollowRedirects = true
+                              c.inputStream.use { input -> f.outputStream().use { out -> input.copyTo(out) } }
+                              ok = f.length() > 100000L
+                              if (ok && expectSha.isNotEmpty()) {
+                                  ok = sha256(f.readBytes()).equals(expectSha, true)
+                              }
+                              if (!ok) {
+                                  f.delete()
+                                  msg = "الملف اللي نزل مش سليم"
+                              } else {
+                                  runOnUiThread { launchInstaller(f) }
+                              }
+                          } catch (e: Exception) {
+                              ok = false
+                              msg = "مش عارف أنزّل التحديث — اتأكد من النت"
+                          }
+                          val o = ok
+                          val m = msg
+                          runOnUiThread {
+                              web.evaluateJavascript("window.MCUpdDone&&MCUpdDone(" + o + "," + jsStr(m) + ")", null)
+                          }
+                      }.start()
+                  }
+              }
+
+              private fun jsStr(s: String): String {
+                  val e = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
+                  return "\"" + e + "\""
+              }
+
+              private fun launchInstaller(f: File) {
+                  try {
+                      if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                          toast("اسمح للبرنامج إنه يثبّت تحديثاته")
+                          startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+                          return
+                      }
+                      val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
+                      val i = Intent(Intent.ACTION_VIEW)
+                      i.setDataAndType(uri, "application/vnd.android.package-archive")
+                      i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+                      startActivity(i)
+                  } catch (e: Exception) {
+                      toast("مش عارف أفتح المثبّت — جرّب من جديد")
+                  }
+              }
+
+              private fun toast(s: String) {
+                  try { Toast.makeText(this, s, Toast.LENGTH_LONG).show() } catch (e: Exception) {}
               }
 
               private fun openOutside(u: Uri): Boolean {
@@ -277,8 +490,19 @@ jobs:
                   }
               }
           }
-
           X
+
+          python3 - <<'PY'
+          import re,os
+          v=os.environ.get('VERSION_NAME','1.1.0')
+          s=open('index.html',encoding='utf-8').read()
+          s2=re.sub(r"var APP_VER='[^']*'", "var APP_VER='%s'" % v, s, count=1)
+          if s2!=s:
+              open('index.html','w',encoding='utf-8').write(s2)
+              print('APP_VER ->',v)
+          else:
+              print('APP_VER pattern not found')
+          PY
 
           cp index.html app/src/main/assets/index.html
           ls -la app/src/main/assets/
@@ -532,4 +756,26 @@ jobs:
           cp dist/MemyCash-latest.apk ./MemyCash-latest.apk
           git add MemyCash-latest.apk
           git commit -m "APK جديد $(date +%Y-%m-%d) [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: 12) version.json (مصدر الحقيقة للتحديث جوه التطبيق)
+        continue-on-error: true
+        run: |
+          set -e
+          CODE=$(( 1000 + ${{ github.run_number }} ))
+          V="${{ env.VERSION_NAME }}"
+          APK_SHA=$(sha256sum dist/MemyCash-1.1.0.apk | cut -d' ' -f1)
+          HTML_SHA=$(sha256sum index.html | cut -d' ' -f1)
+          APK_URL="https://${{ github.repository_owner }}.github.io/memy-cash/MemyCash-latest.apk"
+          python3 - "$CODE" "$V" "$APK_SHA" "$HTML_SHA" "$APK_URL" <<'PY'
+          import json,sys
+          code,v,apk_sha,html_sha,apk_url=sys.argv[1:6]
+          data={"v":v,"code":int(code),"apk":apk_url,"sha256":apk_sha,
+                "html_sha256":html_sha,
+                "notes":["تحديث شريط التابات: البيع في النص","شاشة المزيد: المساعد والتقارير والإعدادات","نسخة احتياطية واسترجاع"]}
+          open('version.json','w',encoding='utf-8').write(json.dumps(data,ensure_ascii=False,indent=1))
+          print(json.dumps(data,ensure_ascii=False))
+          PY
+          git add version.json index.html || true
+          git commit -m "version.json $V (code $CODE) [skip ci]" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
