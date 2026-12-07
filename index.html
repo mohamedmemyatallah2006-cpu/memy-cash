@@ -130,6 +130,19 @@ input,select{font-family:inherit;font-size:16px;color:inherit}
 .stat.on .sk{display:block}
 .frow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:8px 11px;margin:-2px 0 10px;font-size:12px;font-weight:700;color:var(--muted)}
 .frow i{font-style:normal;color:var(--teal);text-decoration:underline;cursor:pointer;font-weight:800}
+body.admin #sheet.open{display:block!important}
+.citem .mini.dots{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:11px;background:#FDFAF4;color:#3C4A45}
+.mrow{display:flex;align-items:center;gap:11px;width:100%;background:#FDFAF4;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;font-weight:800;color:#22332D;text-align:right;cursor:pointer;font-family:inherit}
+.mrow:active{transform:scale(.99)}
+.mrow .ibtn{width:32px;height:32px;background:var(--mint);color:var(--teal);display:grid;place-items:center}
+.mrow .grow{flex:1;min-width:0;text-align:right}
+.mrow small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
+.mrow.danger{background:#FDF3F1;border-color:#F6D7D1;color:#A8321F}
+.mrow.danger .ibtn{background:#FDE7E4;color:#A8321F}
+.msub{font-size:11.5px;color:var(--muted);font-weight:700;margin:-8px 0 12px;word-break:break-all;font-family:ui-monospace,monospace;direction:ltr;text-align:right}
+.mconfirm{background:#FDF3F1;border:1.5px solid #F6D7D1;border-radius:16px;padding:12px;margin-bottom:12px}
+.mconfirm b{display:block;font-size:14px;font-weight:900;color:#A8321F;margin-bottom:5px}
+.mconfirm p{margin:0;font-size:12px;color:#7A4A40;line-height:1.65}
 .bar{height:7px;border-radius:99px;background:#EFE7D8;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#17A187,#0E6B5B)}
 
@@ -1338,7 +1351,7 @@ var LIC_SECRET='memy-cash-lic-v1-9F3KQ7ZP-4T8N';
 var LIC_EPOCH=Date.UTC(2024,0,1);
 var LIC_ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var DAYMS=86400000,OWNER_WA='201011703980';
-var admDraft={name:'',months:3},admLast=null,admFilter='all',lowFilter='all';
+var admDraft={name:'',months:3},admLast=null,admFilter='all',lowFilter='all',admMenu=null,admEditMonths=null,admEditName=null;
 
 function rotr(x,n){return (x>>>n)|(x<<(32-n));}
 var K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -1752,8 +1765,10 @@ function renderAdmin(){
         '<div class="grow"><div class="rname">'+esc(c.name)+'</div><div class="rmeta">'+esc(c.code)+'</div></div>'+
         pill+'</div>'+
         '<div class="ci-actions"><span class="date">'+(exp<now?'خلص ':'لحد ')+dstr(exp)+'</span>'+
-        '<button class="mini" data-renew="'+c.serial+'">تجديد</button>'+
-        '<button class="mini danger" data-off="'+c.serial+'">'+(c.disabled?'تشغيل':'إيقاف')+'</button></div></div>';
+        '<button class="mini dots" data-menu="'+c.serial+'" aria-label="خيارات الكود">'+
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+
+        '<circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>'+
+        '</svg></button></div></div>';
     });
   }
   h+='<div class="note" style="margin-top:12px">الإيقاف والتجديد من هنا بيأثروا على الجهاز ده بس. البرنامج شغال أوفلاين، فمفيش سيرفر يبلّغ محل تاني.</div>';
@@ -1789,6 +1804,129 @@ function admToggle(serial){
   var L=licStore();
   if(L&&L.code===c.code){L.disabled=!!c.disabled;licSave(L)}
   renderAdmin();toast(c.disabled?'اتوقف':'اتشغّل');
+}
+
+/* ---------- منيو الكود ---------- */
+function normCode(s){return String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'')}
+function canonCode(s){
+  var r=normCode(s);if(r.indexOf('MEMY')===0)r=r.slice(4);
+  return 'MEMY-'+r.slice(0,4)+'-'+r.slice(4,8)+'-'+r.slice(8,12)+'-'+r.slice(12,16)+'-'+
+    r.slice(16,20)+'-'+r.slice(20,24)+'-'+r.slice(24,28)+'-'+r.slice(28,32);
+}
+function admPick(serial){
+  var A=admState(),c=null;
+  A.codes.forEach(function(x){if(String(x.serial)===String(serial))c=x});
+  return c?{A:A,c:c}:null;
+}
+function admMenuOpen(serial){
+  var p=admPick(serial);if(!p)return;
+  var c=p.c;admMenu=c.serial;admEditMonths=c.months||1;admEditName=null;
+  var h='<h3>خيارات الكود</h3>'+
+    '<div class="msub">'+esc(c.name)+' · '+esc(c.code)+'</div>'+
+    '<button class="mrow" data-medit="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-edit"/></svg></span>'+
+    '<span class="grow">تعديل البيانات<small>اسم المحل والمدة</small></span></button>'+
+    '<button class="mrow" data-mcode="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-gear"/></svg></span>'+
+    '<span class="grow">تعديل الكود<small>تغيير نص الكود نفسه</small></span></button>'+
+    '<button class="mrow" data-mtoggle="1"><span class="ibtn"><svg width="16" height="16"><use href="#'+(c.disabled?'i-check':'i-x')+'"/></svg></span>'+
+    '<span class="grow">'+(c.disabled?'تشغيل الكود':'إيقاف الكود')+'<small>'+(c.disabled?'يرجع يشتغل على الجهاز':'بيوقف الشغل لحد ما ترجّعه')+'</small></span></button>'+
+    '<button class="mrow" data-mrenew="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-plus"/></svg></span>'+
+    '<span class="grow">تجديد<small>'+durLabel(c.months||1)+' كمان من تاريخ الانتهاء</small></span></button>'+
+    '<button class="mrow danger" data-mdel="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-trash"/></svg></span>'+
+    '<span class="grow">حذف الكود<small>بيسأل قبل الحذف</small></span></button>';
+  openSheet(h,'codeMenu');
+}
+function admEditDataSheet(){
+  var p=admPick(admMenu);if(!p)return;
+  var c=p.c;
+  var nm=(admEditName===null||admEditName===undefined)?c.name:admEditName;
+  var h='<h3>تعديل البيانات</h3>'+
+    '<div class="msub">'+esc(c.code)+'</div>'+
+    '<div class="field"><label>اسم المحل</label>'+
+    '<input id="medName" value="'+esc(nm)+'" maxlength="16" placeholder="اسم المحل">'+
+    '<div class="hint">الاسم بيتحفظ جوه الكود، فهيتعمل كود جديد بعد الحفظ.</div></div>'+
+    '<label class="albl">المدة</label><div class="durchips">'+
+    [1,3,6,12].map(function(m){
+      return '<span data-medmonths="'+m+'" class="'+((admEditMonths||c.months||1)===m?'on':'')+'">'+durLabel(m)+'</span>';
+    }).join('')+'</div>'+
+    '<div class="hint" style="font-size:11px;color:var(--muted);margin-top:7px">لو غيّرت المدة، المدة الجديدة بتبدأ من النهاردة.</div>'+
+    '<div class="lk-msg" id="medMsg"></div>'+
+    '<button class="btn" style="width:100%;margin-top:10px" id="medSave">'+
+    '<svg width="17" height="17"><use href="#i-check"/></svg> حفظ</button>';
+  openSheet(h,'codeEditData');
+}
+function admEditCodeSheet(){
+  var p=admPick(admMenu);if(!p)return;
+  var c=p.c;
+  var h='<h3>تعديل الكود</h3>'+
+    '<div class="field"><label>الكود</label>'+
+    '<input id="mecIn" class="lk-mono" value="'+esc(c.code)+'" autocomplete="off" spellcheck="false" '+
+    'placeholder="MEMY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">'+
+    '<div class="hint">لازم كود صحيح كامل. الاسم والمدة بيروحوا مع الكود.</div></div>'+
+    '<div class="lk-msg" id="mecMsg"></div>'+
+    '<button class="btn" style="width:100%;margin-top:10px" id="mecSave">'+
+    '<svg width="17" height="17"><use href="#i-check"/></svg> حفظ الكود</button>';
+  openSheet(h,'codeEditCode');
+}
+function admDeleteSheet(){
+  var p=admPick(admMenu);if(!p)return;
+  var c=p.c;
+  var h='<h3>حذف الكود</h3>'+
+    '<div class="mconfirm"><b>متأكد؟</b><p>هتحذف كود «'+esc(c.name)+'» نهائي ومش هينفع ترجّعه. '+
+    'المحل هيفضل شغال بالكود اللي عنده لحد ما مدته تخلص.</p></div>'+
+    '<button class="btn danger" style="width:100%" id="mdelOk">'+
+    '<svg width="17" height="17"><use href="#i-trash"/></svg> أيوه، احذف</button>'+
+    '<button class="btn ghost" style="width:100%;margin-top:9px" id="mdelNo">إلغاء</button>';
+  openSheet(h,'codeDelete');
+}
+function admSaveData(){
+  var p=admPick(admMenu);if(!p)return;
+  var A=p.A,c=p.c,msg=$('#medMsg');
+  var name=($('#medName').value||'').trim();
+  if(!name){msg.textContent='اكتب اسم المحل';return}
+  var months=admEditMonths||c.months||1;
+  var oldCode=c.code;
+  if(months!==(c.months||1))c.expDay=dayFromTs(addMonthsUTC(months,Date.now()));
+  c.months=months;c.name=name;
+  c.code=licMake(c.months,c.expDay,c.serial,c.name);
+  c.at=Date.now();
+  admSave(A);
+  var L=licStore();
+  if(L&&L.code===oldCode){L.code=c.code;L.name=c.name;L.expDay=c.expDay;L.months=c.months;licSave(L)}
+  admLast={code:c.code};admEditName=null;
+  closeSheet();renderAdmin();toast('اتحفظت البيانات');
+}
+function admSaveCode(){
+  var p=admPick(admMenu);if(!p)return;
+  var A=p.A,c=p.c,msg=$('#mecMsg');
+  var raw=($('#mecIn').value||'').trim();
+  if(!raw){msg.textContent='اكتب الكود';return}
+  var par=licParse(raw);
+  if(!par){msg.textContent='الكود مش صح. لازم كود كامل 44 حرف زي اللي البرنامج بيطلعه';return}
+  var canon=canonCode(raw),dup=false;
+  A.codes.forEach(function(x){if(x!==c&&normCode(x.code)===normCode(canon))dup=true});
+  if(dup){msg.textContent='الكود ده مستخدم في كود تاني';return}
+  var oldCode=c.code;
+  c.code=canon;
+  if(par.name)c.name=par.name;
+  c.months=par.months;c.expDay=par.expDay;
+  var taken=false;
+  A.codes.forEach(function(x){if(x!==c&&Number(x.serial)===Number(par.serial))taken=true});
+  if(!taken)c.serial=par.serial;
+  c.at=Date.now();
+  admSave(A);
+  var L=licStore();
+  if(L&&L.code===oldCode){L.code=c.code;L.name=c.name;L.expDay=c.expDay;L.months=c.months;licSave(L)}
+  admLast={code:c.code};
+  closeSheet();renderAdmin();toast('اتحفظ الكود');
+}
+function admDelete(){
+  var p=admPick(admMenu);if(!p)return;
+  var A=p.A,c=p.c,idx=-1;
+  A.codes.forEach(function(x,i){if(String(x.serial)===String(c.serial))idx=i});
+  if(idx<0)return;
+  A.codes.splice(idx,1);
+  admSave(A);
+  closeSheet();renderAdmin();toast('اتحذف الكود');
 }
 function copyText(txt,okMsg){
   var done=function(){toast(okMsg||'اتنسخ')};
@@ -1827,6 +1965,20 @@ document.addEventListener('click',function(e){
   var lst=upTo(t,'[data-lowstat]');
   if(lst){var lv=lst.getAttribute('data-lowstat');lowFilter=(lowFilter===lv?'all':lv);
     renderLow();return}
+  var mnb=upTo(t,'[data-menu]');
+  if(mnb){admMenuOpen(mnb.getAttribute('data-menu'));return}
+  if(upTo(t,'[data-medit]')){admEditName=null;admEditDataSheet();return}
+  if(upTo(t,'[data-mcode]')){admEditCodeSheet();return}
+  if(upTo(t,'[data-mtoggle]')){admToggle(admMenu);closeSheet();return}
+  if(upTo(t,'[data-mrenew]')){admRenew(admMenu);closeSheet();return}
+  if(upTo(t,'[data-mdel]')){admDeleteSheet();return}
+  var mmo=upTo(t,'[data-medmonths]');
+  if(mmo){var nmi=$('#medName');if(nmi)admEditName=nmi.value;
+    admEditMonths=Number(mmo.getAttribute('data-medmonths'));admEditDataSheet();return}
+  if(upTo(t,'#medSave')){admSaveData();return}
+  if(upTo(t,'#mecSave')){admSaveCode();return}
+  if(upTo(t,'#mdelOk')){admDelete();return}
+  if(upTo(t,'#mdelNo')){closeSheet();return}
   var stc=upTo(t,'[data-stat]');
   if(stc){var nm0=$('#aName');if(nm0)admDraft.name=nm0.value;
     var fv=stc.getAttribute('data-stat');admFilter=(admFilter===fv?'all':fv);
