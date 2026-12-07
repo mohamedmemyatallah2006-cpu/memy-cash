@@ -1,9 +1,9 @@
 {
- "v": "",
- "code": 1022,
+ "v": "1.2.23",
+ "code": 1023,
  "apk": "https://mohamedmemyatallah2006-cpu.github.io/memy-cash/MemyCash-latest.apk",
- "sha256": "afe6aaba39a967ad5902669409e264414e86eabd0dcbc5e28e930f5192aebc61",
- "html_sha256": "a3c7a3bb1ecb1f75ed46afa1101626e7c7cf58e23584feccdda8af8ca1692547",
+ "sha256": "8c021b83658b1b37ec98df68bf14efd0caa7f1aa424193ab27c0f0efc50bbd2c",
+ "html_sha256": "9de00d9e2a2071d7f0c5282433907f8ecabde8d8cb8ee36fe1f31114f71c561e",
  "notes": [
   "تحديث شريط التابات: البيع في النص",
   "شاشة المزيد: المساعد والتقارير والإعدادات",
