@@ -123,6 +123,13 @@ input,select{font-family:inherit;font-size:16px;color:inherit}
 .stat.hi{background:linear-gradient(140deg,#0E6B5B,#12907B);border-color:transparent;color:#fff}
 .stat.hi .s-l{color:rgba(255,255,255,.8)}
 .stat.hi .s-v{color:#fff}
+.stat.tstat{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;user-select:none;transition:box-shadow .15s,transform .12s}
+.stat.tstat:active{transform:scale(.98)}
+.stat.on{box-shadow:0 0 0 2.5px #FFC24B}
+.stat .sk{position:absolute;top:8px;inset-inline-end:9px;width:18px;height:18px;border-radius:50%;background:#FFC24B;color:#3A2A00;font-size:11px;font-weight:900;line-height:18px;text-align:center;display:none}
+.stat.on .sk{display:block}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:8px 11px;margin:-2px 0 10px;font-size:12px;font-weight:700;color:var(--muted)}
+.frow i{font-style:normal;color:var(--teal);text-decoration:underline;cursor:pointer;font-weight:800}
 .bar{height:7px;border-radius:99px;background:#EFE7D8;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#17A187,#0E6B5B)}
 
@@ -491,9 +498,9 @@ body::before{
     <div class="viewhead">
       <div><h2>النواقص</h2><div class="sub" id="lowCount">—</div></div>
     </div>
-    <div class="stats" style="margin-bottom:12px">
-      <div class="stat hi"><div class="s-l">قرب يخلص</div><div class="s-v" id="lowLow">0</div></div>
-      <div class="stat"><div class="s-l">خلص خالص</div><div class="s-v" id="lowOut">0</div></div>
+    <div class="stats" style="margin-bottom:12px" id="lowCards">
+      <div class="stat hi tstat" data-lowstat="low" role="button" tabindex="0"><span class="sk">✓</span><div class="s-l">قرب يخلص</div><div class="s-v" id="lowLow">0</div></div>
+      <div class="stat tstat" data-lowstat="out" role="button" tabindex="0"><span class="sk">✓</span><div class="s-l">خلص خالص</div><div class="s-v" id="lowOut">0</div></div>
     </div>
     <div id="lowBody"></div>
   </section>
@@ -773,15 +780,36 @@ function renderPeople(){
 
 /* ---------- النواقص ---------- */
 function renderLow(){
-  var low=db.products.filter(function(p){return num(p.qty)<=5});
-  var out=low.filter(function(p){return num(p.qty)<=0}).length;
-  $('#lowCount').textContent=low.length?arCount(low.length,'منتج محتاج طلب','منتجات محتاجة طلب'):'كل حاجة موجودة';
-  $('#lowLow').textContent=low.length-out;
+  var all=db.products.filter(function(p){return num(p.qty)<=5});
+  var out=all.filter(function(p){return num(p.qty)<=0}).length;
+  var lowLeft=all.length-out,f=lowFilter||'all';
+  $('#lowLow').textContent=lowLeft;
   $('#lowOut').textContent=out;
+  $('#lowCount').textContent=!all.length?'كل حاجة موجودة':
+    f==='out'?arCount(out,'منتج خلص خالص','منتجات خلصت خالص'):
+    f==='low'?arCount(lowLeft,'منتج قرب يخلص','منتجات قربت تخلص'):
+    arCount(all.length,'منتج محتاج طلب','منتجات محتاجة طلب');
+  var cards=$('#lowCards');
+  if(cards){
+    var cs=cards.querySelectorAll('[data-lowstat]');
+    for(var i=0;i<cs.length;i++){
+      var on=(cs[i].getAttribute('data-lowstat')===f);
+      if(on)cs[i].classList.add('on');else cs[i].classList.remove('on');
+    }
+  }
+  var low=all;
+  if(f==='low')low=all.filter(function(p){return num(p.qty)>0});
+  else if(f==='out')low=all.filter(function(p){return num(p.qty)<=0});
   var box=$('#lowBody');
-  if(!low.length){
+  if(!all.length){
     box.innerHTML='<div class="empty"><div class="art"><svg width="38" height="38" style="color:var(--teal)"><use href="#i-check"/></svg></div>'+
       '<h3>مفيش نواقص</h3><p>كل المنتجات موجودة بكميات كويسة. أي منتج يقل عن 5 قطع هيظهر هنا لوحده.</p></div>';
+    return;
+  }
+  if(!low.length){
+    box.innerHTML='<div class="empty"><div class="art"><svg width="38" height="38" style="color:var(--teal)"><use href="#i-check"/></svg></div>'+
+      '<h3>'+(f==='out'?'مفيش حاجة خلصت خالص':'مفيش حاجة قربت تخلص')+'</h3>'+
+      '<p>دوس على نفس الكارت تاني عشان ترجع تشوف كل النواقص.</p></div>';
     return;
   }
   var h='<div class="list">';
@@ -1310,7 +1338,7 @@ var LIC_SECRET='memy-cash-lic-v1-9F3KQ7ZP-4T8N';
 var LIC_EPOCH=Date.UTC(2024,0,1);
 var LIC_ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 var DAYMS=86400000,OWNER_WA='201011703980';
-var admDraft={name:'',months:3},admLast=null;
+var admDraft={name:'',months:3},admLast=null,admFilter='all',lowFilter='all';
 
 function rotr(x,n){return (x>>>n)|(x<<(32-n));}
 var K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
@@ -1684,9 +1712,15 @@ function nextSerial(A){
 function renderAdmin(){
   var A=admState(),now=Date.now(),live=0,dead=0;
   A.codes.forEach(function(c){(licExp(c.expDay)>now&&!c.disabled)?live++:dead++});
+  var f=admFilter||'all';
   var h='<div class="stats" style="margin-bottom:10px">'+
-    '<div class="stat hi"><div class="s-l">محلات شغالة</div><div class="s-v">'+live+'</div></div>'+
-    '<div class="stat"><div class="s-l">منتهية / موقوفة</div><div class="s-v">'+dead+'</div></div></div>';
+    '<div class="stat hi tstat'+(f==='live'?' on':'')+'" data-stat="live" role="button" tabindex="0">'+
+    '<span class="sk">✓</span><div class="s-l">محلات شغالة</div><div class="s-v">'+live+'</div></div>'+
+    '<div class="stat tstat'+(f==='dead'?' on':'')+'" data-stat="dead" role="button" tabindex="0">'+
+    '<span class="sk">✓</span><div class="s-l">منتهية / موقوفة</div><div class="s-v">'+dead+'</div></div></div>';
+  if(f!=='all'){
+    h+='<div class="frow"><span>'+(f==='live'?'بتشوف الأكواد الشغالة بس':'بتشوف المنتهية والموقوفة بس')+'</span><i data-statclear="1">إظهار الكل</i></div>';
+  }
   h+='<div class="acard"><div class="ft">إصدار كود جديد</div>'+
     '<div class="field" style="margin-bottom:10px"><label>اسم المحل</label>'+
     '<input id="aName" value="'+esc(admDraft.name)+'" maxlength="16" placeholder="اسم المحل">'+
@@ -1701,10 +1735,15 @@ function renderAdmin(){
     h+='<div class="codeout"><b>'+esc(admLast.code)+'</b><i data-copy="'+esc(admLast.code)+'">نسخ</i></div>';
   }
   h+='</div><div class="sectitle">الأكواد الصادرة</div>';
+  var list=A.codes.slice().reverse();
+  if(f==='live')list=list.filter(function(c){return licExp(c.expDay)>now&&!c.disabled});
+  else if(f==='dead')list=list.filter(function(c){return !(licExp(c.expDay)>now&&!c.disabled)});
   if(!A.codes.length){
     h+='<div class="note">لسه مفيش أكواد. اكتب اسم المحل، اختار المدة، واضغط «إصدار الكود».</div>';
+  }else if(!list.length){
+    h+='<div class="note">مفيش أكواد في الحالة دي. اضغط على نفس الكارت تاني أو «إظهار الكل» عشان تشوف كل الأكواد.</div>';
   }else{
-    A.codes.slice().reverse().forEach(function(c){
+    list.forEach(function(c){
       var exp=licExp(c.expDay),on=(exp>now&&!c.disabled),d=daysLeft(exp);
       var pill=c.disabled?'<span class="pill out">موقوف</span>':
         on?'<span class="pill'+(d<=7?' warn':'')+'">فاضل '+d+' يوم</span>':'<span class="pill out">خلص</span>';
@@ -1785,6 +1824,15 @@ document.addEventListener('click',function(e){
   if(t.id==='lsBtn'||upTo(t,'#lsBtn')){tryActivate('#lsIn','#lsMsg');return}
   if(t.id==='lsWa'||upTo(t,'#lsWa')){openWA();return}
   if(t.id==='lsAdm'||upTo(t,'#lsAdm')){closeSheet();admGateOpen();return}
+  var lst=upTo(t,'[data-lowstat]');
+  if(lst){var lv=lst.getAttribute('data-lowstat');lowFilter=(lowFilter===lv?'all':lv);
+    renderLow();return}
+  var stc=upTo(t,'[data-stat]');
+  if(stc){var nm0=$('#aName');if(nm0)admDraft.name=nm0.value;
+    var fv=stc.getAttribute('data-stat');admFilter=(admFilter===fv?'all':fv);
+    renderAdmin();return}
+  var scl=upTo(t,'[data-statclear]');
+  if(scl){admFilter='all';renderAdmin();return}
   var mo=upTo(t,'[data-months]');
   if(mo){admDraft.months=Number(mo.getAttribute('data-months'));
     var nm=$('#aName');if(nm)admDraft.name=nm.value;
