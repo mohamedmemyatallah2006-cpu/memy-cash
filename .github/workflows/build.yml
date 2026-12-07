@@ -1,0 +1,249 @@
+name: Build Memy Cash APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: 1) نزّل الكود
+        uses: actions/checkout@v4
+
+      - name: 2) جهّز Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 3) جهّز Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: 4) مفتاح التوقيع الثابت (عشان التحديث يتثبّت فوق القديم)
+        run: |
+          mkdir -p app
+          base64 -d > app/memy.p12 <<'KEY'
+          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
+          KEY
+          ls -la app/memy.p12
+
+      - name: 5) اكتب ملفات المشروع
+        run: |
+          set -e
+          mkdir -p app/src/main/java/com/memy/cash
+          mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/assets
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+            repositories {
+              google()
+              mavenCentral()
+              gradlePluginPortal()
+            }
+          }
+          dependencyResolutionManagement {
+            repositories {
+              google()
+              mavenCentral()
+            }
+          }
+          rootProject.name = "MemyCash"
+          include ':app'
+          EOF
+          cat > build.gradle <<'EOF'
+          plugins {
+            id 'com.android.application' version '8.5.2' apply false
+            id 'org.jetbrains.kotlin.android' version '1.9.24' apply false
+          }
+          EOF
+          cat > gradle.properties <<'EOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          org.gradle.parallel=true
+          EOF
+          cat > app/build.gradle <<'EOF'
+          plugins {
+            id 'com.android.application'
+            id 'org.jetbrains.kotlin.android'
+          }
+
+          android {
+            namespace 'com.memy.cash'
+            compileSdk 34
+
+            defaultConfig {
+              applicationId "com.memy.cash"
+              minSdk 23
+              targetSdk 34
+              versionCode Integer.parseInt(System.getenv("VERSION_CODE") ?: "1")
+              versionName System.getenv("VERSION_NAME") ?: "1.0"
+            }
+
+            signingConfigs {
+              memy {
+                storeFile file("memy.p12")
+                storeType "PKCS12"
+                storePassword "memycash"
+                keyAlias "memy"
+                keyPassword "memycash"
+              }
+            }
+
+            buildTypes {
+              release {
+                minifyEnabled false
+                signingConfig signingConfigs.memy
+              }
+              debug {
+                signingConfig signingConfigs.memy
+              }
+            }
+
+            compileOptions {
+              sourceCompatibility JavaVersion.VERSION_17
+              targetCompatibility JavaVersion.VERSION_17
+            }
+
+            kotlinOptions {
+              jvmTarget = '17'
+            }
+          }
+
+          dependencies {
+            implementation 'com.google.android.gms:play-services-ads:23.2.0'
+          }
+          EOF
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+            <uses-permission android:name="android.permission.INTERNET" />
+            <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+            <application
+              android:label="@string/app_name"
+              android:supportsRtl="true"
+              android:allowBackup="true"
+              android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+
+              <meta-data
+                android:name="com.google.android.gms.ads.APPLICATION_ID"
+                android:value="ca-app-pub-3940256099942544~3347511713" />
+
+              <activity
+                android:name=".MainActivity"
+                android:exported="true"
+                android:configChanges="orientation|screenSize|keyboardHidden">
+                <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+                </intent-filter>
+              </activity>
+            </application>
+          </manifest>
+          EOF
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+            <string name="app_name">Memy Cash</string>
+          </resources>
+          EOF
+          cat > app/src/main/java/com/memy/cash/MainActivity.kt <<'EOF'
+          package com.memy.cash
+
+          import android.app.Activity
+          import android.os.Bundle
+          import android.view.ViewGroup
+          import android.webkit.WebSettings
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          import android.widget.LinearLayout
+          import com.google.android.gms.ads.AdRequest
+          import com.google.android.gms.ads.AdSize
+          import com.google.android.gms.ads.AdView
+          import com.google.android.gms.ads.MobileAds
+
+          class MainActivity : Activity() {
+
+              private lateinit var web: WebView
+
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+
+                  MobileAds.initialize(this) {}
+
+                  val root = LinearLayout(this)
+                  root.orientation = LinearLayout.VERTICAL
+
+                  web = WebView(this)
+                  val ws: WebSettings = web.settings
+                  ws.javaScriptEnabled = true
+                  ws.domStorageEnabled = true
+                  ws.databaseEnabled = true
+                  ws.allowFileAccess = true
+                  ws.allowContentAccess = true
+                  web.webViewClient = WebViewClient()
+                  web.loadUrl("file:///android_asset/index.html")
+
+                  root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+                  val adView = AdView(this)
+                  adView.adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                  adView.setAdSize(AdSize.BANNER)
+                  adView.loadAd(AdRequest.Builder().build())
+
+                  root.addView(adView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+                  setContentView(root)
+              }
+
+              override fun onBackPressed() {
+                  if (this::web.isInitialized && web.canGoBack()) {
+                      web.goBack()
+                  } else {
+                      super.onBackPressed()
+                  }
+              }
+          }
+          EOF
+          cp index.html app/src/main/assets/index.html
+          echo "الملفات:"; find app -type f | sort; ls -la settings.gradle build.gradle gradle.properties
+
+      - name: 6) ابنِ الـ APK
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: 1.0.${{ github.run_number }}
+        run: |
+          gradle assembleRelease --no-daemon --stacktrace
+          ls -la app/build/outputs/apk/release/
+
+      - name: 7) احفظ نسخة من الـ APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: memy-cash-apk
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: 8) انشر نسخة جديدة بلينك تحميل مباشر
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          APK=app/build/outputs/apk/release/app-release.apk
+          TAG="v${{ github.run_number }}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" \
+              --title "Memy Cash $TAG" \
+              --notes "نسخة جديدة من Memy Cash. نزّل الـ APK من تحت وثبّته فوق القديم، وبياناتك بتفضل زي ما هي."
+          fi
+          echo "### لينك التحميل" >> $GITHUB_STEP_SUMMARY
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/latest" >> $GITHUB_STEP_SUMMARY
