@@ -246,6 +246,54 @@ body.locked .lk{display:block}
 .lk-msg{font-size:12px;font-weight:800;color:var(--redInk);text-align:center;margin-top:9px;min-height:16px}
 .lk-foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:13px;line-height:1.9;background:#FBF6EC;
   border:1px dashed #DFD3BC;border-radius:14px;padding:9px 12px}
+/* ---------- الترخيص والأدمن ---------- */
+.dayspill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);color:#fff;font-size:10.5px;
+  font-weight:800;padding:6px 11px;border-radius:999px;white-space:nowrap;flex:0 0 auto;line-height:1.3}
+.dayspill.warn{background:#FFC24B;border-color:#FFC24B;color:#3A2A00}
+.btn.wa{background:#25D366;color:#04331B;margin-top:9px;box-shadow:0 8px 18px rgba(37,211,102,.24)}
+.adminlink{display:block;width:100%;text-align:center;margin-top:14px;font-size:12px;font-weight:800;color:#8A9A95}
+#admGate{display:none}
+body.locked #admGate{display:none!important}
+body.admgate #admGate{display:block}
+.adm-hero{background:linear-gradient(140deg,#17231F 0%,#22332D 100%)}
+.adm-hero .lk-mark{background:rgba(255,255,255,.12)}
+#admin{display:none;min-height:100vh;background:var(--cream)}
+body.admin #admin{display:block}
+body.admin{padding-bottom:0}
+body.admin header.topbar,body.admin main,body.admin .tabbar,body.admin .cartbar,body.admin .sheet,body.admin #lock{display:none!important}
+.adm-head{background:linear-gradient(140deg,#17231F 0%,#22332D 100%);color:#fff;
+  padding:calc(14px + env(safe-area-inset-top)) 16px 16px;display:flex;align-items:center;gap:11px;
+  position:sticky;top:0;z-index:20}
+.adm-logo{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.12);display:grid;place-items:center;
+  font-weight:900;font-size:18px;flex:0 0 auto}
+.adm-title{font-size:18px;font-weight:900}
+.adm-sub{font-size:11.5px;opacity:.72;margin-top:1px}
+.adm-badge{background:#FFC24B;color:#3A2A00;font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:999px;flex:0 0 auto}
+.adm-x{font-size:11.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 11px;flex:0 0 auto}
+.adm-body{padding:12px 16px 34px;max-width:640px;margin:0 auto}
+.acard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
+.acard .ft{font-size:13px;font-weight:900;color:var(--teal);margin-bottom:9px}
+.albl{display:block;font-size:12.5px;font-weight:800;color:#3C4A45;margin-bottom:6px}
+.durchips{display:flex;gap:7px}
+.durchips span{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:11px;padding:9px 0;
+  font-size:12px;font-weight:800;color:#4C5B56;background:#FDFAF4;cursor:pointer}
+.durchips span.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.codeout{display:flex;align-items:center;gap:9px;background:#FBF6EC;border:1.5px dashed #DFD3BC;border-radius:12px;
+  padding:8px 10px;margin-top:10px}
+.codeout b{flex:1;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:13.5px;letter-spacing:.4px}
+.codeout i{background:var(--teal);color:#fff;font-size:11.5px;font-weight:800;border-radius:9px;padding:7px 10px;
+  font-style:normal;cursor:pointer}
+.citem{background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 12px;margin-bottom:8px}
+.ci-top{display:flex;align-items:center;gap:10px}
+.ci-top .grow{flex:1;min-width:0}
+.ci-top .tile{width:38px;height:38px;border-radius:12px;font-size:16px}
+.ci-top .rname{font-size:14px}
+.ci-top .rmeta{font-family:ui-monospace,monospace;direction:ltr;text-align:right;font-size:10.5px;letter-spacing:.3px}
+.ci-actions{display:flex;align-items:center;gap:7px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.ci-actions .date{font-size:10.5px;color:var(--muted);font-weight:700;margin-inline-end:auto}
+.mini{border:1.5px solid var(--line);background:#FDFAF4;color:#3C4A45;font-size:11px;font-weight:800;
+  border-radius:9px;padding:5px 10px}
+.mini.danger{border-color:#F3CFC8;background:#FDE7E4;color:#A8321F}
 </style>
 </head>
 <body>
@@ -257,23 +305,51 @@ body.locked .lk{display:block}
   </div>
   <div class="lk-body">
     <div class="lk-card">
-      <h2 id="lkTitle">التطبيق مقفول</h2>
-      <div class="lk-cs" id="lkCs">فعّل اشتراكك عشان تفتح البرنامج</div>
-      <label class="lk-lbl">كود الجهاز</label>
-      <div class="lk-code"><span id="lkDev">—</span>
-        <button class="lk-cp" id="lkCopy"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 6.5A2.5 2.5 0 0 0 12.5 4H6.5A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15"/></svg> نسخ</button>
-      </div>
-      <div class="lk-hint">ابعت الكود ده لصاحب البرنامج</div>
+      <h2 id="lkTitle">فعّل البرنامج</h2>
+      <div class="lk-cs" id="lkCs">اكتب كود الاشتراك اللي وصلك من صاحب البرنامج.</div>
       <div class="field"><label>كود الاشتراك</label>
-        <input id="lkIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
+        <input id="lkIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
       <button class="btn" id="lkBtn"><svg width="18" height="18"><use href="#i-check"/></svg> تفعيل</button>
+      <button class="btn wa" id="lkWa"><svg width="18" height="18"><use href="#i-wa"/></svg> واتساب: كلمني للتجديد</button>
       <div class="lk-state bad" id="lkState"></div>
       <div class="lk-msg" id="lkMsg"></div>
     </div>
-    <div class="lk-foot">الاشتراك شهري، وكل ما يخلص بيتبعتلك كود جديد.</div>
+    <div class="lk-foot">الكود بيتبعتلك من صاحب البرنامج، وكل محل ليه كوده.</div>
+    <button class="adminlink" id="lkAdmin">دخول الأدمن</button>
   </div>
 </div>
 
+<div id="admGate" class="lk">
+  <div class="lk-hero adm-hero">
+    <div class="lk-mark">أ</div>
+    <div class="lk-brand">لوحة الأدمن</div>
+    <div class="lk-sub">لصاحب البرنامج بس</div>
+  </div>
+  <div class="lk-body">
+    <div class="lk-card">
+      <h2>كود الأدمن</h2>
+      <div class="lk-cs">ده مش كود المحل. كود المحل بيتكتب في شاشة التفعيل.</div>
+      <div class="field"><label>كود الأدمن</label>
+        <input id="agIn" class="lk-mono" placeholder="MEMY-ADMIN-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
+      <button class="btn" id="agBtn"><svg width="18" height="18"><use href="#i-check"/></svg> دخول</button>
+      <div class="lk-msg" id="agMsg"></div>
+    </div>
+    <button class="adminlink" id="agBack">رجوع لشاشة التفعيل</button>
+  </div>
+</div>
+
+<div id="admin">
+  <header class="adm-head">
+    <div class="adm-logo">م</div>
+    <div style="flex:1;min-width:0">
+      <div class="adm-title">لوحة الأدمن</div>
+      <div class="adm-sub">أكواد الاشتراك والمحلات</div>
+    </div>
+    <span class="adm-badge">أدمن</span>
+    <button class="adm-x" id="admOut">خروج</button>
+  </header>
+  <div class="adm-body" id="admBody"></div>
+</div>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
 <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.3 11.2h11.4L21 7H6"/></symbol>
 <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.2v7.6a2 2 0 0 1-1 1.75l-7 3.9a2 2 0 0 1-2 0l-7-3.9A2 2 0 0 1 3 15.8V8.2a2 2 0 0 1 1-1.75l7-3.9a2 2 0 0 1 2 0l7 3.9A2 2 0 0 1 21 8.2z"/><path d="M3.3 7.2 12 12l8.7-4.8M12 12v9.4"/></symbol>
@@ -292,6 +368,7 @@ body.locked .lk{display:block}
 <symbol id="i-shop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v9.5h16V10"/><path d="M3 10 5.2 4h13.6L21 10a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M9.5 19.5V15h5v4.5"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4 7.7-15.7z"/><path d="M10.2 12.8 20.5 3.5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 13.9 9l5.9 1.9-5.9 1.9L12 18.7l-1.9-5.9L4.2 10.9 10.1 9 12 3.2z"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.7a8.6 8.6 0 0 1-12.8 7.6L3.4 20.6l1.4-4.3A8.6 8.6 0 1 1 20.6 11.7z"/><path d="M8.9 8.3c.3-.6 1.2-.5 1.4.1l.5 1.2c.1.3 0 .6-.2.8l-.6.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.6c.2-.2.5-.3.8-.2l1.2.5c.6.2.7 1.1.1 1.4-.7.4-1.6.5-2.3.2-2-.9-3.6-2.5-4.5-4.5-.3-.7-.2-1.6.4-2.1z"/></symbol>
 </defs></svg>
 
 <header class="topbar">
@@ -301,6 +378,7 @@ body.locked .lk{display:block}
       <div class="tb-title" id="shopName">محل النور</div>
       <div class="tb-sub" id="shopSub">—</div>
     </div>
+    <button class="dayspill" id="daysPill" style="display:none"></button>
   </div>
   <div class="search" id="searchBox">
     <svg width="18" height="18"><use href="#i-search"/></svg>
@@ -394,8 +472,7 @@ body.locked .lk{display:block}
 <nav class="tabbar" id="tabbar">
   <button class="tab on" data-tab="products"><svg><use href="#i-box"/></svg>المنتجات</button>
   <button class="tab" data-tab="low"><svg><use href="#i-warn"/></svg>النواقص</button>
-  <button class="tab" data-tab="people"><svg><use href="#i-users"/></svg>العملاء</button>
-  <button class="tab" data-tab="suppliers"><svg><use href="#i-shop"/></svg>الموردين</button>
+  <button class="tab" data-tab="people"><svg><use href="#i-users"/></svg>العملاء والموردين</button>
   <button class="tab" data-tab="assistant"><svg><use href="#i-spark"/></svg>المساعد</button>
 </nav>
 
@@ -467,6 +544,17 @@ function renderHeader(){
   $('#logo').textContent=initial(db.shop||'م');
   $('#shopSub').textContent=todayLine()+' · كاشير';
   $('#searchBox').style.display=ui.tab==='cashier'?'flex':'none';
+  var p=$('#daysPill');
+  if(p){
+    var st=licState();
+    if(st.state==='active'){
+      var d=daysLeft(st.exp);
+      p.style.display='block';
+      p.className='dayspill'+(d<=7?' warn':'');
+      p.textContent=d<=0?'خلص النهاردة':'فاضل '+d+' يوم';
+      p.title='الاشتراك لحد '+dstr(st.exp);
+    }else{p.style.display='none'}
+  }
 }
 
 /* ---------- cashier ---------- */
@@ -685,6 +773,10 @@ function renderSettings(){
   if(!storageOK)h+='<div class="warnbar">الحفظ على الجهاز مش شغال في المتصفح ده، فأي بيانات هتضيع لما تقفل الصفحة.</div>';
   h+='<div class="field"><label>اسم المحل</label><input id="s-shop" value="'+esc(db.shop||'')+'" placeholder="اسم محلك"></div>'+
      '<button class="btn" data-act="saveShop"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ الاسم</button>'+
+     '<div class="sectitle">الاشتراك</div>'+
+     '<div class="note" style="margin-bottom:10px">'+licLine()+'</div>'+
+     '<button class="btn soft" id="setWa"><svg width="18" height="18"><use href="#i-wa"/></svg> واتساب: كلمني للتجديد</button>'+
+     '<button class="btn soft" id="setAdm" style="margin-top:8px"><svg width="18" height="18"><use href="#i-gear"/></svg> دخول الأدمن</button>'+
      '<div class="sectitle">التطبيق</div>'+
      '<div class="list">'+
        '<button class="row" disabled style="width:100%;opacity:.62;cursor:default"><span class="ibtn"><svg width="18" height="18"><use href="#i-spark"/></svg></span><div class="grow" style="text-align:right"><div class="rname">تحديثات البرنامج</div><div class="rmeta">مش مفعّل لسه</div></div><span class="pill">قريب</span></button>'+
@@ -942,13 +1034,13 @@ function renderAssistant(){
 
 /* ---------- master render ---------- */
 function renderAll(){
-  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+(ui.tab==='suppliers'?'people':ui.tab))});
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+ui.tab)});
   document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===ui.tab)});
   renderHeader();
   if(ui.tab==='cashier')renderCashier();
   if(ui.tab==='products')renderProducts();
   if(ui.tab==='low')renderLow();
-  if(ui.tab==='people'||ui.tab==='suppliers')renderPeople();
+  if(ui.tab==='people')renderPeople();
   if(ui.tab==='reports')renderReports();
   if(ui.tab==='assistant')renderAssistant();
   if(ui.tab==='settings')renderSettings();
@@ -1079,7 +1171,7 @@ document.addEventListener('click',function(e){
   if(!el)return;
   var a=el.getAttribute('data-act');
   if(el.hasAttribute('data-ask')){sendAI(el.getAttribute('data-ask'));return}
-  if(el.hasAttribute('data-tab')){ui.tab=el.getAttribute('data-tab');ui.cat='all';if(ui.tab==='suppliers')ui.ptab='supplier';if(ui.tab==='people')ui.ptab='customer';renderAll();window.scrollTo(0,0);return}
+  if(el.hasAttribute('data-tab')){ui.tab=el.getAttribute('data-tab');ui.cat='all';renderAll();window.scrollTo(0,0);return}
   if(el.hasAttribute('data-ptab')){ui.ptab=el.getAttribute('data-ptab');
     document.querySelectorAll('#peopleSeg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-ptab')===ui.ptab)});
     renderPeople();return}
@@ -1129,72 +1221,394 @@ document.addEventListener('keydown',function(e){
   if(id==='aiIn'){e.preventDefault();sendAI()}
   if(id==='q'||id==='pq')e.target.blur();
 });
-/* ---------- قفل الاشتراك ---------- */
-var DAYMS=86400000,SUBDAYS=30;
-function newDeviceCode(){
-  var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';
-  for(var i=0;i<8;i++){s+=A.charAt(Math.floor(Math.random()*A.length));if(i===3)s+='-'}
-  return 'MEMY-'+s;
+/* ---------- الترخيص (أوفلاين) ---------- */
+var LIC_KEY='memycash.lic',ADM_KEY='memycash.admin';
+var ADMIN_CODE='MEMY-ADMIN-7K4Q-9XZ2';
+var LIC_SECRET='memy-cash-lic-v1-9F3KQ7ZP-4T8N';
+var LIC_EPOCH=Date.UTC(2024,0,1);
+var LIC_ALPHA='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+var DAYMS=86400000,OWNER_WA='201011703980';
+var admDraft={name:'',months:3},admLast=null;
+
+function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+var K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256(bytes){
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var l=bytes.length,total=l+1+((56-((l+1)%64)+64)%64)+8;
+  var m=new Uint8Array(total);m.set(bytes);m[l]=0x80;
+  var bl=l*8;
+  m[total-4]=(bl>>>24)&255;m[total-3]=(bl>>>16)&255;m[total-2]=(bl>>>8)&255;m[total-1]=bl&255;
+  var w=new Array(64),i,t;
+  for(i=0;i<total;i+=64){
+    for(t=0;t<16;t++)w[t]=(m[i+t*4]<<24)|(m[i+t*4+1]<<16)|(m[i+t*4+2]<<8)|m[i+t*4+3];
+    for(t=16;t<64;t++){
+      var x=w[t-15],y=w[t-2];
+      var s0=(rotr(x,7)^rotr(x,18)^(x>>>3));
+      var s1=(rotr(y,17)^rotr(y,19)^(y>>>10));
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1=(rotr(e,6)^rotr(e,11)^rotr(e,25)),ch=((e&f)^(~e&g));
+      var t1=(h+S1+ch+K256[t]+w[t])|0;
+      var S0=(rotr(a,2)^rotr(a,13)^rotr(a,22)),mj=((a&b)^(a&c)^(b&c));
+      var t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;
+    H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  var out=new Uint8Array(32);
+  for(i=0;i<8;i++){out[i*4]=(H[i]>>>24)&255;out[i*4+1]=(H[i]>>>16)&255;out[i*4+2]=(H[i]>>>8)&255;out[i*4+3]=H[i]&255;}
+  return out;
 }
-function dateAr(ts){var d=new Date(ts);return d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()}
-function subActive(){return Number(db.subUntil||0)>Date.now()}
-function paintLock(){
-  var st=$('#lkState');
-  $('#lkDev').textContent=db.device;
-  if(subActive()){
-    $('#lkTitle').textContent='الاشتراك شغال';
-    $('#lkCs').textContent='البرنامج مفتوح لحد '+dateAr(db.subUntil);
-    $('#lkBtn').innerHTML='<svg width="18" height="18"><use href="#i-check"/></svg> تجديد بكود جديد';
-    st.className='lk-state ok';
-    st.innerHTML='<span class="ic">✓</span><div>الاشتراك شغال لحد '+dateAr(db.subUntil)+
-      '<small>فاضل '+Math.max(0,Math.ceil((db.subUntil-Date.now())/DAYMS))+' يوم</small></div>';
-  }else{
-    $('#lkTitle').textContent='التطبيق مقفول';
-    $('#lkCs').textContent='فعّل اشتراكك عشان تفتح البرنامج';
-    $('#lkBtn').innerHTML='<svg width="18" height="18"><use href="#i-check"/></svg> تفعيل';
-    st.className='lk-state bad';
-    st.innerHTML='<span class="ic">!</span><div>الاشتراك خلص — فعّل تاني<small>البرنامج قافل لحد ما تفعّل</small></div>';
+function hmac(key,msg){
+  var b=64,k=new Uint8Array(b),i;
+  for(i=0;i<b;i++)k[i]=i<key.length?key[i]:0;
+  var ip=new Uint8Array(b+msg.length);
+  for(i=0;i<b;i++)ip[i]=k[i]^0x36;
+  ip.set(msg,b);
+  var inner=sha256(ip);
+  var op=new Uint8Array(b+32);
+  for(i=0;i<b;i++)op[i]=k[i]^0x5c;
+  op.set(inner,b);
+  return sha256(op);
+}
+function licKey(){var k=new Uint8Array(LIC_SECRET.length);for(var i=0;i<LIC_SECRET.length;i++)k[i]=LIC_SECRET.charCodeAt(i)&255;return k}
+function bitsOf(bytes,nbits){var out=[];for(var i=0;i<nbits;i++)out.push((bytes[i>>3]>>(7-(i&7)))&1);return out}
+function b32enc(bits){var s='';for(var i=0;i<bits.length;i+=5){var v=0;for(var j=0;j<5;j++)v=(v<<1)|(bits[i+j]||0);s+=LIC_ALPHA.charAt(v)}return s}
+function b32dec(str){var bits=[];for(var i=0;i<str.length;i++){var v=LIC_ALPHA.indexOf(str.charAt(i));if(v<0)return null;for(var j=4;j>=0;j--)bits.push((v>>j)&1)}return bits}
+function bitsToBytes(bits){var out=new Uint8Array(Math.ceil(bits.length/8));for(var i=0;i<bits.length;i++){if(bits[i])out[i>>3]|=(1<<(7-(i&7)))}return out}
+
+function licMake(months,expDay,serial){
+  var p=new Uint8Array(5);
+  p[0]=((1<<4)|(months&15))&255;
+  p[1]=(expDay>>8)&255;p[2]=expDay&255;
+  p[3]=(serial>>8)&255;p[4]=serial&255;
+  var tag=hmac(licKey(),p);
+  var s=b32enc(bitsOf(p,40).concat(bitsOf(tag,20)));
+  return 'MEMY-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);
+}
+function licParse(input){
+  var raw=String(input||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(raw.indexOf('MEMY')===0)raw=raw.slice(4);
+  if(raw.length!==12)return null;
+  var bits=b32dec(raw);
+  if(!bits)return null;
+  var pb=bits.slice(0,40),tb=bits.slice(40,60);
+  var p=bitsToBytes(pb);
+  var wb=bitsOf(hmac(licKey(),p),20);
+  for(var i=0;i<20;i++){if(tb[i]!==wb[i])return null}
+  var ver=(p[0]>>4)&15,months=p[0]&15;
+  var expDay=(p[1]<<8)|p[2];
+  var serial=(p[3]<<8)|p[4];
+  if(ver!==1||months<1)return null;
+  return {months:months,expDay:expDay,serial:serial};
+}
+function licExp(expDay){return LIC_EPOCH+(Number(expDay)+1)*DAYMS-1}
+function dayFromTs(ts){return Math.floor((ts-LIC_EPOCH)/DAYMS)}
+function isAdminCode(v){
+  var s=String(v||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  return s===ADMIN_CODE.replace(/[^0-9A-Z]/g,'');
+}
+
+/* مخازن منفصلة */
+function lsGet(k){try{var r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
+function lsPut(k,o){try{localStorage.setItem(k,JSON.stringify(o));return true}catch(e){return false}}
+function licStore(){return lsGet(LIC_KEY)}
+function licSave(o){return lsPut(LIC_KEY,o)}
+function admState(){var A=lsGet(ADM_KEY);if(!A||typeof A!=='object')A={};if(!Array.isArray(A.codes))A.codes=[];return A}
+function admSave(o){return lsPut(ADM_KEY,o)}
+
+function dstr(ts){var d=new Date(ts);return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.getUTCFullYear()}
+function daysLeft(exp){return Math.max(0,Math.ceil((exp-Date.now())/DAYMS))}
+function durLabel(m){return m===1?'شهر':m===12?'سنة':m+' شهور'}
+function addMonthsUTC(m,base){
+  var d=new Date(base||Date.now());
+  var t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+m,1));
+  var last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();
+  return Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),Math.min(d.getUTCDate(),last),23,59,59,999);
+}
+function licState(){
+  var L=licStore();
+  if(!L||!L.expDay)return {state:'none',L:null,exp:0};
+  var exp=licExp(L.expDay);
+  if(L.disabled)return {state:'off',L:L,exp:exp};
+  if(Date.now()>exp)return {state:'expired',L:L,exp:exp};
+  return {state:'active',L:L,exp:exp};
+}
+function licName(){var L=licStore();return (L&&L.name)||db.shop||'محلك'}
+function licLine(){
+  var st=licState();
+  if(st.state==='active')return 'اشتراك «'+esc(licName())+'» شغال لحد '+dstr(st.exp)+' · فاضل '+daysLeft(st.exp)+' يوم.';
+  if(st.state==='none')return 'البرنامج لسه مش مفعّل.';
+  return 'الاشتراك خلص يوم '+dstr(st.exp)+'. بياناتك محفوظة.';
+}
+
+/* الترقية: لو الجهاز كان على النظام القديم، الكود بيتبني من subUntil والمفتاح memycash.v1 مبيتلمسش */
+function migrate(){
+  var L=licStore();
+  if(!L&&Number(db.subUntil||0)>0){
+    licSave({code:'',expDay:dayFromTs(Number(db.subUntil)),serial:0,months:0,
+      name:db.shop||'',at:Number(db.subUntil),migrated:true});
   }
 }
+
+/* واتساب صاحب البرنامج */
+function waURL(){
+  var n=String(licName()||'').trim();
+  var txt='السلام عليكم، أنا '+(n?('صاحب '+n):'صاحب محل')+' وعايز أجدّد اشتراك Memy Cash.';
+  return 'https://wa.me/'+OWNER_WA+'?text='+encodeURIComponent(txt);
+}
+function openWA(){
+  var u=waURL();
+  try{var w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}
+}
+
+/* شاشة القفل */
 function openApp(){
   document.body.classList.remove('locked');
-  document.getElementById('lock').style.display='none';
+  var lk=document.getElementById('lock');
+  if(lk)lk.style.display='none';
   renderAll();
 }
-function initLock(){
-  if(!db.device){db.device=newDeviceCode();save()}
-  paintLock();
-  if(subActive()){openApp()}
-  else{document.body.classList.add('locked');document.getElementById('lock').style.display='block'}
-}
-function doActivate(){
-  var v=($('#lkIn').value||'').trim().toUpperCase();
-  if(!/^MEMY-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)){
-    $('#lkMsg').textContent='الكود مش صح. لازم يبقى شكله MEMY-XXXX-XXXX';
-    return;
+function paintLock(){
+  var st=licState(),t=$('#lkTitle'),cs=$('#lkCs'),se=$('#lkState'),msg=$('#lkMsg');
+  if(msg)msg.textContent='';
+  if(st.state==='none'){
+    t.textContent='فعّل البرنامج';
+    cs.innerHTML='اكتب كود الاشتراك اللي وصلك من صاحب البرنامج.';
+    se.className='lk-state bad';
+    se.innerHTML='<span class="ic">!</span><div>البرنامج لسه مش مفعّل<small>بياناتك بتتخزن على تليفونك بس</small></div>';
+  }else if(st.state==='active'){
+    t.textContent='الاشتراك شغال';
+    cs.innerHTML='البرنامج مفتوح لحد <b>'+dstr(st.exp)+'</b>.';
+    se.className='lk-state ok';
+    se.innerHTML='<span class="ic">✓</span><div>فاضل '+daysLeft(st.exp)+' يوم<small>لحد '+dstr(st.exp)+'</small></div>';
+  }else{
+    t.textContent='الاشتراك خلص';
+    cs.innerHTML='اشتراك «'+esc(licName())+'» خلص يوم <b>'+dstr(st.exp)+'</b>.<br>فعّل بكود جديد عشان تفتح البرنامج.';
+    se.className='lk-state bad';
+    se.innerHTML='<span class="ic"><svg width="16" height="16"><use href="#i-warn"/></svg></span><div>الاشتراك خلص<small>بياناتك كلها محفوظة، وهترجع زي ما هي أول ما تفعّل</small></div>';
   }
-  db.subUntil=Date.now()+SUBDAYS*DAYMS;save();
-  $('#lkMsg').textContent='';$('#lkIn').value='';
-  paintLock();openApp();toast('تم تفعيل الاشتراك');
 }
+function boot(){
+  document.body.classList.remove('admgate','admin');
+  var st=licState();
+  if(st.state==='active'){openApp();return}
+  document.body.classList.add('locked');
+  document.getElementById('lock').style.display='block';
+  paintLock();
+}
+function tryActivate(inputSel,msgSel){
+  var inp=$(inputSel),msg=$(msgSel);
+  var v=(inp&&inp.value||'').trim();
+  if(!v){msg.textContent='اكتب الكود الأول';return}
+  if(isAdminCode(v)){msg.textContent='ده كود أدمن، مش كود اشتراك محل';return}
+  var p=licParse(v);
+  if(!p){msg.textContent='الكود مش صح. راجع الكود وجرب تاني';return}
+  var exp=licExp(p.expDay);
+  if(Date.now()>exp){msg.textContent='الكود ده خلص يوم '+dstr(exp)+'، اطلب كود جديد';return}
+  licSave({code:v,expDay:p.expDay,serial:p.serial,months:p.months,name:db.shop||'',at:Date.now()});
+  if(inp)inp.value='';msg.textContent='';
+  boot();toast('تم تفعيل الاشتراك');
+}
+
+/* ورقة الاشتراك من شارة الأيام */
+function licSheet(){
+  var st=licState(),exp=st.exp;
+  var h='<div style="padding:2px 2px 0">'+
+    '<h2 style="margin:0;font-size:19px;font-weight:900">الاشتراك</h2>'+
+    '<div class="sub" style="margin:3px 0 14px">'+esc(licName())+'</div>';
+  if(st.state==='active'){
+    h+='<div class="lk-state ok"><span class="ic">✓</span><div>فاضل '+daysLeft(exp)+' يوم<small>لحد '+dstr(exp)+'</small></div></div>';
+  }else{
+    h+='<div class="lk-state bad"><span class="ic"><svg width="16" height="16"><use href="#i-warn"/></svg></span><div>الاشتراك خلص<small>بياناتك محفوظة زي ما هي</small></div></div>';
+  }
+  h+='<div class="note" style="margin-top:12px">لو قرب يخلص، كلّمني على واتساب وأنا هبعتلك كود جديد.</div>'+
+    '<button class="btn wa" id="lsWa"><svg width="18" height="18"><use href="#i-wa"/></svg> واتساب: كلمني للتجديد</button>'+
+    '<div class="field" style="margin-top:16px"><label>اسم المحل</label>'+
+    '<input id="lsName" value="'+esc(db.shop||'')+'" placeholder="اسم محلك"></div>'+
+    '<button class="btn soft" id="lsSave"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ اسم المحل</button>'+
+    '<div class="field" style="margin-top:16px"><label>عندك كود جديد؟</label>'+
+    '<input id="lsIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>'+
+    '<button class="btn" id="lsBtn"><svg width="18" height="18"><use href="#i-check"/></svg> تفعيل الكود</button>'+
+    '<div class="lk-msg" id="lsMsg"></div>'+
+    '<button class="adminlink" id="lsAdm">دخول الأدمن</button></div>';
+  openSheet(h,'lic');
+}
+function licSaveName(){
+  var v=($('#lsName').value||'').trim();
+  if(!v){toast('اكتب اسم المحل');return}
+  db.shop=v;save();
+  var L=licStore();
+  if(L){L.name=v;licSave(L)}
+  renderAll();closeSheet();toast('تم حفظ اسم المحل');
+}
+
+/* الأدمن */
+function admGateOpen(){
+  document.body.classList.add('admgate');
+  var i=$('#agIn');if(i)i.value='';
+  var m=$('#agMsg');if(m)m.textContent='';
+  window.scrollTo(0,0);
+}
+function admTry(){
+  var v=($('#agIn').value||'').trim(),m=$('#agMsg');
+  if(!v){m.textContent='اكتب كود الأدمن';return}
+  if(isAdminCode(v)){
+    var A=admState();A.ok=true;admSave(A);
+    $('#agIn').value='';m.textContent='';
+    document.body.classList.remove('admgate');
+    document.body.classList.add('admin');
+    renderAdmin();window.scrollTo(0,0);
+  }else if(licParse(v)){
+    m.textContent='ده كود محل، مش كود أدمن';
+  }else{
+    m.textContent='الكود مش صح';
+  }
+}
+function admExit(){
+  document.body.classList.remove('admin');
+  boot();window.scrollTo(0,0);
+}
+function nextSerial(A){
+  var mx=1000;
+  A.codes.forEach(function(c){if(Number(c.serial)>mx)mx=Number(c.serial)});
+  return (mx+1)%65536;
+}
+function renderAdmin(){
+  var A=admState(),now=Date.now(),live=0,dead=0;
+  A.codes.forEach(function(c){(licExp(c.expDay)>now&&!c.disabled)?live++:dead++});
+  var h='<div class="stats" style="margin-bottom:10px">'+
+    '<div class="stat hi"><div class="s-l">محلات شغالة</div><div class="s-v">'+live+'</div></div>'+
+    '<div class="stat"><div class="s-l">منتهية / موقوفة</div><div class="s-v">'+dead+'</div></div></div>';
+  h+='<div class="acard"><div class="ft">إصدار كود جديد</div>'+
+    '<div class="field" style="margin-bottom:10px"><label>اسم المحل</label>'+
+    '<input id="aName" value="'+esc(admDraft.name)+'" placeholder="اسم المحل"></div>'+
+    '<label class="albl">المدة</label><div class="durchips">'+
+    [1,3,6,12].map(function(m){
+      return '<span data-months="'+m+'" class="'+(admDraft.months===m?'on':'')+'">'+durLabel(m)+'</span>';
+    }).join('')+'</div>'+
+    '<button class="btn sm" style="width:100%;margin-top:11px" id="aIssue">'+
+    '<svg width="16" height="16"><use href="#i-plus"/></svg> إصدار الكود</button>';
+  if(admLast){
+    h+='<div class="codeout"><b>'+esc(admLast.code)+'</b><i data-copy="'+esc(admLast.code)+'">نسخ</i></div>';
+  }
+  h+='</div><div class="sectitle">الأكواد الصادرة</div>';
+  if(!A.codes.length){
+    h+='<div class="note">لسه مفيش أكواد. اكتب اسم المحل، اختار المدة، واضغط «إصدار الكود».</div>';
+  }else{
+    A.codes.slice().reverse().forEach(function(c){
+      var exp=licExp(c.expDay),on=(exp>now&&!c.disabled),d=daysLeft(exp);
+      var pill=c.disabled?'<span class="pill out">موقوف</span>':
+        on?'<span class="pill'+(d<=7?' warn':'')+'">فاضل '+d+' يوم</span>':'<span class="pill out">خلص</span>';
+      h+='<div class="citem"><div class="ci-top">'+
+        '<span class="tile" style="'+tileStyle(c.name)+'">'+esc(initial(c.name))+'</span>'+
+        '<div class="grow"><div class="rname">'+esc(c.name)+'</div><div class="rmeta">'+esc(c.code)+'</div></div>'+
+        pill+'</div>'+
+        '<div class="ci-actions"><span class="date">'+(exp<now?'خلص ':'لحد ')+dstr(exp)+'</span>'+
+        '<button class="mini" data-renew="'+c.serial+'">تجديد</button>'+
+        '<button class="mini danger" data-off="'+c.serial+'">'+(c.disabled?'تشغيل':'إيقاف')+'</button></div></div>';
+    });
+  }
+  h+='<div class="note" style="margin-top:12px">الإيقاف والتجديد من هنا بيأثروا على الجهاز ده بس. البرنامج شغال أوفلاين، فمفيش سيرفر يبلّغ محل تاني.</div>';
+  $('#admBody').innerHTML=h;
+}
+function admIssue(){
+  var name=($('#aName').value||'').trim();
+  if(!name){toast('اكتب اسم المحل');return}
+  var A=admState(),serial=nextSerial(A);
+  var expDay=dayFromTs(addMonthsUTC(admDraft.months,Date.now()));
+  var code=licMake(admDraft.months,expDay,serial);
+  A.codes.push({serial:serial,name:name,code:code,expDay:expDay,months:admDraft.months,at:Date.now()});
+  admSave(A);admDraft.name=name;admLast={code:code};
+  renderAdmin();toast('تم إصدار الكود');
+}
+function admRenew(serial){
+  var A=admState(),c=null;
+  A.codes.forEach(function(x){if(String(x.serial)===String(serial))c=x});
+  if(!c)return;
+  var base=licExp(c.expDay)>Date.now()?licExp(c.expDay):Date.now();
+  var expDay=dayFromTs(addMonthsUTC(c.months||1,base));
+  c.expDay=expDay;c.code=licMake(c.months||1,expDay,c.serial);c.disabled=false;c.at=Date.now();
+  admSave(A);admLast={code:c.code};
+  var L=licStore();
+  if(L&&L.code===c.code){L.expDay=expDay;L.disabled=false;licSave(L)}
+  renderAdmin();toast('اتجدد '+durLabel(c.months||1));
+}
+function admToggle(serial){
+  var A=admState(),c=null;
+  A.codes.forEach(function(x){if(String(x.serial)===String(serial))c=x});
+  if(!c)return;
+  c.disabled=!c.disabled;admSave(A);
+  var L=licStore();
+  if(L&&L.code===c.code){L.disabled=!!c.disabled;licSave(L)}
+  renderAdmin();toast(c.disabled?'اتوقف':'اتشغّل');
+}
+function copyText(txt,okMsg){
+  var done=function(){toast(okMsg||'اتنسخ')};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done,function(){legacyCopy(txt,done)});
+  }else legacyCopy(txt,done);
+}
+function legacyCopy(txt,done){
+  try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);done()}catch(e){toast('انسخه بإيدك: '+txt)}
+}
+function upTo(el,sel){
+  while(el&&el!==document){
+    if(el.matches&&el.matches(sel))return el;
+    el=el.parentNode;
+  }
+  return null;
+}
+
+/* أحداث الترخيص والأدمن */
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.id==='lkBtn'||(t.parentNode&&t.parentNode.id==='lkBtn')){doActivate();return}
-  if(t.id==='lkCopy'||(t.parentNode&&t.parentNode.id==='lkCopy')){
-    var txt=db.device,done=function(){toast('اتنسخ كود الجهاز')};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){
-      try{var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
-      document.execCommand('copy');document.body.removeChild(ta);done()}catch(err){$('#lkMsg').textContent='انسخه بإيدك: '+txt}})}
-    else{try{var ta2=document.createElement('textarea');ta2.value=txt;document.body.appendChild(ta2);ta2.select();
-      document.execCommand('copy');document.body.removeChild(ta2);done()}catch(err2){$('#lkMsg').textContent='انسخه بإيدك: '+txt}}
-  }
+  if(t.id==='lkBtn'||upTo(t,'#lkBtn')){tryActivate('#lkIn','#lkMsg');return}
+  if(t.id==='lkWa'||upTo(t,'#lkWa')){openWA();return}
+  if(t.id==='lkAdmin'||upTo(t,'#lkAdmin')){admGateOpen();return}
+  if(t.id==='agBtn'||upTo(t,'#agBtn')){admTry();return}
+  if(t.id==='agBack'||upTo(t,'#agBack')){boot();window.scrollTo(0,0);return}
+  if(t.id==='admOut'||upTo(t,'#admOut')){admExit();return}
+  if(t.id==='aIssue'||upTo(t,'#aIssue')){admIssue();return}
+  if(t.id==='daysPill'||upTo(t,'#daysPill')){licSheet();return}
+  if(t.id==='setWa'||upTo(t,'#setWa')){openWA();return}
+  if(t.id==='setAdm'||upTo(t,'#setAdm')){admGateOpen();return}
+  if(t.id==='lsBtn'||upTo(t,'#lsBtn')){tryActivate('#lsIn','#lsMsg');return}
+  if(t.id==='lsWa'||upTo(t,'#lsWa')){openWA();return}
+  if(t.id==='lsSave'||upTo(t,'#lsSave')){licSaveName();return}
+  if(t.id==='lsAdm'||upTo(t,'#lsAdm')){closeSheet();admGateOpen();return}
+  var mo=upTo(t,'[data-months]');
+  if(mo){admDraft.months=Number(mo.getAttribute('data-months'));
+    var nm=$('#aName');if(nm)admDraft.name=nm.value;
+    renderAdmin();return}
+  var rn=upTo(t,'[data-renew]');
+  if(rn){admRenew(rn.getAttribute('data-renew'));return}
+  var of=upTo(t,'[data-off]');
+  if(of){admToggle(of.getAttribute('data-off'));return}
+  var cp=upTo(t,'[data-copy]');
+  if(cp){copyText(cp.getAttribute('data-copy'),'اتنسخ الكود');return}
 });
 document.addEventListener('keydown',function(e){
-  if(e.key==='Enter'&&e.target&&e.target.id==='lkIn'){e.preventDefault();doActivate()}
+  if(e.key!=='Enter'||!e.target)return;
+  if(e.target.id==='lkIn'){e.preventDefault();tryActivate('#lkIn','#lkMsg')}
+  if(e.target.id==='agIn'){e.preventDefault();admTry()}
+  if(e.target.id==='lsIn'){e.preventDefault();tryActivate('#lsIn','#lsMsg')}
+  if(e.target.id==='aName'){e.preventDefault();admIssue()}
 });
 
 window.MC={get db(){return db},renderAll:renderAll,openSheet:openSheet,closeSheet:closeSheet,productSheet:productSheet,pay:pay,addToCart:addToCart,setTab:function(t){ui.tab=t;renderAll()},cart:function(){return ui.cart}};
-initLock();
+migrate();boot();
 })();
 </script>
 </body>
