@@ -155,6 +155,7 @@ jobs:
 
             <application
               android:label="@string/app_name"
+              android:icon="@mipmap/ic_launcher"
               android:supportsRtl="true"
               android:allowBackup="true"
               android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
@@ -282,6 +283,135 @@ jobs:
           cp index.html app/src/main/assets/index.html
           ls -la app/src/main/assets/
 
+      - name: 5ب) أيقونة التطبيق (PNG عادية)
+        run: |
+          set -e
+          mkdir -p app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/mipmap-hdpi
+          mkdir -p app/src/main/res/mipmap-xhdpi
+          mkdir -p app/src/main/res/mipmap-xxhdpi
+          mkdir -p app/src/main/res/mipmap-xxxhdpi
+          base64 -d > app/src/main/res/mipmap-mdpi/ic_launcher.png <<'P1'
+          iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAMAAABg3Am1AAAAwFBMVEX69evz6dby7eJtppaXuq2qxLdTloYyhXUKaFkAAABj
+          mow0l4MTeGYseGlNi3wAWkrK18r1uVQShG9wtaSmva5JppL///+CrqH69+6EqJn69ev98NxSj4C5zsH2xWn33Kb//6oiknzU
+          5Nj7w1z79eoRcF9psZ/058358+o7pI//0mvx5Mvz7eEhbV5csJ1dtqJ/wrGJmF2LnGOJoG6fwLPAybfpr0fn3L/r38Xs3cPv
+          4cj07OH//38AAAAAAAAAAAAOaDgLAAAAQHRSTlP+/v7///////8A////////////////Av+z/03//////wP///8p//+ywP//
+          Tyv/////////////LChFwEYCAAAAkbZkPQAAAeBJREFUeNrFlumSojAURm8CCZ2oNCgtCLbtuLS9zr7PvP9zzQUJZnOQX33K
+          sqzyO8nNJRBAiLkQZQG9FGUTBfzaXRBvlBcMw1qUcDGlWIPYwQB2AuYPQ4SHOZQwiBKKYcLA+JtAfRBvdPM4aniHRC3T6bgh
+          SjzC47RlrNhfKa4nHiHSw/v9+MqAqpJPwswIXJsEbZJqArAwiON4mYeLL58/LfJccs6XclGTnVpiVBUGeRgkQJ6etiscoMHu
+          oNHSoIbB3WqVpoSGDRRUjDoC5LVwC3dbFOoSEUbNK0T8wjZNK0to834hRchRyKiZPy8AZJqg4pYQ1gJ2KU2/ryhtSzqmVF4T
+          Nh9uOrgOXhyOoxBbeD/SiTQm0YRTV+Aj7kQ7JSbUEcLT3w6vC09JcItrrPskA/yB24iHHayryL6X2FfcPuEGEomidteQM0K7
+          fxJgKHB2auZZgWmCbAQ6VBg2A3HytpApgV+yBkq7GZJmVxEP2l76ODtyX38Ck8QjzG7uzZDkstt/gStQY1BpwqVnBsZtlstY
+          kfkWnTCX7Mi3c211qKrK7lLhPuzJfzhYh2Kv8Wweu3356vdf42Dvr+gnHuzij3rs945PftWvDnPxUlw2/uGHWOPbjHr96csf
+          ngXmxT8hiCem1rAfgwAAAABJRU5ErkJggg==
+          P1
+          base64 -d > app/src/main/res/mipmap-hdpi/ic_launcher.png <<'P2'
+          iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAMAAABiM0N1AAAAwFBMVEXw4Mzm2rTx4sn//6pboZCqqqr/AAD/tLT/0Wzy5Mvp
+          4cslbV+atIKc0MH/rjjCr2X69evz6db07uJtppeVu603hXZimYoLZ1jN18oAAAAze2wOd2WoxLZZloc5loQOhnD3uVL9+/eN
+          xbUDW0yw08VXppSDrqH7x2hXjHy5zcHX49c3ooz59OuhvrL6wVz+8tsHcF44kH5ps6JksJ761IpcsZ749Or69u369uwPkXmb
+          qm3FtW3x48n59Ou/v7/DzsLVR2fBAAAAQHRSTlMZ/2MD/wMBA/+07////////v7+////////AP////////8K////////////
+          /43///////////9carP///+N3gT/Ln4D7QAAAu9JREFUeNrl2H1T2jAcwPGAuql7StJQU02RsAK2ggycgpsP7/9dLUmhJG2S
+          Uuh/+968Y3frZ7/SGCUgknHxZ7V+gw17W6+4ulgEcodP4YFNeS5J6CR6hkf0HH1WEOfRFB7VVBpAcEc6UnqPAD/uvrZ3xwHn
+          sIU4B8ffWH5zoJWBxEhg1Q60Aut2oDVox4FvbUHwP4KyoRlxRf3Q8OXl1uim6JfoSov4oOy2DOmUTJOoBxq6rjdmyfs5hnh3
+          JS5BN2XCImwhokG4BCGdcBvKucq0ecoQTHquy8SX0ZdUZyoQhJSyUBYTmiTsr+gHS1LKgjz2kaooNh1sWZAkGMtLxuJl5/x8
+          MnmYiFcpYTKSVv45dkF4838H4vH+nogGAwRxsRDzScrzWCcab6Ashx4UxDYOw9Z5MKqFhOOBCqcOevBDO6cWko4T0pzG0Azb
+          nTpoMHBDhoP8j39SQNrjx2bIBcHNIpb7TUcy3+WCpGQm0/Yz06lAWfJtGIxkRG6QX/+I1Fa5GZMMix1SZypQcl/UL1r0Sl3L
+          CPRA2f29mKVvtFhYKKlRiJALYv3YNHr2xEA9MZIHWsSOuzHuKm/mgVDc67sEA5EhDwRpbF587ezuw3CQZYcUpWSsIvIvJM43
+          TL0Pas5jXZDyvSJsxmYzJtffdqWXNiKE9oB23xBMjBgqJ6TltbwPxHwQbgtqayLUEoRaglBLEGoI2R8/8mVfkKn2Cx4OwkAs
+          bXNBzud1UJaocmZJkiRN8s0x/9m/i/qhZHn6JFs+isTlatNV0CguxXxQ9rSUKaNaaBRTD5SMHmuBbXfMC+1DiGni2A+hYFRn
+          FAOFl743mwaxt9O7bWHH//gx3asOrayj/Q9EqotQ69L+UbTyK0JtF64Px02hruPjelMHAfsBQlNn/hrZjjQav0FiIG47ZGns
+          zLvRCYjeSzfXfB5xY++Wg6hDHP5JHo19OlN3hw+bZ4660dnusA5MDxwHvYLopDj12xwfNncuumB7fPgPBb2QogL6Kh4AAAAA
+          SUVORK5CYII=
+          P2
+          base64 -d > app/src/main/res/mipmap-xhdpi/ic_launcher.png <<'P3'
+          iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAMAAADVRocKAAAAwFBMVEXw3dBXpJLy5c6t0cP//38ebmDxtE/80XjOzqi0tLT3
+          1ozz5s3Y39N/f39ckH99w7G/v3//f3/3qTX69Ovy6Nbz7uFtppeZu65jmYo2hnYNaFgAAAARd2U3l4QxemxWloYThnH1uVNI
+          h3n5x2lrtaOlwrX//v1JppL69uyBrqEwkX06oo0EW0yivrH5wV0McF769evb49gSkXplsJ769uzy5MuBqZv//6r/8tf79e36
+          9u0kcVuQx7f69u0ibV7w48l6jYlWAAAAQHRSTlMT/6n/Av///wcD/3T/Av//BAL//v7+//////8A/////////////wP/z///
+          //////9P////ttH/A/8sdP//lP9OF9vmwwAAA9pJREFUeNrtmnlTozAYh9N6rK7umQSoWBAsFLXnbg/brfr9v9USQmhoQkkK
+          mdk/9pmpM7Xj78lB3mZMgJsTp6/NdpHAhiSL7SaPywB5fOyC2QK2xGJ2RRI5QfpmlsAWSWasE4DmgzfYMm9X1ACy/DiBrZOA
+          zABM5TND+iM2k58a4uuYCNw3aIgumd3YnUFjzNwYnJsaIDoN58BkB0gXgJuYFCxcsIFG2YCtWcEWLMwKFiAxK0gANMx/wb8s
+          wBArgDBiaAh2Ly/9Es+U3p6HgntGz1YVDB9+UR4E7gWm0zvGKMRKgt2DNFuaflditFIS9PWTGZ44kRLB8wnJOReHM42xrAf3
+          NWNdycgT8mUCe6rV6vIc4HK8VAD9uylpsEruqEQotF8ugHbPS8nb7+X8IZDfXlx4HhO8v3MzvBLjKwTk07ltUex5tmI/P2Yg
+          8mYe2TnRvGol4+OCtBcWI1ugeX7wSN6c2QVR6ZnUETwVgifyh5+y/ElwmTYUR3vBGFcNwSmCySQIYFkQ4aPxuoIgCJCCgK+2
+          qgLWARUBn68nCJQEfLyWIMuvFeCWBYdPUenbTkswofkaAmRAILRfRxDUC8R4DQGNv8wE473Axvt0KMlHqrUoF/zMalFUUYsk
+          +VUCDLlqSv4SPeYdSHdCXDW1uWqKCwWqE5x1OsPOUMT3yUtKGIa+nQ8SqhMMXjj6IukOjN+DFXgOEvJlgl1/WBVN0yvxbIgO
+          kQiG+sk0vuf5h+2XCfBQO7kgRFirB3XJXDQTqAzRrufXt1oMT3lXmwNoqcWJ+Q5S6kG6in2/0wmlUJ38M1ucgeqVTFfMfsVG
+          dEPUccjidla3kigMEVIWULiaQ4uO7dDy4diSBiGkK+DLclaXMat/joVltb+RIMoErAcWgvLq3KZAKb8VAWpFMK4UIMMCZFiA
+          DAuQYQEyLEANBfz+xz4QqMWfVoscy7dVR0i9mpINEJ6zYnSLVJHvi74NqrCOEKkKdp194O+UykTHcUq7r5Wa4GxYZB9rryMS
+          jpUEA0s/muJbKgI80E/Oxip9OYo90It22FQ4oZog8rWy9eeA7FqyB8TxVflKNzkr1XUQ6Y4QZay9ksv/2T0N9QMKxS+YA5Z1
+          RyyKu59KunWHRBg2E9zUHXM17AACNQd1DeNR1z1+1Ng0//XDPXZY2nR4yDP05dhxb3PBh7uuPrBuHv/addfkRHwtHSTcWPC6
+          BOuYXhoQlzOGzdu/BO45u/ZADLjl8VkW1x7EixvNhyddAdzFjf3VkzSwpeH/cN0fB5dnrovLM43zux/f3XXp8gx//QfDRvHL
+          7g3JXLPcvxoVG0/ANGcqAAAAAElFTkSuQmCC
+          P3
+          base64 -d > app/src/main/res/mipmap-xxhdpi/ic_launcher.png <<'P4'
+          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
+          gg==
+          P4
+          base64 -d > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png <<'P5'
+          iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAAwFBMVEXz6tj059f27dy50cXq16wrcl6QsqT80Ha4uLjr4clW
+          tJ+PxbXxsk7/uLgZmID0qjlKkH90wK7d2bh/f3///wAA/wBAfnC//7//AAD59Ory6Nb07uFtpZeau65imYo3hnYNZ1gAAAAQ
+          d2Uze2w5l4QThnFYlIT2uFL6yGhptaNLiHn+/v07o46kwbUTk3szkH5KppIGXE35wV3L2MwOcF5lsJ779euBrqH69uzX4tci
+          bF769ev//7T79etOjoD+8db0i5JtAAAAQHRSTlNaHJj//////wPX////A/////8OAgEB/wQB/v7+//////8A////////////
+          A/////////////9s/8///7MDMf/+sqGTfAAACJRJREFUeNrtnQlX4jocxcOi4zLjrG9J0hYrWISKotUODKjf/1u9pBRo2oam
+          7b9LzuOOx3EOc/T+kpu1wSA7Ta7r8s/I764WuFEtVl0fuTtLSaFU++zTm7/CrdHKf2OW1q4aAPtvbpvcbxk6gbVMgMD+ArdQ
+          C595W2cAsPSsfdxa+WeJHKF48b8tcIu1eIvnCIn+3S5uubprkQAJ/ttd/GEldAQCFPWPsBZCUYI9wJku/jnBWRLAtX2sjfx9
+          HSAd/UcJkGb5T7QDtO1/sGZ6CwlQOPlc6AawCKenGwC7i7VT194BaBigfYiQngEKQ/RrA6BXDxrrSxGvAKypOqwd81HZ1xXA
+          5/MfXVvAZmLquki7MTg2HjOAlb4AKwag5xiwa8asDfg6A/isF1rpDLBiNbDQGQC7SOsmwBoB8vUG8FFXb4AuWukNsEJ6t2G8
+          QFhzHQGOAEeAI8AR4AjwPwKg6iLsg7DPpICqAVh+vw80kuoxpoGg28GtTDeihgOjBw5ALx5kulXSTbZeXl6ut3KWsAC90cPV
+          1VVh9yr2OcD1Xjc9SIDl1cNVdc5fBOc7eYAA89u8xss4DzWFA+jdwpf5IeuhskNEFQEmtw9QOb9Rcb7Rk8UNZvXrSgD3IC1U
+          2flWQ4XOUa0GHstaz+19A0AzzNPiAFUVeh6AzbxACWB0k3dAKuc8bAPDzPyoAhg3FbRRlUacYV65BnrVxyUNYHao+6R5ALBT
+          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
+          CgAAAABJRU5ErkJggg==
+          P5
+          find app/src/main/res -name "ic_launcher*" -exec ls -l {} \;
       - name: 6) ابنِ نسخة واحدة
         env:
           VERSION_CODE: ${{ github.run_number }}
@@ -339,7 +469,22 @@ jobs:
           "$BT/aapt" dump badging "$f" | grep -q "sdkVersion:'23'" || { echo "   RESULT: minSdk is not 23"; fail=1; }
           "$BT/aapt" dump badging "$f" | grep -q "targetSdkVersion:'36'" || { echo "   RESULT: targetSdk is not 36"; fail=1; }
 
-          echo "-- 6) الصفحة جوه التطبيق"
+          echo "-- 6) الأيقونة"
+          "$BT/aapt" dump badging "$f" | grep -E "^application:|application-icon" || true
+          "$BT/aapt" dump badging "$f" | grep -q "application-icon-" || { echo "   RESULT: no launcher icon in the manifest"; fail=1; }
+          xm=$("$BT/aapt2" dump xmltree "$f" --file AndroidManifest.xml)
+          echo "$xm" | grep -q "android:icon(0x01010002)=@" || { echo "   RESULT: android:icon is not set"; fail=1; }
+          echo "$xm" | grep -q "android:roundIcon" && { echo "   RESULT: roundIcon must not be present"; fail=1; }
+          res=$("$BT/aapt2" dump resources "$f")
+          echo "$res" | grep -qE "mipmap/ic_launcher$" || { echo "   RESULT: mipmap/ic_launcher is missing"; fail=1; }
+          blk=$(echo "$res" | awk '/mipmap\/ic_launcher$/{f=1;next} f&&/^    resource /{f=0} f')
+          echo "$blk"
+          n=$(echo "$blk" | grep -c "(file) res/.*type=PNG")
+          echo "   ic_launcher PNG densities: $n"
+          [ "$n" -ge 5 ] || { echo "   RESULT: ic_launcher does not have 5 density PNGs"; fail=1; }
+          echo "$blk" | grep -q "type=XML" && { echo "   RESULT: the icon must not be an XML resource"; fail=1; }
+
+          echo "-- 7) الصفحة جوه التطبيق"
           unzip -p "$f" assets/index.html | grep -q "Memy Cash" || { echo "   RESULT: index.html is not inside the APK"; fail=1; }
           unzip -p "$f" assets/index.html | wc -c
 
