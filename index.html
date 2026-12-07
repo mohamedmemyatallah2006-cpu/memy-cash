@@ -189,6 +189,15 @@ body.locked #wn,body.admin #wn,body.admgate #wn{display:none!important}
 .tab.on{color:var(--teal)}
 .tab svg{width:22px;height:22px}
 .tab.on svg{color:var(--teal)}
+.tab.sell{flex:0 0 78px;position:relative;color:#fff}
+.tab.sell .sellbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:64px;height:64px;border-radius:50%;
+  background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 12px 24px rgba(14,107,91,.45)}
+.tab.sell .sellbtn svg{width:24px;height:24px;color:#fff}
+.tab.sell .sellbtn b{font-size:9.5px;font-weight:900;margin-top:-1px;line-height:1;color:#fff}
+.tab.sell.on .sellbtn{background:linear-gradient(150deg,#0E6B5B,#0A5548)}
+.pcard.out{opacity:.55;filter:grayscale(.4);cursor:default}
+.ta{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-family:inherit;font-size:13px;direction:ltr;text-align:left;background:#fff;min-height:120px}
 
 /* ---------- sheet ---------- */
 .sheet{position:fixed;inset:0;z-index:70;display:none}
@@ -504,6 +513,7 @@ body::before{
       <svg width="18" height="18"><use href="#i-search"/></svg>
       <input id="pq" type="search" placeholder="ابحث في المنتجات" autocomplete="off">
     </div>
+    <div class="hint" style="margin:-4px 2px 10px">دوس على أي منتج عشان تعدّل السعر أو الكمية.</div>
     <div id="prodBody"></div>
   </section>
 
@@ -551,6 +561,11 @@ body::before{
     </div>
   </section>
 
+  <section class="view" id="v-more">
+    <div class="viewhead"><div><h2>المزيد</h2><div class="sub">المساعد والتقارير والإعدادات</div></div></div>
+    <div class="list" id="moreBody"></div>
+  </section>
+
   <section class="view" id="v-settings">
     <div class="viewhead"><div><h2>الإعدادات</h2><div class="sub">إعدادات المحل والبيانات</div></div></div>
     <div id="setBody"></div>
@@ -568,8 +583,9 @@ body::before{
 <nav class="tabbar" id="tabbar">
   <button class="tab on" data-tab="products"><svg><use href="#i-box"/></svg>المنتجات</button>
   <button class="tab" data-tab="low"><svg><use href="#i-warn"/></svg>النواقص</button>
-  <button class="tab" data-tab="people"><svg><use href="#i-users"/></svg>العملاء والموردين</button>
-  <button class="tab" data-tab="assistant"><svg><use href="#i-spark"/></svg>المساعد</button>
+  <button class="tab sell" data-tab="cashier" aria-label="البيع"><span class="sellbtn"><svg><use href="#i-cart"/></svg><b>البيع</b></span></button>
+  <button class="tab" data-tab="people"><svg><use href="#i-users"/></svg>العملاء</button>
+  <button class="tab" data-tab="more"><span style="font-size:19px;line-height:22px;font-weight:900;letter-spacing:1px">⋯</span>المزيد</button>
 </nav>
 
 <div class="sheet" id="sheet"><div class="veil" data-act="closeSheet"></div><div class="card"><div class="handle"></div><div id="sheetBody"></div></div></div>
@@ -691,7 +707,7 @@ function renderCashier(){
   var g='<div class="grid">';
   list.forEach(function(p){
     var q2=num(p.qty);
-    g+='<button class="pcard" data-add="'+p.id+'">'+
+    g+='<button class="pcard'+(q2<=0?' out':'')+'" '+(q2<=0?'disabled aria-disabled="true"':'data-add="'+p.id+'"')+'>'+
       (q2<=0?'<span class="dot" style="background:var(--red);color:var(--redInk)">خلص</span>':(q2<=5?'<span class="dot">باقي '+qtyFmt(q2)+'</span>':''))+
       '<span class="tile" style="'+tileStyle(p.name||'')+'">'+esc(initial(p.name))+'</span>'+
       '<span class="pname">'+esc(p.name)+'</span>'+
@@ -706,8 +722,9 @@ function renderCashier(){
 /* ---------- cart ---------- */
 function cartInner(){
   if(!ui.cart.length){
+    var msg=ui.tab==='cashier'?'دوس على أي منتج فوق عشان يتحط في السلة.':'البيع بيتم من زرار «البيع» اللي في النص تحت.';
     return '<div style="text-align:center;padding:18px 6px"><div style="font-weight:800;margin-bottom:4px">السلة فاضية</div>'+
-      '<div style="font-size:12.5px;color:var(--muted)">دوس على أي منتج عشان يتحط في السلة.</div></div>';
+      '<div style="font-size:12.5px;color:var(--muted)">'+msg+'</div></div>';
   }
   var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'+
     '<div style="font-weight:900;font-size:15px">السلة <span class="pill" style="margin-inline-start:4px" data-cartcount>'+arCount(cartCount(),'منتج','منتجات')+'</span></div>'+
@@ -891,6 +908,87 @@ function renderReports(){
 }
 
 /* ---------- settings ---------- */
+function renderMore(){
+  var rows=[
+    {t:'assistant',ic:'i-spark',n:'المساعد',s:'اسأل عن محلك: إيه اللي قرب يخلص، كام بعت النهاردة'},
+    {t:'reports',ic:'i-chart',n:'التقارير',s:'مبيعات النهاردة والأسبوع والإجمالي وآخر الفواتير'},
+    {t:'settings',ic:'i-gear',n:'الإعدادات',s:'اسم المحل، الاشتراك، النسخة الاحتياطية'}
+  ];
+  var h='';
+  rows.forEach(function(r){
+    h+='<button class="row" data-tab="'+r.t+'" style="width:100%;text-align:right;margin-bottom:8px">'+
+       '<span class="ibtn" style="background:#E3F4EE;color:var(--teal)"><svg width="18" height="18"><use href="#'+r.ic+'"/></svg></span>'+
+       '<div class="grow" style="text-align:right"><div class="rname">'+r.n+'</div><div class="rmeta">'+r.s+'</div></div>'+
+       '<span style="color:#B9C4C0;font-size:20px;font-weight:900">‹</span></button>';
+  });
+  $('#moreBody').innerHTML=h;
+}
+
+var pendingRestore=null;
+function backupObj(){
+  var d={};
+  for(var k in db){if(Object.prototype.hasOwnProperty.call(db,k))d[k]=db[k]}
+  return {app:'memycash',v:1,at:new Date().toISOString(),shop:db.shop||'',db:d};
+}
+function backupJson(){return JSON.stringify(backupObj())}
+function backupName(){
+  var d=new Date(),p=function(n){return (n<10?'0':'')+n};
+  var nm=String(db.shop||'shop').replace(/[\\/:*?"<>|\s]+/g,'-').slice(0,24);
+  return 'memycash-'+nm+'-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json';
+}
+function backupSave(){
+  try{
+    var blob=new Blob([backupJson()],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');a.href=url;a.download=backupName();
+    document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(url);if(a.parentNode)a.parentNode.removeChild(a)},1500);
+    toast('النسخة اتحفظت في التنزيلات');
+  }catch(e){toast('مش عارف أحفظ الملف هنا — استخدم «انسخ البيانات»')}
+}
+function backupCopy(){
+  var txt=backupJson();
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}
+    if(ta.parentNode)ta.parentNode.removeChild(ta);
+    toast(ok?'البيانات اتنسخت — الصقها في واتساب أو الملاحظات':'مش عارف أنسخ — استخدم «حفظ نسخة»');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('البيانات اتنسخت — الصقها في واتساب أو الملاحظات')},fallback);
+  }else fallback();
+}
+function restoreOpen(){
+  openSheet('<h3>استرجاع نسخة</h3>'+
+    '<div class="field"><label>الصق نص النسخة هنا</label><textarea id="rsIn" class="ta" placeholder="الصق النص اللي نسخته من «انسخ البيانات»"></textarea>'+
+    '<div class="hint">لازم يكون نص نسخة من Memy Cash اتعمل من نفس البرنامج.</div></div>'+
+    '<button class="btn" data-act="restoreCheck"><svg width="18" height="18"><use href="#i-check"/></svg> استرجاع</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','restore');
+  setTimeout(function(){var e=$('#rsIn');if(e)e.focus()},120);
+}
+function restoreCheck(){
+  var v=($('#rsIn').value||'').trim(),m=null;
+  try{m=JSON.parse(v)}catch(e){m=null}
+  if(!m||m.app!=='memycash'||!m.db||typeof m.db!=='object'||!Array.isArray(m.db.products)){
+    toast('النص ده مش نسخة من Memy Cash');return;
+  }
+  pendingRestore=m;
+  openSheet('<div class="mconfirm"><b>متأكد؟</b><p>الاسترجاع هيستبدل كل البيانات اللي على الجهاز ('+
+    arCount(db.products.length,'منتج','منتجات')+' · '+arCount(db.sales.length,'فاتورة','فواتير')+') باللي في النسخة.</p></div>'+
+    '<button class="btn danger" data-act="restoreDo"><svg width="18" height="18"><use href="#i-check"/></svg> أيوه، استرجع</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','restore');
+}
+function restoreDo(){
+  if(!pendingRestore)return;
+  var d=pendingRestore.db;
+  if(!Array.isArray(d.products)||!Array.isArray(d.people)||!Array.isArray(d.sales)){toast('النسخة ناقصة');return}
+  if(!lsPut(KEY,d)){toast('مش عارف أكتب على الجهاز');return}
+  pendingRestore=null;
+  toast('تم الاسترجاع');
+  setTimeout(function(){location.reload()},800);
+}
+
 function renderSettings(){
   var h='';
   if(!storageOK)h+='<div class="warnbar">الحفظ على الجهاز مش شغال في المتصفح ده، فأي بيانات هتضيع لما تقفل الصفحة.</div>';
@@ -909,6 +1007,11 @@ function renderSettings(){
      '<div class="sectitle">المساعد الذكي</div>'+
      '<div class="field"><label>لينك المساعد (اختياري)</label><input id="s-ai" dir="ltr" style="text-align:left" value="'+esc(db.ai||'')+'" placeholder="https://..."><div class="hint">لو عندك لينك بيرد على الأسئلة، حطه هنا. البرنامج هيبعتله السؤال ويرجّع الرد. لو سايبه فاضي، المساعد بيرد من بيانات محلك بس.</div></div>'+
      '<button class="btn soft" data-act="saveAi"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ لينك المساعد</button>'+
+     '<div class="sectitle">النسخة الاحتياطية</div>'+
+     '<div class="note" style="margin-bottom:10px">النسخة فيها المنتجات والعملاء والموردين والفواتير واسم المحل — من غير كود الاشتراك.</div>'+
+     '<button class="btn soft" data-act="backupSave"><svg width="18" height="18"><use href="#i-dl"/></svg> حفظ نسخة</button>'+
+     '<button class="btn soft" style="margin-top:8px" data-act="backupCopy"><svg width="18" height="18"><use href="#i-send"/></svg> انسخ البيانات</button>'+
+     '<button class="btn soft" style="margin-top:8px" data-act="restoreOpen"><svg width="18" height="18"><use href="#i-check"/></svg> استرجاع نسخة</button>'+
      '<div class="sectitle">البيانات</div>'+
      '<div class="note" style="margin-bottom:10px">البيانات كلها محفوظة على تليفونك بس: '+arCount(db.products.length,'منتج','منتجات')+' · '+arCount(db.people.length,'شخص','أشخاص')+' · '+arCount(db.sales.length,'فاتورة','فواتير')+'.</div>'+
      '<button class="btn danger" data-act="askReset"><svg width="18" height="18"><use href="#i-trash"/></svg> تصفير البيانات</button>';
@@ -1158,13 +1261,18 @@ function renderAssistant(){
 /* ---------- master render ---------- */
 function renderAll(){
   document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+ui.tab)});
-  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===ui.tab)});
+  document.querySelectorAll('.tab').forEach(function(b){
+    var t=b.getAttribute('data-tab');
+    var on=t===ui.tab||(t==='more'&&(ui.tab==='assistant'||ui.tab==='reports'||ui.tab==='settings'));
+    b.classList.toggle('on',on);
+  });
   renderHeader();
   if(ui.tab==='cashier')renderCashier();
   if(ui.tab==='products')renderProducts();
   if(ui.tab==='low')renderLow();
   if(ui.tab==='people')renderPeople();
   if(ui.tab==='reports')renderReports();
+  if(ui.tab==='more')renderMore();
   if(ui.tab==='assistant')renderAssistant();
   if(ui.tab==='settings')renderSettings();
   renderCart();
@@ -1326,6 +1434,11 @@ document.addEventListener('click',function(e){
     case 'aiSend':sendAI();break;
     case 'saveAi':db.ai=($('#s-ai').value||'').trim();save();renderAll();toast(db.ai?'تم حفظ لينك المساعد':'المساعد هيرد من بياناتك بس');break;
     case 'saveShop':var nm=($('#s-shop').value||'').trim();db.shop=nm||'محل النور';save();renderAll();toast('تم حفظ اسم المحل');break;
+    case 'backupSave':backupSave();break;
+    case 'backupCopy':backupCopy();break;
+    case 'restoreOpen':restoreOpen();break;
+    case 'restoreCheck':restoreCheck();break;
+    case 'restoreDo':restoreDo();break;
     case 'askReset':askReset();break;
     case 'doReset':db=emptyDB();ui.cart=[];save();closeSheet();renderAll();toast('اتصفّرت البيانات');break;
   }
