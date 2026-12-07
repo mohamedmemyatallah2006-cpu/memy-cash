@@ -11,6 +11,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      VERSION_NAME: 1.2.${{ github.run_number }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
 
       - name: 1) نزّل الكود
@@ -114,7 +117,7 @@ jobs:
               minSdk 23
               targetSdk 36
               versionCode (Integer.parseInt(System.getenv("VERSION_CODE") ?: "1") + 1000)
-              versionName System.getenv("VERSION_NAME") ?: "1.1.0"
+              versionName System.getenv("VERSION_NAME") ?: "1.2.0"
             }
 
             signingConfigs {
@@ -209,10 +212,13 @@ jobs:
           package com.memy.cash
 
           import android.app.Activity
+          import android.content.ContentValues
           import android.content.Intent
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
+          import android.os.Environment
+          import android.provider.MediaStore
           import android.provider.Settings
           import android.view.ViewGroup
           import android.webkit.DownloadListener
@@ -280,6 +286,7 @@ jobs:
 
                   web.addJavascriptInterface(InstallBridge(), "MCInstall")
                   web.addJavascriptInterface(ContentLoader(), "MCLoader")
+                  web.addJavascriptInterface(BackupBridge(), "MCSave")
 
                   web.loadUrl(startUrl())
 
@@ -443,6 +450,60 @@ jobs:
                   }
               }
 
+              // ---------- backup file into the phone's Downloads folder ----------
+              inner class BackupBridge {
+                  @JavascriptInterface
+                  fun saveBackup(fileName: String, content: String): Boolean {
+                      return try {
+                          val name = safeName(fileName)
+                          val ok = if (Build.VERSION.SDK_INT >= 29) saveViaMediaStore(name, content)
+                                   else saveInAppDownloads(name, content)
+                          if (ok) runOnUiThread { toast("النسخة اتحفظت في التنزيلات") }
+                          else runOnUiThread { toast("مش عارف أحفظ الملف — استخدم «انسخ البيانات»") }
+                          ok
+                      } catch (e: Exception) {
+                          runOnUiThread { toast("مش عارف أحفظ الملف — استخدم «انسخ البيانات»") }
+                          false
+                      }
+                  }
+              }
+
+              private fun safeName(n: String): String {
+                  val base = if (n.isNullOrBlank()) "memycash-backup.json" else n
+                  val clean = base.replace(Regex("[\\\\/:*?\"<>|\\s]+"), "-").trim('-')
+                  val fixed = if (clean.endsWith(".json")) clean else clean + ".json"
+                  return if (fixed.isBlank() || fixed == ".json") "memycash-backup.json" else fixed.take(80)
+              }
+
+              private fun saveViaMediaStore(name: String, content: String): Boolean {
+                  val values = ContentValues()
+                  values.put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+                  values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json")
+                  values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/MemyCash")
+                  values.put(MediaStore.MediaColumns.IS_PENDING, 1)
+                  val col = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+                  val uri = contentResolver.insert(col, values) ?: return false
+                  try {
+                      val out = contentResolver.openOutputStream(uri) ?: return false
+                      out.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                  } catch (e: Exception) {
+                      try { contentResolver.delete(uri, null, null) } catch (e2: Exception) {}
+                      return false
+                  }
+                  val done = ContentValues()
+                  done.put(MediaStore.MediaColumns.IS_PENDING, 0)
+                  try { contentResolver.update(uri, done, null, null) } catch (e: Exception) {}
+                  return true
+              }
+
+              private fun saveInAppDownloads(name: String, content: String): Boolean {
+                  val dir = File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "MemyCash")
+                  if (!dir.exists() && !dir.mkdirs()) return false
+                  val f = File(dir, name)
+                  f.writeText(content, Charsets.UTF_8)
+                  return f.length() > 0
+              }
+
               private fun jsStr(s: String): String {
                   val e = s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", " ")
                   return "\"" + e + "\""
@@ -494,7 +555,7 @@ jobs:
 
           python3 - <<'PY'
           import re,os
-          v=os.environ.get('VERSION_NAME','1.1.0')
+          v=os.environ.get('VERSION_NAME','1.2.0')
           s=open('index.html',encoding='utf-8').read()
           s2=re.sub(r"var APP_VER='[^']*'", "var APP_VER='%s'" % v, s, count=1)
           if s2!=s:
@@ -637,9 +698,6 @@ jobs:
           P5
           find app/src/main/res -name "ic_launcher*" -exec ls -l {} \;
       - name: 6) ابنِ نسخة واحدة
-        env:
-          VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: 1.1.0
         run: |
           set -e
           gradle :app:assembleRelease --no-daemon --stacktrace
@@ -648,7 +706,7 @@ jobs:
         run: |
           set -e
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/MemyCash-1.1.0.apk
+          cp app/build/outputs/apk/release/app-release.apk "dist/MemyCash-${VERSION_NAME}.apk"
           cp app/build/outputs/apk/release/app-release.apk dist/MemyCash-latest.apk
           ls -la dist
 
@@ -658,7 +716,7 @@ jobs:
           BT=$ANDROID_HOME/build-tools/35.0.0
           [ -x "$BT/apksigner" ] || BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           echo "build-tools: $BT"
-          f=dist/MemyCash-1.1.0.apk
+          f="dist/MemyCash-${VERSION_NAME}.apk"
           fail=0
 
           echo "-- 1) التوقيع بثلاث طرق"
@@ -711,6 +769,15 @@ jobs:
           echo "-- 7) الصفحة جوه التطبيق"
           unzip -p "$f" assets/index.html | grep -q "Memy Cash" || { echo "   RESULT: index.html is not inside the APK"; fail=1; }
           unzip -p "$f" assets/index.html | wc -c
+          unzip -p "$f" assets/index.html | grep -aq "licenses.json" || { echo "   RESULT: the licences check is missing from the page"; fail=1; }
+
+          echo "-- 7ب) جسر النسخة الاحتياطية"
+          found=0
+          for d in classes.dex classes2.dex classes3.dex classes4.dex; do
+            unzip -p "$f" "$d" > /tmp/dexcheck.bin 2>/dev/null || continue
+            if grep -aq "MCSave" /tmp/dexcheck.bin; then echo "   MCSave in $d"; found=1; fi
+          done
+          [ "$found" = "1" ] || { echo "   RESULT: the MCSave backup bridge is missing"; fail=1; }
 
           if [ "$fail" -ne 0 ]; then echo "VERIFICATION FAILED - the APK was not published"; exit 1; fi
           echo "VERIFIED: one APK, v1+v2+v3, aligned, right package"
@@ -719,7 +786,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: memy-cash-apk
-          path: dist/MemyCash-1.1.0.apk
+          path: dist/MemyCash-*.apk
 
       - name: 10) انشرها في الريلز
         env:
@@ -727,23 +794,21 @@ jobs:
         run: |
           set -e
           TAG="v${{ github.run_number }}"
-          NOTES=$(cat <<'N'
-          **Memy Cash 1.1.0**
+          NOTES=$(cat <<N
+          **Memy Cash ${VERSION_NAME}**
 
           اللي اتغير في النسخة دي:
-          - زرار تثبيت البرنامج على الشاشة الرئيسية، ويفتح زي أي تطبيق
-          - شكل جديد: خلفية أرابيسك وأيقونة رفوف
-          - البرنامج يشتغل من غير نت بعد أول فتح
-          - اسم المحل بييجي من كود الاشتراك لوحده، مش محتاج تكتبه
-          - لما ينزل تحديث، البرنامج يقولك إن فيه نسخة جديدة ويوريك قايمة اللي اتغير
+          - النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash
+          - البرنامج بيتأكد من الاشتراك أول ما يفتح، ولو الاشتراك موقوف بيقولك على طول
+          - التحديث بقى بيعرض رقم النسخة صح
 
           التثبيت: نزّل الملف وثبّته فوق القديم. منتجاتك وعملاءك والبيع اللي اتسجل كله بيفضل زي ما هو.
           لو الجهاز رفض التثبيت، متمسحش البرنامج خالص: بياناتك (المنتجات والعملاء والبيع) هتضيع. قوللي على طول وأنا أحلّها.
           N
           )
-          gh release create "$TAG" dist/MemyCash-1.1.0.apk dist/MemyCash-latest.apk --repo "$GITHUB_REPOSITORY" \
-            --title "Memy Cash 1.1.0" --notes "$NOTES" \
-          || gh release upload "$TAG" dist/MemyCash-1.1.0.apk dist/MemyCash-latest.apk --repo "$GITHUB_REPOSITORY" --clobber
+          gh release create "$TAG" "dist/MemyCash-${VERSION_NAME}.apk" dist/MemyCash-latest.apk --repo "$GITHUB_REPOSITORY" \
+            --title "Memy Cash ${VERSION_NAME}" --notes "$NOTES" \
+          || gh release upload "$TAG" "dist/MemyCash-${VERSION_NAME}.apk" dist/MemyCash-latest.apk --repo "$GITHUB_REPOSITORY" --clobber
           echo "### لينك التحميل" >> $GITHUB_STEP_SUMMARY
           echo "https://github.com/$GITHUB_REPOSITORY/releases/latest" >> $GITHUB_STEP_SUMMARY
 
@@ -763,8 +828,9 @@ jobs:
         run: |
           set -e
           CODE=$(( 1000 + ${{ github.run_number }} ))
-          V="${{ env.VERSION_NAME }}"
-          APK_SHA=$(sha256sum dist/MemyCash-1.1.0.apk | cut -d' ' -f1)
+          V="${VERSION_NAME}"
+          [ -n "$V" ] || { echo "RESULT: VERSION_NAME is empty"; exit 1; }
+          APK_SHA=$(sha256sum "dist/MemyCash-${VERSION_NAME}.apk" | cut -d' ' -f1)
           HTML_SHA=$(sha256sum index.html | cut -d' ' -f1)
           APK_URL="https://${{ github.repository_owner }}.github.io/memy-cash/MemyCash-latest.apk"
           python3 - "$CODE" "$V" "$APK_SHA" "$HTML_SHA" "$APK_URL" <<'PY'
@@ -778,4 +844,21 @@ jobs:
           PY
           git add version.json index.html || true
           git commit -m "version.json $V (code $CODE) [skip ci]" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: 12ب) licenses.json (قائمة الأكواد للموقع)
+        continue-on-error: true
+        run: |
+          set -e
+          git config user.name "memy-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ ! -f licenses.json ]; then
+            printf '[]\n' > licenses.json
+            echo "licenses.json: created with an empty list (no restrictions)"
+          else
+            python3 -c "import json;d=json.load(open('licenses.json',encoding='utf-8'));print('licenses.json entries:',len(d))"
+            echo "licenses.json: already in the repo, left as it is"
+          fi
+          git add licenses.json
+          git commit -m "licenses.json [skip ci]" || true
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
