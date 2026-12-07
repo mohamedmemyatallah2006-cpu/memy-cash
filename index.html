@@ -189,6 +189,15 @@ body.locked #wn,body.admin #wn,body.admgate #wn{display:none!important}
 .tab.on{color:var(--teal)}
 .tab svg{width:22px;height:22px}
 .tab.on svg{color:var(--teal)}
+#gate{position:fixed;inset:0;z-index:300;background:#F7F1E7;display:none;align-items:center;justify-content:center;padding:26px}
+#gate.on{display:flex}
+.gate-card{width:100%;max-width:330px;text-align:center}
+.gate-logo{width:74px;height:74px;border-radius:24px;background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;font-size:30px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 12px 26px rgba(14,107,91,.3)}
+.gate-t{font-size:18px;font-weight:900;margin-bottom:6px;line-height:1.5}
+.gate-s{font-size:13px;color:#6B7A75;line-height:1.75;margin-bottom:16px}
+.gate-bar{height:6px;border-radius:99px;background:#E7DFCF;overflow:hidden;margin-bottom:8px}
+.gate-bar i{display:block;height:100%;width:38%;border-radius:99px;background:#0E6B5B;animation:gbar 1.15s ease-in-out infinite}
+@keyframes gbar{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
 .tab.sell{flex:0 0 78px;position:relative;color:#fff}
 .tab.sell .sellbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:64px;height:64px;border-radius:50%;
   background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -595,6 +604,19 @@ body::before{
   <div class="wn-note">التحديث مهم: نزّله عشان البرنامج يفضل شغال صح.</div>
   <button class="btn" id="wnOk">تمام</button>
 </div>
+<div id="gate" role="dialog" aria-modal="true">
+  <div class="gate-card">
+    <div class="gate-logo" id="gateLogo">م</div>
+    <div class="gate-t" id="gateT">بنتأكد من التحديثات…</div>
+    <div class="gate-s" id="gateS">لحظة واحدة</div>
+    <div class="gate-bar"><i></i></div>
+    <div id="gateActs" style="display:none">
+      <button class="btn" id="gateRetry">حاول تاني</button>
+      <button class="btn ghost" id="gateSkip" style="margin-top:9px">كمّل على النسخة الحالية</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script>
 (function(){
@@ -1692,37 +1714,97 @@ document.addEventListener('click',function(e){
 },true);
 
 /* ---------- تنبيه التحديث ---------- */
-var UPD_URL='https://mohamedmemyatallah2006-cpu.github.io/memy-cash/version.json';
-var DL_URL='https://mohamedmemyatallah2006-cpu.github.io/memy-cash/MemyCash-latest.apk';
-var updRemote='',updSw=false,updHidden=false;
-function updBar(){return document.getElementById('updBar')}
-function updShow(){
-  var b=updBar();if(!b||updHidden)return;
-  if(document.body.classList.contains('locked')||document.body.classList.contains('admin')||document.body.classList.contains('admgate'))return;
-  var t=document.getElementById('updT'),sub=document.getElementById('updS'),go=document.getElementById('updGo');
-  if(updSw){t.textContent='في تحديث جاهز';sub.textContent='اضغط تحديث عشان البرنامج يشتغل بالنسخة الجديدة';go.textContent='تحديث الآن'}
-  else{t.textContent='في نسخة جديدة من البرنامج';sub.textContent='نسخة '+(updRemote||'جديدة')+' — نزّلها، أو كلّم صاحب البرنامج';go.textContent='نزّل التحديث'}
-  b.classList.add('on');
+var UPD_BASE='https://mohamedmemyatallah2006-cpu.github.io/memy-cash/';
+var UPD_URL=UPD_BASE+'version.json';
+var UPD_HTML=UPD_BASE+'index.html';
+var DL_URL=UPD_BASE+'MemyCash-latest.apk';
+var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtmlSha='',updGateOwned=false;
+
+function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
+function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
+function gateEl(){return document.getElementById('gate')}
+function gateShow(t,s){
+  var g=gateEl();if(!g)return;
+  var a=document.getElementById('gateT'),b=document.getElementById('gateS'),c=document.getElementById('gateActs');
+  if(a)a.textContent=t; if(b)b.textContent=s||''; if(c)c.style.display='none';
+  var gb=document.querySelector('.gate-bar');if(gb)gb.style.display='block';
+  var lg=document.getElementById('gateLogo');
+  try{if(lg&&db&&db.shop)lg.textContent=String(db.shop).trim().charAt(0)}catch(e){}
+  g.classList.add('on');
 }
-function updHide(){updHidden=true;var b=updBar();if(b)b.classList.remove('on')}
-function updGo(){
-  if(updSw){location.reload();return}
-  var u=DL_URL;
-  try{var w=window.open(u,'_blank','noopener');if(!w)location.href=u}catch(e){location.href=u}
+function gateFail(msg){
+  gateShow(msg||'التحديث مكملش','ممكن تحاول تاني، أو تكمل على النسخة الحالية وتحدّث بعدين');
+  var gb=document.querySelector('.gate-bar');if(gb)gb.style.display='none';
+  var c=document.getElementById('gateActs');if(c)c.style.display='block';
 }
-function checkUpdate(){
-  if(updHidden||!navigator.onLine)return;
-  var ctl=('AbortController' in window)?new AbortController():null;
-  var to=ctl?setTimeout(function(){try{ctl.abort()}catch(e){}},5000):null;
+function gateHide(){var g=gateEl();if(g)g.classList.remove('on');updGateOwned=false}
+
+function gateCheck(){
+  if(updGateOwned)return;
+  var settled=false;
+  gateShow('بنتأكد من التحديثات…','لحظة واحدة');
+  var finish=function(){
+    if(settled)return;settled=true;gateHide();
+    if(typeof maybeWhatsNew==='function')maybeWhatsNew();
+  };
+  var to=setTimeout(finish,5000);
+  var url=UPD_URL+'?t='+Date.now();
   try{
-    fetch(UPD_URL+'?t='+Date.now(),{cache:'no-store',signal:ctl?ctl.signal:undefined})
-      .then(function(r){return r.ok?r.json():null})
-      .then(function(j){if(to)clearTimeout(to);if(!j||!j.v)return;if(vgt(j.v,APP_VER)){updRemote=String(j.v);updShow()}})
-      .catch(function(){if(to)clearTimeout(to)});
-  }catch(e){}
+    fetch(url,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+      if(settled)return;
+      if(!j){clearTimeout(to);finish();return}
+      var B=br(),L=ld();
+      var inst=B?Number(B.versionCode()||0):0;
+      var code=Number(j.code||0);
+      updApk=j.apk||DL_URL;updSha=j.sha256||'';updHtmlSha=j.html_sha256||'';updRemote=String(j.v||'');
+      updNative=!!(B&&inst&&code&&code>inst);
+      var cur=L?String(L.sha()||''):'';
+      updContent=!!(!updNative&&L&&cur&&updHtmlSha&&cur.toLowerCase()!==updHtmlSha.toLowerCase());
+      if(!updNative&&!updContent){clearTimeout(to);finish();return}
+      clearTimeout(to);settled=true;updGateOwned=true;
+      if(updNative)gateNative();else gateContent();
+    }).catch(function(){clearTimeout(to);finish()});
+  }catch(e){clearTimeout(to);finish()}
 }
-setInterval(function(){if(updRemote||updSw){updHidden=false;updShow()}},45*60*1000);
-window.addEventListener('online',function(){setTimeout(checkUpdate,1200)});
+
+function gateNative(){
+  var B=br();
+  if(!B){gateFail('التحديث ده محتاج تثبيت من لينك التحميل');return}
+  if(!B.canInstall()){
+    gateShow('محتاج إذن التثبيت','اسمح للبرنامج إنه يثبّت تحديثاته، وبعدها دوس «حاول تاني»');
+    B.openInstallSettings();
+    var c=document.getElementById('gateActs');if(c)c.style.display='block';
+    return;
+  }
+  gateShow('بنزّل التحديث…','خليك على النت لحد ما يخلص — مش هيتمسح أي بيانات');
+  try{B.install(updApk,updSha)}catch(e){gateFail('مش عارف أبدأ التحميل')}
+}
+
+window.MCUpdDone=function(ok,msg){
+  if(!gateEl())return;
+  if(ok){gateShow('التحديث اتنزّل','دوس «تثبيت» في رسالة أندرويد اللي طلعت، وبعدها افتح البرنامج');
+    var gb=document.querySelector('.gate-bar');if(gb)gb.style.display='none';
+    var c=document.getElementById('gateActs');if(c)c.style.display='block';}
+  else gateFail(msg||'التحميل مكملش');
+};
+
+function gateContent(){
+  var L=ld();
+  if(!L){gateFail('مش عارف أحدّث من جوه البرنامج');return}
+  gateShow('بنحدّث البرنامج…','ثانية واحدة');
+  fetch(UPD_HTML+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(txt){
+    if(!txt||txt.length<50000)throw new Error('bad');
+    if(!L.save(txt,updHtmlSha))throw new Error('sha');
+    gateShow('خلص','البرنامج هيفتح على النسخة الجديدة');
+    setTimeout(function(){L.reload()},600);
+  }).catch(function(){gateFail('التحديث مكملش')});
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var r=document.getElementById('gateRetry'),k=document.getElementById('gateSkip');
+  if(r)r.addEventListener('click',function(){gateCheck()});
+  if(k)k.addEventListener('click',function(){gateHide();if(typeof maybeWhatsNew==='function')maybeWhatsNew()});
+});
 document.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.closest)return;
@@ -1736,8 +1818,8 @@ function openApp(){
   var lk=document.getElementById('lock');
   if(lk)lk.style.display='none';
   renderAll();
-  maybeWhatsNew();
-  setTimeout(checkUpdate,1500);
+  try{if(window.MCLoader&&MCLoader.ready)MCLoader.ready()}catch(e){}
+  setTimeout(gateCheck,120);
 }
 function paintLock(){
   var st=licState(),t=$('#lkTitle'),cs=$('#lkCs'),se=$('#lkState'),msg=$('#lkMsg');
