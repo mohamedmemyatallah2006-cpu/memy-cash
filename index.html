@@ -238,6 +238,7 @@ body.locked .lk{display:block}
   display:flex;align-items:center;gap:5px}
 .lk-hint{font-size:11px;color:var(--muted);margin:0 0 14px}
 .lk-mono{direction:ltr;text-align:left;font-family:ui-monospace,monospace;letter-spacing:.5px}
+#lkIn,#lsIn{font-size:11px;letter-spacing:.2px}
 .lk-state{display:flex;align-items:center;gap:9px;border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:800;margin-top:12px}
 .lk-state .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;background:#fff}
 .lk-state small{display:block;font-size:10.5px;font-weight:700;opacity:.78;margin-top:1px}
@@ -294,7 +295,37 @@ body.admin header.topbar,body.admin main,body.admin .tabbar,body.admin .cartbar,
 .mini{border:1.5px solid var(--line);background:#FDFAF4;color:#3C4A45;font-size:11px;font-weight:800;
   border-radius:9px;padding:5px 10px}
 .mini.danger{border-color:#F3CFC8;background:#FDE7E4;color:#A8321F}
+
+/* ---------- خلفية أرابيسك ---------- */
+html{background:#F7F1E7}
+body{background:transparent}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-color:#F7F1E7;
+  background-image:
+    radial-gradient(120% 60% at 50% -10%, rgba(23,161,135,.20), rgba(23,161,135,0) 62%),
+    radial-gradient(90% 50% at 100% 108%, rgba(255,194,75,.20), rgba(255,194,75,0) 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%230E6B5B' stroke-opacity='0.10' stroke-width='1.1'><path d='M32 2 40 12 54 10 52 24 62 32 52 40 54 54 40 52 32 62 24 52 10 54 12 40 2 32 12 24 10 10 24 12z'/><circle cx='32' cy='32' r='6.5'/></g></svg>");
+  background-repeat:no-repeat,no-repeat,repeat;
+  background-size:auto,auto,64px 64px;
+}
+/* ---------- شريط التثبيت ---------- */
+.instbar{display:none;align-items:center;gap:10px;margin:10px 16px 0;padding:9px 12px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(14,107,91,.10),rgba(255,194,75,.16));border:1px solid #DCE9E3}
+.instbar.on{display:flex}
+.instbar .g{flex:1;min-width:0}
+.instbar b{display:block;font-size:12.5px;font-weight:900}
+.instbar small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:1px}
+.instbar .go{background:var(--teal);color:#fff;font-size:12px;font-weight:800;border-radius:11px;padding:9px 13px;flex:0 0 auto}
+.instbar .x{color:#8A9A95;font-size:15px;font-weight:900;padding:2px 4px;flex:0 0 auto;background:none}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Memy Cash">
 </head>
 <body>
 <div id="lock" class="lk">
@@ -308,7 +339,7 @@ body.admin header.topbar,body.admin main,body.admin .tabbar,body.admin .cartbar,
       <h2 id="lkTitle">فعّل البرنامج</h2>
       <div class="lk-cs" id="lkCs">اكتب كود الاشتراك اللي وصلك من صاحب البرنامج.</div>
       <div class="field"><label>كود الاشتراك</label>
-        <input id="lkIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
+        <input id="lkIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
       <button class="btn" id="lkBtn"><svg width="18" height="18"><use href="#i-check"/></svg> تفعيل</button>
       <button class="btn wa" id="lkWa"><svg width="18" height="18"><use href="#i-wa"/></svg> واتساب: كلمني للتجديد</button>
       <div class="lk-state bad" id="lkState"></div>
@@ -348,6 +379,14 @@ body.admin header.topbar,body.admin main,body.admin .tabbar,body.admin .cartbar,
     <span class="adm-badge">أدمن</span>
     <button class="adm-x" id="admOut">خروج</button>
   </header>
+
+<div class="instbar" id="instBar">
+  <svg width="22" height="22" style="color:var(--teal);flex:0 0 auto"><use href="#i-dl"/></svg>
+  <div class="g"><b>ثبّت البرنامج على تليفونك</b><small>يفتح من الشاشة الرئيسية ويشتغل من غير نت</small></div>
+  <button class="go" id="instBtn">تثبيت</button>
+  <button class="x" id="instX">✕</button>
+</div>
+
   <div class="adm-body" id="admBody"></div>
 </div>
 <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
@@ -369,6 +408,7 @@ body.admin header.topbar,body.admin main,body.admin .tabbar,body.admin .cartbar,
 <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 3.8 10.2l6.4 2.6 2.6 6.4 7.7-15.7z"/><path d="M10.2 12.8 20.5 3.5"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 13.9 9l5.9 1.9-5.9 1.9L12 18.7l-1.9-5.9L4.2 10.9 10.1 9 12 3.2z"/></symbol>
 <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.7a8.6 8.6 0 0 1-12.8 7.6L3.4 20.6l1.4-4.3A8.6 8.6 0 1 1 20.6 11.7z"/><path d="M8.9 8.3c.3-.6 1.2-.5 1.4.1l.5 1.2c.1.3 0 .6-.2.8l-.6.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.6c.2-.2.5-.3.8-.2l1.2.5c.6.2.7 1.1.1 1.4-.7.4-1.6.5-2.3.2-2-.9-3.6-2.5-4.5-4.5-.3-.7-.2-1.6.4-2.1z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.2"/><path d="m8 10 4 4 4-4"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/></symbol>
 </defs></svg>
 
 <header class="topbar">
@@ -1287,22 +1327,56 @@ function b32enc(bits){var s='';for(var i=0;i<bits.length;i+=5){var v=0;for(var j
 function b32dec(str){var bits=[];for(var i=0;i<str.length;i++){var v=LIC_ALPHA.indexOf(str.charAt(i));if(v<0)return null;for(var j=4;j>=0;j--)bits.push((v>>j)&1)}return bits}
 function bitsToBytes(bits){var out=new Uint8Array(Math.ceil(bits.length/8));for(var i=0;i<bits.length;i++){if(bits[i])out[i>>3]|=(1<<(7-(i&7)))}return out}
 
-function licMake(months,expDay,serial){
-  var p=new Uint8Array(5);
+/* اسم المحل جوه الكود: 16 حرف بستة بت لكل حرف */
+var NAME_ALPHA='ابتثجحخدذرزسشصضطظعغفقكلمنهوي 0123456789أإآةىئؤء';
+function nameNorm(v){
+  return String(v==null?'':v).replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/ء/g,'').replace(/\s+/g,' ').trim();
+}
+function nameEncode(v){
+  var n=nameNorm(v).slice(0,16),out=[];
+  for(var i=0;i<16;i++){
+    var ch=i<n.length?n.charAt(i):' ';
+    var ix=NAME_ALPHA.indexOf(ch);
+    out.push(ix<0?0:ix);
+  }
+  return out;
+}
+function nameDecode(vals){
+  var s='';
+  for(var i=0;i<vals.length;i++)s+=NAME_ALPHA.charAt(vals[i]);
+  return s.replace(/\s+$/,'').replace(/^\s+/,'');
+}
+function nameBytes(v){
+  var vals=nameEncode(v),bits=[];
+  for(var i=0;i<vals.length;i++){for(var j=5;j>=0;j--)bits.push((vals[i]>>j)&1)}
+  return bitsToBytes(bits);
+}
+function nameFromBytes(bytes){
+  var bits=bitsOf(bytes,96),vals=[];
+  for(var i=0;i<96;i+=6){var v=0;for(var j=0;j<6;j++)v=(v<<1)|bits[i+j];vals.push(v)}
+  return nameDecode(vals);
+}
+
+function licMake(months,expDay,serial,name){
+  var nb=nameBytes(name||'');
+  var p=new Uint8Array(17);
   p[0]=((1<<4)|(months&15))&255;
   p[1]=(expDay>>8)&255;p[2]=expDay&255;
   p[3]=(serial>>8)&255;p[4]=serial&255;
+  p.set(nb,5);
   var tag=hmac(licKey(),p);
-  var s=b32enc(bitsOf(p,40).concat(bitsOf(tag,20)));
-  return 'MEMY-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);
+  var s=b32enc(bitsOf(p,136).concat(bitsOf(tag,20)));
+  return 'MEMY-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20,24)+'-'+s.slice(24,28)+'-'+s.slice(28,32);
 }
 function licParse(input){
   var raw=String(input||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
   if(raw.indexOf('MEMY')===0)raw=raw.slice(4);
-  if(raw.length!==12)return null;
+  if(raw.length!==32)return null;
   var bits=b32dec(raw);
   if(!bits)return null;
-  var pb=bits.slice(0,40),tb=bits.slice(40,60);
+  var pb=bits.slice(0,136),tb=bits.slice(136,156);
   var p=bitsToBytes(pb);
   var wb=bitsOf(hmac(licKey(),p),20);
   for(var i=0;i<20;i++){if(tb[i]!==wb[i])return null}
@@ -1310,7 +1384,10 @@ function licParse(input){
   var expDay=(p[1]<<8)|p[2];
   var serial=(p[3]<<8)|p[4];
   if(ver!==1||months<1)return null;
-  return {months:months,expDay:expDay,serial:serial};
+  var nb=new Uint8Array(12);
+  for(var k=0;k<12;k++)nb[k]=p[5+k];
+  var name=nameFromBytes(nb);
+  return {months:months,expDay:expDay,serial:serial,name:name};
 }
 function licExp(expDay){return LIC_EPOCH+(Number(expDay)+1)*DAYMS-1}
 function dayFromTs(ts){return Math.floor((ts-LIC_EPOCH)/DAYMS)}
@@ -1345,6 +1422,7 @@ function licState(){
   return {state:'active',L:L,exp:exp};
 }
 function licName(){var L=licStore();return (L&&L.name)||db.shop||'محلك'}
+function licValid(v){var p=licParse(v);return p&&Date.now()<=licExp(p.expDay)?p:null}
 function licLine(){
   var st=licState();
   if(st.state==='active')return 'اشتراك «'+esc(licName())+'» شغال لحد '+dstr(st.exp)+' · فاضل '+daysLeft(st.exp)+' يوم.';
@@ -1416,7 +1494,8 @@ function tryActivate(inputSel,msgSel){
   if(!p){msg.textContent='الكود مش صح. راجع الكود وجرب تاني';return}
   var exp=licExp(p.expDay);
   if(Date.now()>exp){msg.textContent='الكود ده خلص يوم '+dstr(exp)+'، اطلب كود جديد';return}
-  licSave({code:v,expDay:p.expDay,serial:p.serial,months:p.months,name:db.shop||'',at:Date.now()});
+  if(p.name){db.shop=p.name;save()}
+  licSave({code:v,expDay:p.expDay,serial:p.serial,months:p.months,name:p.name||db.shop||'',at:Date.now()});
   if(inp)inp.value='';msg.textContent='';
   boot();toast('تم تفعيل الاشتراك');
 }
@@ -1434,23 +1513,13 @@ function licSheet(){
   }
   h+='<div class="note" style="margin-top:12px">لو قرب يخلص، كلّمني على واتساب وأنا هبعتلك كود جديد.</div>'+
     '<button class="btn wa" id="lsWa"><svg width="18" height="18"><use href="#i-wa"/></svg> واتساب: كلمني للتجديد</button>'+
-    '<div class="field" style="margin-top:16px"><label>اسم المحل</label>'+
-    '<input id="lsName" value="'+esc(db.shop||'')+'" placeholder="اسم محلك"></div>'+
-    '<button class="btn soft" id="lsSave"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ اسم المحل</button>'+
+    '<div class="note" style="margin-top:10px">اسم المحل بييجي من الكود، فمش محتاج تكتبه.</div>'+
     '<div class="field" style="margin-top:16px"><label>عندك كود جديد؟</label>'+
-    '<input id="lsIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>'+
+    '<input id="lsIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>'+
     '<button class="btn" id="lsBtn"><svg width="18" height="18"><use href="#i-check"/></svg> تفعيل الكود</button>'+
     '<div class="lk-msg" id="lsMsg"></div>'+
     '<button class="adminlink" id="lsAdm">دخول الأدمن</button></div>';
   openSheet(h,'lic');
-}
-function licSaveName(){
-  var v=($('#lsName').value||'').trim();
-  if(!v){toast('اكتب اسم المحل');return}
-  db.shop=v;save();
-  var L=licStore();
-  if(L){L.name=v;licSave(L)}
-  renderAll();closeSheet();toast('تم حفظ اسم المحل');
 }
 
 /* الأدمن */
@@ -1492,7 +1561,8 @@ function renderAdmin(){
     '<div class="stat"><div class="s-l">منتهية / موقوفة</div><div class="s-v">'+dead+'</div></div></div>';
   h+='<div class="acard"><div class="ft">إصدار كود جديد</div>'+
     '<div class="field" style="margin-bottom:10px"><label>اسم المحل</label>'+
-    '<input id="aName" value="'+esc(admDraft.name)+'" placeholder="اسم المحل"></div>'+
+    '<input id="aName" value="'+esc(admDraft.name)+'" maxlength="16" placeholder="اسم المحل">'+
+    '<div style="font-size:11px;color:#6E7F7A;margin-top:5px">الاسم بيتحفظ جوه الكود نفسه، فالمحل مش هيقدر يغيّره · 16 حرف بالكتير</div></div>'+
     '<label class="albl">المدة</label><div class="durchips">'+
     [1,3,6,12].map(function(m){
       return '<span data-months="'+m+'" class="'+(admDraft.months===m?'on':'')+'">'+durLabel(m)+'</span>';
@@ -1527,7 +1597,7 @@ function admIssue(){
   if(!name){toast('اكتب اسم المحل');return}
   var A=admState(),serial=nextSerial(A);
   var expDay=dayFromTs(addMonthsUTC(admDraft.months,Date.now()));
-  var code=licMake(admDraft.months,expDay,serial);
+  var code=licMake(admDraft.months,expDay,serial,name);
   A.codes.push({serial:serial,name:name,code:code,expDay:expDay,months:admDraft.months,at:Date.now()});
   admSave(A);admDraft.name=name;admLast={code:code};
   renderAdmin();toast('تم إصدار الكود');
@@ -1538,7 +1608,7 @@ function admRenew(serial){
   if(!c)return;
   var base=licExp(c.expDay)>Date.now()?licExp(c.expDay):Date.now();
   var expDay=dayFromTs(addMonthsUTC(c.months||1,base));
-  c.expDay=expDay;c.code=licMake(c.months||1,expDay,c.serial);c.disabled=false;c.at=Date.now();
+  c.expDay=expDay;c.code=licMake(c.months||1,expDay,c.serial,c.name);c.disabled=false;c.at=Date.now();
   admSave(A);admLast={code:c.code};
   var L=licStore();
   if(L&&L.code===c.code){L.expDay=expDay;L.disabled=false;licSave(L)}
@@ -1586,7 +1656,6 @@ document.addEventListener('click',function(e){
   if(t.id==='setAdm'||upTo(t,'#setAdm')){admGateOpen();return}
   if(t.id==='lsBtn'||upTo(t,'#lsBtn')){tryActivate('#lsIn','#lsMsg');return}
   if(t.id==='lsWa'||upTo(t,'#lsWa')){openWA();return}
-  if(t.id==='lsSave'||upTo(t,'#lsSave')){licSaveName();return}
   if(t.id==='lsAdm'||upTo(t,'#lsAdm')){closeSheet();admGateOpen();return}
   var mo=upTo(t,'[data-months]');
   if(mo){admDraft.months=Number(mo.getAttribute('data-months'));
@@ -1607,8 +1676,48 @@ document.addEventListener('keydown',function(e){
   if(e.target.id==='aName'){e.preventDefault();admIssue()}
 });
 
+
+/* ---------- تثبيت البرنامج (PWA) ---------- */
+var instEvt=null;
+function instStandalone(){
+  try{return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  catch(e){return false}
+}
+function instHide(){var b=$('#instBar');if(b)b.classList.remove('on')}
+function instShow(){
+  if(instStandalone())return;
+  try{if(localStorage.getItem('memycash.noinst')==='1')return}catch(e){}
+  var b=$('#instBar');if(b)b.classList.add('on');
+}
+function doInstall(){
+  if(!instEvt){toast('من قايمة المتصفح: أضف للشاشة الرئيسية');return}
+  try{instEvt.prompt()}catch(e){}
+  if(instEvt.userChoice&&instEvt.userChoice.then){
+    instEvt.userChoice.then(function(r){if(r&&r.outcome==='accepted')instHide();instEvt=null});
+  }else{instEvt=null;instHide()}
+}
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();instEvt=e;instShow();
+});
+window.addEventListener('appinstalled',function(){instEvt=null;instHide();toast('اتثبت البرنامج')});
+
 window.MC={get db(){return db},renderAll:renderAll,openSheet:openSheet,closeSheet:closeSheet,productSheet:productSheet,pay:pay,addToCart:addToCart,setTab:function(t){ui.tab=t;renderAll()},cart:function(){return ui.cart}};
 migrate();boot();
+try{
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+}catch(e){}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t.id==='instBtn'||upTo(t,'#instBtn')){doInstall();return}
+  if(t.id==='instX'||upTo(t,'#instX')){
+    try{localStorage.setItem('memycash.noinst','1')}catch(err){}
+    instHide();return
+  }
+});
 })();
 </script>
 </body>
