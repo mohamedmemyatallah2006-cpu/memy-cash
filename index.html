@@ -1801,7 +1801,7 @@ function openWA(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.29';
+var APP_VER='1.2.27';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2137,6 +2137,7 @@ function liclGate(){
     var b=liclDecide(res);
     if(b){liclBlock=b;liclLock(b);return}
     liclReset();
+    notifySync();
     if(typeof maybeWhatsNew==='function')maybeWhatsNew();
   });
 }
@@ -2146,6 +2147,22 @@ function liclRetry(){
   liclPromise=liclFetch();
   liclGate();
 }
+
+/* ---------- إشعارات الموبايل ---------- */
+function notifySync(){
+  try{
+    if(!window.MCNotify)return;
+    var st=licState(),exp=(st&&st.exp)?Number(st.exp):0;
+    if(MCNotify.sync)MCNotify.sync(exp,licName());
+    if(MCNotify.ask)MCNotify.ask();
+  }catch(e){}
+}
+window.MCOpenUpdate=function(){try{gateCheck(true)}catch(e){}};
+(function(){
+  try{
+    if(/(?:^|[?&])open=update(?:&|$)/.test(location.search))setTimeout(function(){try{gateCheck(true)}catch(e){}},900);
+  }catch(e){}
+})();
 
 /* شاشة القفل */
 function openApp(){
@@ -2310,6 +2327,10 @@ function renderAdmin(){
     (liclDirty()?'<div class="note" style="margin-top:9px">فيه أكواد اتغيرت بعد آخر تصدير — صدّر القائمة تاني وحدّث الملف.</div>':'')+
     '</div>';
   h+='<div class="note" style="margin-top:12px">الإيقاف والتجديد من هنا بيأثروا على الجهاز ده بس. البرنامج شغال أوفلاين، فمفيش سيرفر يبلّغ محل تاني — إلا قائمة الأكواد اللي بتتصدّر للموقع.</div>';
+  h+='<div class="acard" style="margin-top:12px"><div class="ft">إشعارات الموبايل</div>'+
+    '<div class="note" style="margin-bottom:10px">تنبيه كل يوم في آخر 7 أيام قبل ما الاشتراك يخلص، وتنبيه لما تنزل نسخة جديدة. بيظهروا على الموبايل حتى لو البرنامج مقفول.</div>'+
+    '<button class="btn sm" style="width:100%" id="notifyTest"><svg width="16" height="16"><use href="#i-warn"/></svg> جرّب الإشعار</button>'+
+    '<div class="note" style="margin-top:9px" id="notifyState">الإشعارات بتشتغل في نسخة الموبايل بس.</div></div>';
   $('#admBody').innerHTML=h;
 }
 function admIssue(){
@@ -2542,6 +2563,16 @@ document.addEventListener('click',function(e){
   if(t.id==='rlRetry'||upTo(t,'#rlRetry')){liclRetry();return}
   if(t.id==='rlWa'||upTo(t,'#rlWa')){openWA();return}
   if(t.id==='liclExport'||upTo(t,'#liclExport')){liclExportSheet();return}
+  if(t.id==='notifyTest'||upTo(t,'#notifyTest')){
+    try{
+      if(window.MCNotify&&MCNotify.test){
+        MCNotify.test();
+        var ns=document.getElementById('notifyState');
+        if(ns)ns.textContent=(MCNotify.enabled&&MCNotify.enabled())?'الإشعارات مسموحة على الجهاز ده.':'الإشعارات مقفولة من إعدادات الموبايل — اسمح بيها عشان التنبيهات تظهر.';
+      }else toast('الإشعارات بتشتغل في نسخة الموبايل بس');
+    }catch(e){toast('الإشعارات بتشتغل في نسخة الموبايل بس')}
+    return;
+  }
   if(t.id==='liclCopy'||upTo(t,'#liclCopy')){var lout=document.getElementById('liclOut');
     copyText(lout?lout.value:'','اتنسخ — الصقه في ملف licenses.json');return}
   if(t.id==='agBtn'||upTo(t,'#agBtn')){admTry();return}
