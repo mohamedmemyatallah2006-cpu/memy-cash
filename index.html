@@ -1800,7 +1800,7 @@ function openWA(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.26';
+var APP_VER='1.2.24';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -1875,8 +1875,8 @@ function gateFail(msg){
 }
 function gateHide(){var g=gateEl();if(g)g.classList.remove('on');updGateOwned=false}
 
-function gateCheck(){
-  if(updGateOwned)return;
+function gateCheck(force){
+  if(updGateOwned&&!force)return;
   var settled=false;
   gateShow('بنتأكد من التحديثات…','لحظة واحدة');
   var finish=function(){
@@ -1903,17 +1903,23 @@ function gateCheck(){
   }catch(e){clearTimeout(to);finish()}
 }
 
-function gateNative(){
+function gateNative(silent){
   var B=br();
   if(!B){gateFail('التحديث ده محتاج تثبيت من لينك التحميل');return}
   if(!B.canInstall()){
     gateShow('محتاج إذن التثبيت','اسمح للبرنامج إنه يثبّت تحديثاته، وبعدها دوس «حاول تاني»');
-    B.openInstallSettings();
+    var gb0=document.querySelector('.gate-bar');if(gb0)gb0.style.display='none';
+    if(!silent)B.openInstallSettings();
     var c=document.getElementById('gateActs');if(c)c.style.display='block';
     return;
   }
   gateShow('بنزّل التحديث…','خليك على النت لحد ما يخلص — مش هيتمسح أي بيانات');
   try{B.install(updApk,updSha)}catch(e){gateFail('مش عارف أبدأ التحميل')}
+}
+
+function gateRetry(){
+  if(updNative&&br()){gateNative();return}
+  gateCheck(true);
 }
 
 window.MCUpdDone=function(ok,msg){
@@ -1938,9 +1944,16 @@ function gateContent(){
 
 document.addEventListener('DOMContentLoaded',function(){
   var r=document.getElementById('gateRetry'),k=document.getElementById('gateSkip');
-  if(r)r.addEventListener('click',function(){gateCheck()});
+  if(r)r.addEventListener('click',function(){gateRetry()});
   if(k)k.addEventListener('click',function(){gateHide();liclGate()});
 });
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  var g=gateEl();
+  if(!g||!g.classList.contains('on')||!updNative)return;
+  var B=br();
+  if(B&&B.canInstall())gateNative(true);
+},false);
 document.addEventListener('click',function(e){
   var t=e.target;
   if(!t||!t.closest)return;
