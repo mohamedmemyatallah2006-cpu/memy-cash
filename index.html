@@ -197,6 +197,7 @@ body.locked #wn,body.admin #wn,body.admgate #wn{display:none!important}
 .gate-s{font-size:13px;color:#6B7A75;line-height:1.75;margin-bottom:16px}
 .gate-bar{height:6px;border-radius:99px;background:#E7DFCF;overflow:hidden;margin-bottom:8px}
 .gate-bar i{display:block;height:100%;width:38%;border-radius:99px;background:#0E6B5B;animation:gbar 1.15s ease-in-out infinite}
+.gate-bar.det i{animation:none;margin:0;width:3%;transition:width .25s linear}
 @keyframes gbar{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
 .tab.sell{flex:0 0 78px;position:relative;color:#fff}
 .tab.sell .sellbtn{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;width:64px;height:64px;border-radius:50%;
@@ -1854,7 +1855,7 @@ var UPD_BASE='https://mohamedmemyatallah2006-cpu.github.io/memy-cash/';
 var UPD_URL=UPD_BASE+'version.json';
 var UPD_HTML=UPD_BASE+'index.html';
 var DL_URL=UPD_BASE+'MemyCash-latest.apk';
-var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtmlSha='',updGateOwned=false;
+var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtmlSha='',updGateOwned=false,updAutoTried=false;
 
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
@@ -1863,7 +1864,8 @@ function gateShow(t,s){
   var g=gateEl();if(!g)return;
   var a=document.getElementById('gateT'),b=document.getElementById('gateS'),c=document.getElementById('gateActs');
   if(a)a.textContent=t; if(b)b.textContent=s||''; if(c)c.style.display='none';
-  var gb=document.querySelector('.gate-bar');if(gb)gb.style.display='block';
+  var gb=document.querySelector('.gate-bar');
+  if(gb){gb.style.display='block';gb.classList.remove('det');var gfi=gb.querySelector('i');if(gfi)gfi.style.width=''}
   var lg=document.getElementById('gateLogo');
   try{if(lg&&db&&db.shop)lg.textContent=String(db.shop).trim().charAt(0)}catch(e){}
   g.classList.add('on');
@@ -1914,6 +1916,7 @@ function gateNative(silent){
     return;
   }
   gateShow('بنزّل التحديث…','خليك على النت لحد ما يخلص — مش هيتمسح أي بيانات');
+  updAutoTried=false;
   try{B.install(updApk,updSha)}catch(e){gateFail('مش عارف أبدأ التحميل')}
 }
 
@@ -1927,9 +1930,59 @@ window.MCUpdDone=function(ok,msg){
   if(ok){gateShow('التحديث اتنزّل','دوس «تثبيت» في رسالة أندرويد اللي طلعت، وبعدها افتح البرنامج');
     var gb=document.querySelector('.gate-bar');if(gb)gb.style.display='none';
     var c=document.getElementById('gateActs');if(c)c.style.display='block';}
-  else gateFail(msg||'التحميل مكملش');
+  else{
+    gateFail(msg||'التحميل مكملش');
+    gateDlLink();
+    if(updNative&&!updAutoTried&&updNetMsg(msg)){
+      updAutoTried=true;
+      setTimeout(function(){
+        var g=gateEl();if(!g||!g.classList.contains('on'))return;
+        gateShow('بنحاول تاني…','بنعيد التحميل من الأول');
+        try{br().install(updApk,updSha)}catch(e){gateFail('مش عارف أبدأ التحميل');gateDlLink()}
+      },1200);
+    }
+  }
 };
 
+function updMb(b){
+  var n=Number(b)||0;
+  if(n<1000000)return Math.max(1,Math.round(n/1000))+' كيلو';
+  return (Math.round(n/100000)/10).toFixed(1)+' ميجا';
+}
+function updNetMsg(m){
+  m=String(m||'');
+  return m.indexOf('النت')>-1||m.indexOf('الشبكة')>-1||m.indexOf('قطع')>-1||m.indexOf('السيرفر')>-1;
+}
+function gateDlLink(){
+  var c=document.getElementById('gateActs');if(!c)return;
+  var a=document.getElementById('gateDl');
+  if(!a){
+    a=document.createElement('a');a.id='gateDl';a.className='btn ghost';
+    a.style.cssText='margin-top:9px;display:flex;align-items:center;justify-content:center;text-decoration:none';
+    a.href='https://github.com/mohamedmemyatallah2006-cpu/memy-cash/releases/latest';
+    a.textContent='افتح صفحة التحميل في المتصفح';
+    c.appendChild(a);
+  }
+  a.style.display='flex';
+}
+window.MCUpdProgress=function(pct,read,total){
+  var g=gateEl();if(!g||!g.classList.contains('on'))return;
+  var bar=document.querySelector('.gate-bar'),fill=bar?bar.querySelector('i'):null;
+  var T=document.getElementById('gateT'),S=document.getElementById('gateS');
+  var r=Number(read)||0,tb=Number(total)||0,p=Number(pct);
+  if(!(p>=0)&&tb>0)p=Math.min(100,Math.round(r*100/tb));
+  if(p>=0){
+    if(bar)bar.classList.add('det');
+    if(fill)fill.style.width=Math.max(3,Math.min(100,p))+'%';
+    if(T)T.innerHTML='بنزّل التحديث… <span dir="ltr" style="unicode-bidi:isolate">'+p+'%</span>';
+    if(S)S.textContent=(tb>0?('حمّل '+updMb(r)+' من '+updMb(tb)):('نزّل '+updMb(r)))+' — مش بيتمسح أي بيانات';
+  }else{
+    if(bar)bar.classList.remove('det');
+    if(fill)fill.style.width='';
+    if(T)T.textContent='بنزّل التحديث…';
+    if(S)S.textContent='نزّل '+updMb(r)+' — مش بيتمسح أي بيانات';
+  }
+};
 function gateContent(){
   var L=ld();
   if(!L){gateFail('مش عارف أحدّث من جوه البرنامج');return}
