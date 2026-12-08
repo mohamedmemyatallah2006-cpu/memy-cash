@@ -387,6 +387,68 @@ body::before{
 .instbar small{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin-top:1px}
 .instbar .go{background:var(--teal);color:#fff;font-size:12px;font-weight:800;border-radius:11px;padding:9px 13px;flex:0 0 auto}
 .instbar .x{color:#8A9A95;font-size:15px;font-weight:900;padding:2px 4px;flex:0 0 auto;background:none}
+
+/* ---------- الحسابات (عليه / ليه) — additive only ---------- */
+.acc-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.acc-st{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.acc-st .l{font-size:11.5px;font-weight:800;color:var(--muted)}
+.acc-st .v{font-size:19px;font-weight:900;margin-top:2px;font-variant-numeric:tabular-nums}
+.acc-st.d{background:linear-gradient(180deg,#FFF6F4,#fff);border-color:#F6D9D2}
+.acc-st.c{background:linear-gradient(180deg,#F2FBF8,#fff);border-color:#CFE9E1}
+.acc-st.d .v{color:var(--redInk)} .acc-st.c .v{color:var(--teal)}
+.acc-net{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 12px;margin-bottom:10px}
+.acc-net .l{font-size:12px;font-weight:800;color:#3C4A45}
+.acc-net .v{font-size:17px;font-weight:900;color:var(--redInk);font-variant-numeric:tabular-nums}
+.acc-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:9px 11px;width:100%;text-align:right}
+.acc-row .grow{flex:1;min-width:0}
+.acc-nm{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-mt{display:block;font-size:11px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-pill{font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.acc-pill.d{background:var(--red);color:var(--redInk)}
+.acc-pill.c{background:var(--mint);color:var(--teal)}
+.acc-amt{font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-amt.d{color:var(--redInk)} .acc-amt.c{color:var(--teal)}
+.acc-pill.z{background:#F0EBE0;color:var(--muted)} .acc-amt.z{color:var(--muted)}
+.acc-hero{background:linear-gradient(140deg,#0E6B5B 0%,#12907B 60%,#17A187 100%);color:#fff;border-radius:20px;padding:13px 16px;box-shadow:0 10px 24px rgba(14,107,91,.2);margin-bottom:11px}
+.acc-hero .l{font-size:11.5px;opacity:.9;font-weight:800}
+.acc-hero .v{font-size:30px;font-weight:900;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+.acc-hero .v small{font-size:13px;font-weight:800;opacity:.9}
+.acc-hero .m{font-size:11.5px;opacity:.85;margin-top:3px}
+.acc-ent{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:8px 10px}
+.acc-ent .ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+.acc-ent .ic.d{background:var(--red);color:var(--redInk)}
+.acc-ent .ic.c{background:var(--mint);color:var(--teal)}
+.acc-ent .t{font-size:13px;font-weight:800}
+.acc-ent .r{font-size:10.5px;color:var(--muted);margin-top:1px}
+.acc-ent .a{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.acc-ent .a.d{color:var(--redInk)} .acc-ent .a.c{color:var(--teal)}
+.acc-th{width:40px;height:40px;border-radius:11px;object-fit:cover;border:1px solid var(--line);flex:0 0 auto;display:block}
+.acc-badge{width:20px;height:20px;border-radius:6px;object-fit:cover;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.acc-toggle{display:flex;background:#F0E9DB;border-radius:14px;padding:4px;margin-bottom:11px}
+.acc-toggle button{flex:1;height:40px;border-radius:11px;font-weight:900;font-size:13px;color:#5C6B66}
+.acc-toggle button.on{background:#fff;color:var(--redInk);box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.acc-toggle button.on.c{color:var(--teal)}
+.acc-amtbig{background:#FDFAF4;border:1.5px solid var(--teal);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.acc-amtbig input{border:0;background:none;font-size:26px;font-weight:900;color:var(--teal);width:100%;text-align:left;outline:0;font-variant-numeric:tabular-nums}
+.acc-amtbig .u{font-size:12px;font-weight:800;color:var(--muted);flex:0 0 auto}
+.acc-phrow{display:flex;align-items:center;gap:9px;margin-top:9px}
+.acc-addph{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px dashed #C9BCA2;border-radius:13px;padding:9px 12px;font-size:12.5px;font-weight:900;color:var(--teal);flex:1;justify-content:center}
+.acc-addph .plus{width:24px;height:24px;border-radius:8px;background:var(--mint);display:grid;place-items:center;flex:0 0 auto}
+.acc-hint{font-size:10.5px;color:var(--muted);font-weight:700}
+.acc-empty{text-align:center;padding:26px 16px;color:var(--muted);font-size:13px;font-weight:700}
+#photoView{position:fixed;inset:0;z-index:95;background:#0B1512;display:none;flex-direction:column}
+#photoView.open{display:flex}
+#photoView .pv-top{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;color:#fff}
+#photoView .pv-x{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
+#photoView .pv-t{font-size:14px;font-weight:900}
+#photoView .pv-s{font-size:11px;opacity:.7;margin-top:1px}
+#photoView .pv-body{flex:1;display:grid;place-items:center;padding:6px 16px;min-height:0}
+#photoView img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+#photoView .pv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px calc(14px + env(safe-area-inset-bottom));color:#fff}
+#photoView .pv-cap{font-size:12.5px;font-weight:800;min-width:0}
+#photoView .pv-cap small{display:block;font-size:10.5px;opacity:.65;font-weight:700;margin-top:2px}
+#photoView .pv-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:900;color:#fff}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -479,7 +541,7 @@ body::before{
 <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 13.9 9l5.9 1.9-5.9 1.9L12 18.7l-1.9-5.9L4.2 10.9 10.1 9 12 3.2z"/></symbol>
 <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 11.7a8.6 8.6 0 0 1-12.8 7.6L3.4 20.6l1.4-4.3A8.6 8.6 0 1 1 20.6 11.7z"/><path d="M8.9 8.3c.3-.6 1.2-.5 1.4.1l.5 1.2c.1.3 0 .6-.2.8l-.6.5c.6 1.2 1.5 2.1 2.7 2.7l.5-.6c.2-.2.5-.3.8-.2l1.2.5c.6.2.7 1.1.1 1.4-.7.4-1.6.5-2.3.2-2-.9-3.6-2.5-4.5-4.5-.3-.7-.2-1.6.4-2.1z"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10.2"/><path d="m8 10 4 4 4-4"/><path d="M4.5 16.5v2.2a1.8 1.8 0 0 0 1.8 1.8h11.4a1.8 1.8 0 0 0 1.8-1.8v-2.2"/></symbol>
-</defs></svg>
+<symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="6" width="18.4" height="13" rx="3.2"/><path d="M2.8 9.6h18.4"/><path d="M16.4 13.6h2.4"/></symbol><symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5h3.2L7.6 6h8.8l1.4 2.5H21v10.2H3z"/><circle cx="12" cy="13.4" r="3.1"/></symbol></defs></svg>
 
 <header class="topbar">
   <div class="tb-row">
@@ -557,6 +619,42 @@ body::before{
     <div id="peopleBody"></div>
   </section>
 
+  <section class="view" id="v-accounts">
+    <div class="viewhead">
+      <div><h2>الحسابات</h2><div class="sub" id="accCount">—</div></div>
+      <button class="btn sm" data-accnew="1"><svg width="17" height="17"><use href="#i-plus"/></svg> حساب جديد</button>
+    </div>
+    <div id="accStats"></div>
+    <div class="chips" id="accChips" style="padding:2px 0 10px"></div>
+    <div id="accBody"></div>
+  </section>
+
+  <section class="view" id="v-ledger">
+    <div class="viewhead">
+      <div style="display:flex;align-items:center;gap:9px;min-width:0">
+        <button class="ibtn" data-accback="1" aria-label="رجوع"><svg width="17" height="17"><use href="#i-back"/></svg></button>
+        <div style="min-width:0"><h2 id="accName">حساب</h2><div class="sub" id="accPhone"></div></div>
+      </div>
+    </div>
+    <div class="acc-hero" id="accHero"></div>
+    <div class="viewhead" style="margin:2px 0 8px"><div><h2 style="font-size:14.5px">الحركات</h2></div><span class="sub" style="font-size:11px">الأحدث فوق</span></div>
+    <div id="accList"></div>
+    <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px 13px;margin-top:11px;box-shadow:0 8px 20px rgba(23,35,31,.06)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <b style="font-size:13.5px">حركة جديدة</b><span class="sub" style="font-size:11px">بتتسجل على الحساب ده</span>
+      </div>
+      <div class="acc-toggle" id="accToggle"></div>
+      <div class="acc-amtbig"><input id="accAmt" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><span class="u">ج.م</span></div>
+      <div style="font-size:11.5px;font-weight:800;color:#3C4A45">السبب</div>
+      <div class="chips" id="accReasons" style="padding:6px 0 0"></div>
+      <div class="acc-phrow" id="accPhotoBox"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+        <span class="acc-hint">التاريخ</span><span style="font-size:12px;font-weight:800" id="accToday">—</span>
+      </div>
+      <button class="btn" style="margin-top:9px" data-accsave="1"><svg width="17" height="17"><use href="#i-check"/></svg> سجّل الحركة</button>
+    </div>
+  </section>
+
   <section class="view" id="v-reports">
     <div class="viewhead"><div><h2>التقارير</h2><div class="sub" id="repSub">—</div></div></div>
     <div id="repBody"></div>
@@ -601,10 +699,25 @@ body::before{
   <button class="tab on" data-tab="products"><svg><use href="#i-box"/></svg>المنتجات</button>
   <button class="tab" data-tab="low"><svg><use href="#i-warn"/></svg>النواقص</button>
   <button class="tab sell" data-tab="cashier" aria-label="البيع"><span class="sellbtn"><svg><use href="#i-cart"/></svg><b>البيع</b></span></button>
-  <button class="tab" data-tab="people"><svg><use href="#i-users"/></svg>العملاء</button>
+  <button class="tab" data-tab="accounts"><svg><use href="#i-wallet"/></svg>الحسابات</button>
   <button class="tab" data-tab="more"><span style="font-size:19px;line-height:22px;font-weight:900;letter-spacing:1px">⋯</span>المزيد</button>
 </nav>
 
+<input type="file" id="accPhoto" accept="image/*" style="display:none">
+<div id="photoView">
+  <div class="pv-top">
+    <button class="pv-x" data-accpvx="1" aria-label="قفل"><svg width="17" height="17"><use href="#i-x"/></svg></button>
+    <div style="flex:1;min-width:0"><div class="pv-t" id="pvT">صورة</div><div class="pv-s" id="pvS"></div></div>
+  </div>
+  <div class="pv-body"><img id="pvImg" alt=""></div>
+  <div class="pv-foot">
+    <div class="pv-cap" id="pvCap"></div>
+    <div style="display:flex;gap:7px">
+      <button class="pv-btn" data-accpvdl="1"><svg width="15" height="15"><use href="#i-dl"/></svg> حفظ</button>
+      <button class="pv-btn" id="pvDel" data-accphdel=""><svg width="15" height="15"><use href="#i-trash"/></svg> حذف</button>
+    </div>
+  </div>
+</div>
 <div class="sheet" id="sheet"><div class="veil" data-act="closeSheet"></div><div class="card"><div class="handle"></div><div id="sheetBody"></div></div></div>
 <div id="wn" role="status">
   <div class="wn-h"><span class="ic"><svg width="15" height="15"><use href="#i-dl"/></svg></span><b>جديد في التحديث</b><small id="wnV"></small></div>
@@ -940,6 +1053,7 @@ function renderReports(){
 /* ---------- settings ---------- */
 function renderMore(){
   var rows=[
+    {t:'people',ic:'i-users',n:'العملاء والموردين',s:'أسماء وأرقام العملاء اللي بتتعامل معاهم'},
     {t:'assistant',ic:'i-spark',n:'المساعد',s:'اسأل عن محلك: إيه اللي قرب يخلص، كام بعت النهاردة'},
     {t:'reports',ic:'i-chart',n:'التقارير',s:'مبيعات النهاردة والأسبوع والإجمالي وآخر الفواتير'},
     {t:'settings',ic:'i-gear',n:'الإعدادات',s:'اسم المحل، الاشتراك، النسخة الاحتياطية'}
@@ -1300,7 +1414,7 @@ function renderAll(){
   document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+ui.tab)});
   document.querySelectorAll('.tab').forEach(function(b){
     var t=b.getAttribute('data-tab');
-    var on=t===ui.tab||(t==='more'&&(ui.tab==='assistant'||ui.tab==='reports'||ui.tab==='settings'));
+    var on=t===ui.tab||(t==='accounts'&&ui.tab==='ledger')||(t==='more'&&(ui.tab==='assistant'||ui.tab==='reports'||ui.tab==='settings'||ui.tab==='people'));
     b.classList.toggle('on',on);
   });
   renderHeader();
@@ -1312,6 +1426,8 @@ function renderAll(){
   if(ui.tab==='more')renderMore();
   if(ui.tab==='assistant')renderAssistant();
   if(ui.tab==='settings')renderSettings();
+  if(ui.tab==='accounts')renderAccounts();
+  if(ui.tab==='ledger')renderLedger();
   renderCart();
 }
 
@@ -1684,7 +1800,7 @@ function openWA(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.25';
+var APP_VER='1.2.24';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2439,7 +2555,262 @@ window.addEventListener('beforeinstallprompt',function(e){
 });
 window.addEventListener('appinstalled',function(){instEvt=null;instHide();toast('اتثبت البرنامج')});
 
+/* ================= الحسابات: عليه / ليه — storage منفصل تمامًا ================= */
+var ACC_KEY='memycash.acc.v1',acc={entries:[],names:{}},accReady=false;
+function accInit(){if(accReady)return;accReady=true;
+  try{var r=localStorage.getItem(ACC_KEY);if(r){var o=JSON.parse(r);if(o&&Object.prototype.toString.call(o.entries)==='[object Array]')acc.entries=o.entries;if(o&&o.names&&typeof o.names==='object')acc.names=o.names}}catch(e){}
+  if(!ui.acc)ui.acc={sel:'',filter:'all',draft:{kind:'d',reason:'',photo:'',amt:''}};
+  if(!ui.acc.draft)ui.acc.draft={kind:'d',reason:'',photo:'',amt:''};
+}
+function accSave(){try{localStorage.setItem(ACC_KEY,JSON.stringify({v:1,entries:acc.entries,names:acc.names||{}}));return true}catch(e){return false}}
+function accBal(pid){var t=0;acc.entries.forEach(function(e){if(String(e.pid)===String(pid))t+=Number(e.amt)||0});return t}
+function accOf(pid){return acc.entries.filter(function(e){return String(e.pid)===String(pid)}).sort(function(a,b){return b.ts-a.ts})}
+function accPeople(){
+  var map={},order=[];
+  acc.entries.forEach(function(e){
+    var k=String(e.pid);
+    if(!map[k]){map[k]={pid:k,name:e.name||(acc.names&&acc.names[k])||'',n:0,last:0,photo:''};order.push(k)}
+    var p=map[k];p.n++;if(e.ts>=p.last){p.last=e.ts;p.photo=e.photo||'';if(e.name)p.name=e.name}
+  });
+  var nm=acc.names||{};
+  Object.keys(nm).forEach(function(k){if(!map[k]){map[k]={pid:k,name:nm[k]||'',n:0,last:0,photo:''};order.push(k)}});
+  order.forEach(function(k){var c=findC(k);if(c&&c.name)map[k].name=c.name;else if(acc.names&&acc.names[k])map[k].name=acc.names[k]});
+  return order.map(function(k){return map[k]});
+}
+function accTotals(){var d=0,c=0;accPeople().forEach(function(p){var b=accBal(p.pid);if(b>0)d+=b;else if(b<0)c-=b});return {d:d,c:c,net:d-c}}
+function accMoney(n){return fmt(Math.abs(Number(n)||0))}
+function accDate(ts){var d=new Date(Number(ts)||Date.now());return d.getDate()+' '+(MONTHS[d.getMonth()]||'')+' '+d.getFullYear()}
+function accShort(ts){var d=new Date(Number(ts)||Date.now());return d.getDate()+' '+(MONTHS[d.getMonth()]||'')}
+function accPidName(pid){var c=findC(pid);if(c&&c.name)return c.name;if(acc.names&&acc.names[String(pid)])return acc.names[String(pid)];var n='';acc.entries.forEach(function(e){if(String(e.pid)===String(pid)&&e.name)n=e.name});return n||'حساب'}
+
+/* ---------- شاشة الحسابات ---------- */
+function renderAccounts(){
+  accInit();
+  var all=accPeople(),t=accTotals(),f=ui.acc.filter||'all';
+  var rows=all.filter(function(p){var b=accBal(p.pid);return f==='all'||(f==='d'&&b>0)||(f==='c'&&b<0)});
+  rows.sort(function(a,b){return Math.abs(accBal(b.pid))-Math.abs(accBal(a.pid))});
+  var nd=all.filter(function(p){return accBal(p.pid)>0}).length,nc=all.filter(function(p){return accBal(p.pid)<0}).length;
+  var el=$('#accCount');if(el)el.textContent=arCount(all.length,'حساب','حسابات')+(all.length?(' · '+nd+' عليهم و '+nc+' ليهم'):'');
+  var st=$('#accStats');
+  if(st)st.innerHTML=
+    '<div class="acc-st d"><div class="l">عليهم (فلوس عند العملاء)</div><div class="v">'+accMoney(t.d)+'</div></div>'+
+    '<div class="acc-st c"><div class="l">ليهم (فلوس عندك)</div><div class="v">'+accMoney(t.c)+'</div></div>'+
+    '<div class="acc-net"><span class="l">الصافي ليك</span><span class="v">'+accMoney(t.net)+' ج.م</span></div>';
+  var ch=$('#accChips');
+  if(ch)ch.innerHTML='<button class="chip'+(f==='all'?' on':'')+'" data-accfilt="all">الكل '+all.length+'</button>'+
+    '<button class="chip'+(f==='d'?' on':'')+'" data-accfilt="d">عليهم '+nd+'</button>'+
+    '<button class="chip'+(f==='c'?' on':'')+'" data-accfilt="c">ليهم '+nc+'</button>';
+  var box=$('#accBody');if(!box)return;
+  if(!all.length){
+    box.innerHTML='<div class="acc-empty">لسه مفيش حسابات.<br>اضغط <b>+</b> واختار عميل، وسجّل أول مبلغ عليه.</div>';
+    return;
+  }
+  if(!rows.length){box.innerHTML='<div class="acc-empty">مفيش حسابات في القسم ده.</div>';return}
+  var h='<div class="list" style="gap:9px">';
+  rows.forEach(function(p){
+    var b=accBal(p.pid),isD=b>0,cl=b>0?'d':(b<0?'c':'z'),last=accOf(p.pid)[0];
+    var ph=p.photo?'<img class="acc-badge" src="'+p.photo+'" alt="">':'';
+    h+='<button class="acc-row" data-accopen="'+esc(p.pid)+'">'+
+      '<span class="tile" style="'+tileStyle(p.name||'ح')+'">'+esc(initial(p.name||'ح'))+'</span>'+
+      '<span class="grow"><span class="acc-nm">'+esc(p.name||'حساب')+'</span>'+
+      '<span class="acc-mt">'+(last?(accShort(last.ts)+' · '+(Number(last.amt)>0?'دين':'دفعة')+' '+accMoney(last.amt)):'—')+'</span></span>'+
+      ph+'<span class="acc-pill '+cl+'">'+(b>0?'عليه':(b<0?'ليه':'متساوي'))+'</span>'+
+      '<span class="acc-amt '+cl+'">'+accMoney(b)+'</span></button>';
+  });
+  box.innerHTML=h+'</div>';
+}
+
+/* ---------- شاشة حساب واحد ---------- */
+function renderLedger(){
+  accInit();
+  var pid=ui.acc.sel;
+  if(!pid){ui.tab='accounts';renderAll();return}
+  var b=accBal(pid),isD=b>0,list=accOf(pid),c=findC(pid);
+  var nm=accPidName(pid);
+  var n=$('#accName');if(n)n.textContent=nm;
+  var ph=$('#accPhone');
+  if(ph){if(c&&c.phone){ph.textContent=c.phone;ph.setAttribute('dir','ltr');ph.style.unicodeBidi='isolate';ph.style.display=''}else{ph.textContent='حساب في الدفتر';ph.removeAttribute('dir');ph.style.display=''}}
+  var hero=$('#accHero');
+  if(hero)hero.innerHTML='<div class="l">'+(b===0?'الحساب متساوي':(isD?'عليه دلوقتي':'ليه دلوقتي'))+'</div>'+
+    '<div class="v">'+accMoney(b)+' <small>ج.م</small></div>'+
+    '<div class="m">'+(list.length?('آخر حركة '+accShort(list[0].ts)+' · '+arCount(list.length,'حركة','حركات')+(list.filter(function(e){return e.photo}).length?' · '+arCount(list.filter(function(e){return e.photo}).length,'صورة','صور'):'')):'مفيش حركات لسه')+'</div>';
+  var box=$('#accList');
+  if(box){
+    if(!list.length){box.innerHTML='<div class="acc-empty">مفيش حركات. سجّل أول مبلغ من تحت.</div>'}
+    else{
+      var h='<div class="list" style="gap:9px">';
+      list.forEach(function(e){
+        var pos=Number(e.amt)>0;
+        var lead=e.photo?'<img class="acc-th" src="'+e.photo+'" data-accphopen="'+esc(e.id)+'" alt="">'
+          :'<span class="ic '+(pos?'d':'c')+'"><svg width="15" height="15"><use href="#'+(pos?'i-cart':'i-check')+'"/></svg></span>';
+        h+='<div class="acc-ent">'+lead+
+          '<div style="flex:1;min-width:0"><div class="t">'+esc(e.reason||'بدون سبب')+'</div>'+
+          '<div class="r">'+accShort(e.ts)+' · '+(pos?'دين':'دفعة')+(e.photo?' · صورة':'')+'</div></div>'+
+          '<span class="a '+(pos?'d':'c')+'" dir="ltr" style="unicode-bidi:isolate">'+(pos?'+':'−')+accMoney(e.amt)+'</span></div>';
+      });
+      box.innerHTML=h+'</div>';
+    }
+  }
+  var d=ui.acc.draft||{kind:'d',reason:'',photo:'',amt:''};
+  var tg=$('#accToggle');
+  if(tg)tg.innerHTML='<button class="'+(d.kind!=='c'?'on':'')+'" data-acctype="d">دين عليه</button>'+
+    '<button class="'+(d.kind==='c'?'on c':'')+'" data-acctype="c">دفعة منه</button>';
+  var rs=$('#accReasons');
+  if(rs){var opts=['بضاعة','سلفة','دفعة','توصيل','أخرى'];var hh='';
+    opts.forEach(function(o){hh+='<button class="chip'+(d.reason===o?' on':'')+'" data-accrsn="'+o+'">'+o+'</button>'});
+    rs.innerHTML=hh;}
+  var pb=$('#accPhotoBox');
+  if(pb)pb.innerHTML=d.photo
+    ?'<img class="acc-th" src="'+d.photo+'" data-accphpreview="1" alt=""><span class="acc-hint">الصورة اترفقت</span>'+
+      '<button class="ibtn danger" style="margin-inline-start:auto" data-accphclear="1"><svg width="16" height="16"><use href="#i-trash"/></svg></button>'
+    :'<button class="acc-addph" data-accphoto="1"><span class="plus"><svg width="14" height="14"><use href="#i-cam"/></svg></span> إضافة صورة</button><span class="acc-hint">صوّر الفاتورة أو الإيصال</span>';
+  var av=$('#accAmt');
+  if(av&&document.activeElement!==av){if(String(av.value||'')!==String(d.amt||''))d.amt=av.value;av.value=d.amt||''}
+  var td=$('#accToday');if(td)td.textContent=accDate(Date.now());
+}
+
+/* ---------- إضافة حركة ---------- */
+function accAdd(){
+  accInit();
+  var pid=ui.acc.sel;if(!pid)return;
+  var inp=$('#accAmt');
+  var raw=inp?String(inp.value):String(ui.acc.draft.amt||'');
+  var amt=Number(raw.replace(/[^0-9.]/g,''));
+  if(!amt||amt<=0){toast('اكتب المبلغ الأول');if(inp)inp.focus();return}
+  var d=ui.acc.draft;
+  var e={id:uid(),pid:String(pid),name:accPidName(pid),ts:Date.now(),
+    amt:(d.kind==='c'?-amt:amt),reason:(d.reason||'').trim()||'بدون سبب',photo:d.photo||''};
+  acc.entries.push(e);
+  if(!accSave()){acc.entries.pop();toast('مش قادر أحفظ — مساحة الجهاز مليانة');return}
+  ui.acc.draft={kind:'d',reason:'',photo:'',amt:''};
+  if(inp)inp.value='';
+  renderLedger();renderAccounts();
+  toast((e.amt>0?'اتسجل دين ':'اتسجلت دفعة ')+accMoney(e.amt));
+}
+
+/* ---------- اختيار عميل ---------- */
+function accPickSheet(){
+  accInit();
+  var custs=(db.people||[]).filter(function(p){return (p.type||'customer')==='customer'});
+  var h='<h3>حساب جديد</h3><div class="sub" style="font-size:12px;color:var(--muted);margin:-4px 0 10px">اختار عميل من الدفتر، أو اكتب اسم جديد.</div><div class="list">';
+  custs.forEach(function(p){
+    h+='<button class="acc-row" data-accpick="'+esc(p.id)+'"><span class="tile" style="'+tileStyle(p.name||'ع')+'">'+esc(initial(p.name||'ع'))+'</span>'+
+      '<span class="grow"><span class="acc-nm">'+esc(p.name||'')+'</span><span class="acc-mt" dir="ltr" style="unicode-bidi:isolate">'+esc(p.phone||'مفيش رقم')+'</span></span></button>';
+  });
+  h+='</div><div class="field" style="margin-top:12px"><label>أو اسم جديد</label><input id="accNewName" placeholder="اسم الشخص"></div>'+
+    '<button class="btn" data-accnewperson="1"><svg width="17" height="17"><use href="#i-plus"/></svg> افتح حساب بالاسم ده</button>';
+  openSheet(h,'accpick');
+}
+
+/* ---------- صورة ---------- */
+function accCompress(file,cb){
+  try{
+    var fr=new FileReader();
+    fr.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var max=1000,w=img.width||1,h=img.height||1;
+        if(w>=h&&w>max){h=Math.round(h*max/w);w=max}else if(h>w&&h>max){w=Math.round(w*max/h);h=max}
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0,w,h);
+        var q=0.72,d=c.toDataURL('image/jpeg',q),g=0;
+        while(d.length>300000&&g<4){q-=0.14;d=c.toDataURL('image/jpeg',Math.max(0.3,q));g++}
+        cb(d);
+      };
+      img.onerror=function(){cb('')};
+      img.src=fr.result;
+    };
+    fr.onerror=function(){cb('')};
+    fr.readAsDataURL(file);
+  }catch(e){cb('')}
+}
+function accEntry(id){var r=null;acc.entries.forEach(function(e){if(String(e.id)===String(id))r=e});return r}
+function accPhotoOpen(id){
+  var e=accEntry(id);if(!e||!e.photo)return;
+  var pv=$('#photoView');if(!pv)return;
+  $('#pvImg').src=e.photo;
+  $('#pvT').textContent='صورة الحركة';
+  $('#pvS').textContent=accPidName(e.pid)+' · '+accDate(e.ts);
+  $('#pvCap').innerHTML=esc(e.reason||'بدون سبب')+' · <span dir="ltr" style="unicode-bidi:isolate">'+(Number(e.amt)>0?'+':'−')+accMoney(e.amt)+'</span><small>'+(Number(e.amt)>0?'دين على الحساب':'دفعة على الحساب')+'</small>';
+  $('#pvDel').setAttribute('data-accphdel',e.id);
+  pv.classList.add('open');
+}
+function accPhotoClose(){var pv=$('#photoView');if(pv)pv.classList.remove('open')}
+function accPhotoDelete(id){
+  var e=accEntry(id);if(!e)return;
+  e.photo='';
+  accSave();
+  accPhotoClose();renderLedger();renderAccounts();toast('الصورة اتحذفت');
+}
+
+/* ---------- أحداث الحسابات ---------- */
+function accGo(pid){accInit();ui.acc.sel=String(pid);ui.acc.draft={kind:'d',reason:'',photo:'',amt:''};ui.tab='ledger';renderAll();window.scrollTo(0,0)}
+function accNewPerson(){
+  var inp=$('#accNewName'),name=inp?String(inp.value||'').trim():'';
+  if(!name){toast('اكتب اسم الشخص');return}
+  var pid='a'+uid();
+  if(!acc.names)acc.names={};
+  acc.names[pid]=name;
+  accSave();
+  closeSheet();
+  accGo(pid);
+}
+function accPhotoPreview(){
+  var d=ui.acc.draft||{};
+  if(!d.photo)return;
+  var pv=$('#photoView');if(!pv)return;
+  $('#pvImg').src=d.photo;
+  $('#pvT').textContent='الصورة اللي هترفق';
+  $('#pvS').textContent='حركة جديدة · لسه متسجلتش';
+  $('#pvCap').innerHTML='هتتحفظ مع الحركة';
+  $('#pvDel').setAttribute('data-accphdel','');
+  pv.classList.add('open');
+}
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-accopen],[data-accback],[data-accnew],[data-accpick],[data-accnewperson],[data-accfilt],[data-acctype],[data-accrsn],[data-accphoto],[data-accphclear],[data-accphopen],[data-accphpreview],[data-accphdel],[data-accsave],[data-accpvx],[data-accpvdl]');
+  if(!el)return;
+  if(el.hasAttribute('data-accopen')){accGo(el.getAttribute('data-accopen'));return}
+  if(el.hasAttribute('data-accback')){ui.tab='accounts';renderAll();window.scrollTo(0,0);return}
+  if(el.hasAttribute('data-accnew')){accPickSheet();return}
+  if(el.hasAttribute('data-accpick')){closeSheet();accGo(el.getAttribute('data-accpick'));return}
+  if(el.hasAttribute('data-accnewperson')){accNewPerson();return}
+  if(el.hasAttribute('data-accfilt')){ui.acc.filter=el.getAttribute('data-accfilt');renderAccounts();return}
+  if(el.hasAttribute('data-acctype')){ui.acc.draft.kind=el.getAttribute('data-acctype');renderLedger();return}
+  if(el.hasAttribute('data-accrsn')){
+    var r=el.getAttribute('data-accrsn');
+    ui.acc.draft.reason=(ui.acc.draft.reason===r?'':r);
+    renderLedger();return;
+  }
+  if(el.hasAttribute('data-accphoto')){var f=$('#accPhoto');if(f)f.click();return}
+  if(el.hasAttribute('data-accphclear')){ui.acc.draft.photo='';renderLedger();return}
+  if(el.hasAttribute('data-accphopen')){accPhotoOpen(el.getAttribute('data-accphopen'));return}
+  if(el.hasAttribute('data-accphpreview')){accPhotoPreview();return}
+  if(el.hasAttribute('data-accpvx')){accPhotoClose();return}
+  if(el.hasAttribute('data-accpvdl')){
+    var src=$('#pvImg')?$('#pvImg').src:'';if(!src)return;
+    var a=document.createElement('a');a.href=src;a.download='memycash-photo-'+Date.now()+'.jpg';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast('الصورة اتحفظت في التنزيلات');return;
+  }
+  if(el.hasAttribute('data-accphdel')){var id=el.getAttribute('data-accphdel');if(id)accPhotoDelete(id);else{accPhotoClose();ui.acc.draft.photo='';renderLedger()}return}
+  if(el.hasAttribute('data-accsave')){accAdd();return}
+},false);
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='accAmt'){if(!ui.acc)accInit();ui.acc.draft.amt=e.target.value}
+},false);
+document.addEventListener('change',function(e){
+  if(!e.target||e.target.id!=='accPhoto')return;
+  var f=e.target.files&&e.target.files[0];
+  if(!f)return;
+  accCompress(f,function(data){
+    if(!data){toast('مش قادر أقرا الصورة');return}
+    accInit();ui.acc.draft.photo=data;renderLedger();toast('الصورة اترفقت');
+  });
+  try{e.target.value=''}catch(err){}
+},false);
+
 window.MC={get db(){return db},renderAll:renderAll,openSheet:openSheet,closeSheet:closeSheet,productSheet:productSheet,pay:pay,addToCart:addToCart,setTab:function(t){ui.tab=t;renderAll()},cart:function(){return ui.cart}};
+window.MC.acc={entries:function(){accInit();return acc.entries},names:function(){accInit();return acc.names},bal:function(p){accInit();return accBal(p)},totals:function(){accInit();return accTotals()},people:function(){accInit();return accPeople()},add:accAdd,key:'memycash.acc.v1',render:function(){renderAccounts();renderLedger()},go:accGo,setTab:function(t){ui.tab=t;renderAll()}};
 migrate();boot();
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
