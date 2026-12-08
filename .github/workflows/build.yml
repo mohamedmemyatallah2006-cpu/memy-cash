@@ -718,11 +718,11 @@ jobs:
               }
 
               /* فحص النسخة الجديدة: بيقرا version.json ويقارن رقم النسخة باللي على الجهاز */
-              fun updateCheck(c: Context) {
+              fun updateCheck(c: Context, force: Boolean = false) {
                   try {
                       val p = prefs(c)
                       val last = p.getLong("updChecked", 0L)
-                      if (System.currentTimeMillis() - last < TimeUnit.HOURS.toMillis(6)) return
+                      if (!force && System.currentTimeMillis() - last < TimeUnit.HOURS.toMillis(6)) return
                       p.edit().putLong("updChecked", System.currentTimeMillis()).apply()
                       Thread {
                           try {
@@ -853,6 +853,12 @@ jobs:
               @JavascriptInterface
               fun enabled(): Boolean {
                   return try { MemyNotify.allowed(act) } catch (e: Exception) { false }
+              }
+
+              /* فحص فوري لما البرنامج يتفتح: بيتخطى مهلة الست ساعات، وبيستخدم نفس الإشعار (مرة واحدة لكل نسخة) */
+              @JavascriptInterface
+              fun checkUpdate() {
+                  try { MemyNotify.updateCheck(act, true) } catch (e: Exception) {}
               }
 
               @JavascriptInterface
