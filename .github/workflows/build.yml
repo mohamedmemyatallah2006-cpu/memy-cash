@@ -395,23 +395,69 @@ jobs:
                               val f = File(cacheDir, "update.apk")
                               if (f.exists()) f.delete()
                               val c = URL(url).openConnection() as HttpURLConnection
-                              c.connectTimeout = 20000
-                              c.readTimeout = 90000
+                              c.connectTimeout = 30000
+                              c.readTimeout = 60000
                               c.instanceFollowRedirects = true
-                              c.inputStream.use { input -> f.outputStream().use { out -> input.copyTo(out) } }
-                              ok = f.length() > 100000L
-                              if (ok && expectSha.isNotEmpty()) {
-                                  ok = sha256(f.readBytes()).equals(expectSha, true)
-                              }
-                              if (!ok) {
-                                  f.delete()
-                                  msg = "الملف اللي نزل مش سليم"
+                              c.setRequestProperty("Accept-Encoding", "identity")
+                              c.connect()
+                              val code = c.responseCode
+                              if (code < 200 || code > 299) {
+                                  msg = "السيرفر رجّع خطأ " + code + " — جرّب تاني بعد شوية"
                               } else {
-                                  runOnUiThread { launchInstaller(f) }
+                                  val total = c.contentLength.toLong()
+                                  var read = 0L
+                                  var lastMs = 0L
+                                  val buf = ByteArray(64 * 1024)
+                                  c.inputStream.use { input ->
+                                      f.outputStream().use { out ->
+                                          var n = input.read(buf)
+                                          while (n >= 0) {
+                                              out.write(buf, 0, n)
+                                              read += n
+                                              val now = System.currentTimeMillis()
+                                              if (now - lastMs >= 200L) {
+                                                  lastMs = now
+                                                  val pct = if (total > 0L) ((read * 100L) / total).toInt() else -1
+                                                  val r = read
+                                                  val t = total
+                                                  runOnUiThread {
+                                                      web.evaluateJavascript("window.MCUpdProgress&&MCUpdProgress(" + pct + "," + r + "," + t + ")", null)
+                                                  }
+                                              }
+                                              n = input.read(buf)
+                                          }
+                                      }
+                                  }
+                                  if (total > 0L) {
+                                      val t = total
+                                      runOnUiThread {
+                                          web.evaluateJavascript("window.MCUpdProgress&&MCUpdProgress(100," + t + "," + t + ")", null)
+                                      }
+                                  }
+                                  ok = f.length() > 100000L
+                                  if (!ok) {
+                                      f.delete()
+                                      msg = "الملف اللي نزل ناقص — جرّب تاني"
+                                  } else if (expectSha.isNotEmpty() && !sha256(f.readBytes()).equals(expectSha, true)) {
+                                      ok = false
+                                      f.delete()
+                                      msg = "الملف اللي نزل مش سليم — جرّب تاني"
+                                  } else {
+                                      runOnUiThread { launchInstaller(f) }
+                                  }
                               }
+                          } catch (e: java.net.SocketTimeoutException) {
+                              ok = false
+                              msg = "التحميل واقف من الشبكة — جرّب تاني"
+                          } catch (e: java.net.UnknownHostException) {
+                              ok = false
+                              msg = "مفيش نت خالص — وصّل النت وجرّب تاني"
+                          } catch (e: java.io.IOException) {
+                              ok = false
+                              msg = "النت قطع أثناء التحميل — جرّب تاني"
                           } catch (e: Exception) {
                               ok = false
-                              msg = "مش عارف أنزّل التحديث — اتأكد من النت"
+                              msg = "مش عارف أنزّل التحديث — جرّب تاني"
                           }
                           val o = ok
                           val m = msg
