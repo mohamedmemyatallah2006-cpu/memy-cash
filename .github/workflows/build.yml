@@ -129,6 +129,8 @@ jobs:
             <uses-permission android:name="android.permission.INTERNET" />
             <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
             <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
             <application
               android:label="@string/app_name"
@@ -160,6 +162,14 @@ jobs:
                   android:name="android.support.FILE_PROVIDER_PATHS"
                   android:resource="@xml/file_paths" />
               </provider>
+
+              <receiver android:name=".LicenceReceiver" android:exported="false" />
+              <receiver android:name=".UpdateReceiver" android:exported="false" />
+              <receiver android:name=".BootReceiver" android:exported="true">
+                <intent-filter>
+                  <action android:name="android.intent.action.BOOT_COMPLETED" />
+                </intent-filter>
+              </receiver>
             </application>
           </manifest>
           X
@@ -259,8 +269,11 @@ jobs:
                   web.addJavascriptInterface(InstallBridge(), "MCInstall")
                   web.addJavascriptInterface(ContentLoader(), "MCLoader")
                   web.addJavascriptInterface(BackupBridge(), "MCSave")
+                  web.addJavascriptInterface(NotifyBridge(this), "MCNotify")
 
-                  web.loadUrl(startUrl())
+                  val openUpd = intent != null && intent.getStringExtra("open") == "update"
+                  val su = startUrl()
+                  web.loadUrl(if (openUpd) su + "?open=update" else su)
 
                   root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
@@ -272,6 +285,11 @@ jobs:
                   root.addView(adView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
                   setContentView(root)
+
+                  try {
+                      MemyNotify.channels(this)
+                      MemyAlarms.armAll(this)
+                  } catch (e: Exception) {}
               }
 
               // ---------- which copy of the app to run ----------
@@ -561,12 +579,290 @@ jobs:
                   }
               }
 
+              override fun onNewIntent(i: Intent?) {
+                  super.onNewIntent(i)
+                  try {
+                      if (i != null && i.getStringExtra("open") == "update" && this::web.isInitialized) {
+                          web.evaluateJavascript("window.MCOpenUpdate&&window.MCOpenUpdate()", null)
+                      }
+                  } catch (e: Exception) {}
+              }
+
               override fun onBackPressed() {
                   if (this::web.isInitialized && web.canGoBack()) {
                       web.goBack()
                   } else {
                       super.onBackPressed()
                   }
+              }
+          }
+          X
+
+          cat > app/src/main/java/com/memy/cash/Notify.kt <<'X'
+          package com.memy.cash
+
+          import android.app.Activity
+          import android.app.AlarmManager
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.os.Build
+          import android.webkit.JavascriptInterface
+          import androidx.core.app.NotificationCompat
+          import androidx.core.app.NotificationManagerCompat
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.util.Calendar
+          import java.util.concurrent.TimeUnit
+
+          /* إشعارات الموبايل: تنبيه قبل ما الاشتراك يخلص، وتنبيه لما تنزل نسخة جديدة.
+             كل حاجة هنا زيادة على البرنامج القديم ومش بتلمس أي كود موجود. */
+          object MemyNotify {
+              const val CH_LIC = "memy_lic"
+              const val CH_UPD = "memy_upd"
+              const val PREFS = "memy_notify"
+              const val UPD_URL = "https://mohamedmemyatallah2006-cpu.github.io/memy-cash/version.json"
+
+              fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+              fun channels(c: Context) {
+                  if (Build.VERSION.SDK_INT < 26) return
+                  try {
+                      val nm = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                      if (nm.getNotificationChannel(CH_LIC) == null) {
+                          val ch = NotificationChannel(CH_LIC, "الاشتراك", NotificationManager.IMPORTANCE_DEFAULT)
+                          ch.description = "تنبيه قبل ما اشتراك Memy Cash يخلص"
+                          nm.createNotificationChannel(ch)
+                      }
+                      if (nm.getNotificationChannel(CH_UPD) == null) {
+                          val ch = NotificationChannel(CH_UPD, "التحديثات", NotificationManager.IMPORTANCE_DEFAULT)
+                          ch.description = "تنبيه لما تنزل نسخة جديدة من البرنامج"
+                          nm.createNotificationChannel(ch)
+                      }
+                  } catch (e: Exception) {}
+              }
+
+              fun allowed(c: Context): Boolean {
+                  return try { NotificationManagerCompat.from(c).areNotificationsEnabled() } catch (e: Exception) { true }
+              }
+
+              fun quietNow(): Boolean {
+                  val h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                  return h < 9 || h >= 21
+              }
+
+              private fun piFlags(): Int {
+                  return if (Build.VERSION.SDK_INT >= 23)
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  else PendingIntent.FLAG_UPDATE_CURRENT
+              }
+
+              fun post(c: Context, id: Int, channel: String, title: String, body: String, openUpdate: Boolean) {
+                  if (!allowed(c)) return
+                  channels(c)
+                  try {
+                      val i = Intent(c, MainActivity::class.java)
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                      if (openUpdate) i.putExtra("open", "update")
+                      val pi = PendingIntent.getActivity(c, id, i, piFlags())
+                      val b = NotificationCompat.Builder(c, channel)
+                          .setSmallIcon(android.R.drawable.stat_notify_more)
+                          .setContentTitle(title)
+                          .setContentText(body)
+                          .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                          .setAutoCancel(true)
+                          .setContentIntent(pi)
+                          .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                      NotificationManagerCompat.from(c).notify(id, b.build())
+                  } catch (e: Exception) {}
+              }
+
+              fun daysLeft(exp: Long): Int {
+                  if (exp <= 0L) return 0
+                  val ms = exp - System.currentTimeMillis()
+                  if (ms <= 0L) return 0
+                  return Math.ceil(ms.toDouble() / 86400000.0).toInt()
+              }
+
+              /* التنبيه اليومي: بيحسب كام يوم فاضل من التاريخ اللي الصفحة بعتته */
+              fun licenceTick(c: Context) {
+                  val p = prefs(c)
+                  val exp = p.getLong("exp", 0L)
+                  if (exp <= 0L) return
+                  val shop = p.getString("shop", "") ?: ""
+                  val d = daysLeft(exp)
+                  if (d in 1..7) {
+                      val title = if (d == 1) "فاضل يوم واحد على اشتراك Memy Cash" else "فاضل " + d + " أيام على اشتراك Memy Cash"
+                      val body = if (shop.isNotEmpty()) "اشتراك «" + shop + "» بيخلص يوم " + dstr(exp) + ". جدّده عشان البرنامج يفضل شغال."
+                                 else "الاشتراك بيخلص يوم " + dstr(exp) + ". جدّده عشان البرنامج يفضل شغال."
+                      post(c, 1001, CH_LIC, title, body, false)
+                  } else if (d <= 0) {
+                      if (!p.getBoolean("expiredSent", false)) {
+                          p.edit().putBoolean("expiredSent", true).apply()
+                          post(c, 1002, CH_LIC, "خلص اشتراك Memy Cash",
+                              "الاشتراك خلص. بياناتك محفوظة زي ما هي — افتح البرنامج وجدّد عشان تكمل.", false)
+                      }
+                  }
+              }
+
+              fun dstr(ms: Long): String {
+                  return try {
+                      val f = java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale("ar", "EG"))
+                      f.format(java.util.Date(ms))
+                  } catch (e: Exception) { "" }
+              }
+
+              /* فحص النسخة الجديدة: بيقرا version.json ويقارن رقم النسخة باللي على الجهاز */
+              fun updateCheck(c: Context) {
+                  try {
+                      val p = prefs(c)
+                      val last = p.getLong("updChecked", 0L)
+                      if (System.currentTimeMillis() - last < TimeUnit.HOURS.toMillis(6)) return
+                      p.edit().putLong("updChecked", System.currentTimeMillis()).apply()
+                      Thread {
+                          try {
+                              val con = URL(UPD_URL + "?t=" + System.currentTimeMillis()).openConnection() as HttpURLConnection
+                              con.connectTimeout = 15000
+                              con.readTimeout = 15000
+                              con.setRequestProperty("Accept-Encoding", "identity")
+                              val body = con.inputStream.bufferedReader().use { it.readText() }
+                              con.disconnect()
+                              val m = Regex("\"code\"\\s*:\\s*(\\d+)").find(body)
+                              if (m == null) return@Thread
+                              val remote = m.groupValues[1].toIntOrNull() ?: return@Thread
+                              val mine = try {
+                                  if (Build.VERSION.SDK_INT >= 28) c.packageManager.getPackageInfo(c.packageName, 0).longVersionCode.toInt()
+                                  else c.packageManager.getPackageInfo(c.packageName, 0).versionCode
+                              } catch (e: Exception) { 0 }
+                              if (remote <= mine) return@Thread
+                              if (p.getInt("updNotified", 0) == remote) return@Thread
+                              p.edit().putInt("updNotified", remote).apply()
+                              post(c, 1003, CH_UPD, "فيه نسخة جديدة من Memy Cash",
+                                  "نزّل النسخة الجديدة عشان البرنامج يفضل شغال بأحدث حاجة. دوس هنا وهتفتحلك شاشة التحديث.", true)
+                          } catch (e: Exception) {}
+                      }.start()
+                  } catch (e: Exception) {}
+              }
+          }
+
+          object MemyAlarms {
+              private const val REQ_LIC = 41
+              private const val REQ_UPD = 42
+
+              private fun piFlags(): Int {
+                  return if (Build.VERSION.SDK_INT >= 23)
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  else PendingIntent.FLAG_UPDATE_CURRENT
+              }
+
+              fun armAll(c: Context) {
+                  armLicence(c)
+                  armUpdate(c)
+              }
+
+              /* كل يوم الساعة 10 الصبح — مش دقيق، النظام ممكن يأخرها ساعة أو أكتر */
+              fun armLicence(c: Context) {
+                  try {
+                      val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                      val pi = PendingIntent.getBroadcast(c, REQ_LIC, Intent(c, LicenceReceiver::class.java), piFlags())
+                      val cal = Calendar.getInstance()
+                      cal.set(Calendar.HOUR_OF_DAY, 10)
+                      cal.set(Calendar.MINUTE, 0)
+                      cal.set(Calendar.SECOND, 0)
+                      cal.set(Calendar.MILLISECOND, 0)
+                      if (cal.timeInMillis <= System.currentTimeMillis()) cal.add(Calendar.DAY_OF_YEAR, 1)
+                      am.setInexactRepeating(AlarmManager.RTC_WAKEUP, cal.timeInMillis, AlarmManager.INTERVAL_DAY, pi)
+                  } catch (e: Exception) {}
+              }
+
+              /* كل 12 ساعة بيسأل عن نسخة جديدة */
+              fun armUpdate(c: Context) {
+                  try {
+                      val am = c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                      val pi = PendingIntent.getBroadcast(c, REQ_UPD, Intent(c, UpdateReceiver::class.java), piFlags())
+                      val first = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(2)
+                      am.setInexactRepeating(AlarmManager.RTC_WAKEUP, first, TimeUnit.HOURS.toMillis(12), pi)
+                  } catch (e: Exception) {}
+              }
+          }
+
+          class LicenceReceiver : BroadcastReceiver() {
+              override fun onReceive(c: Context, i: Intent?) {
+                  try {
+                      if (MemyNotify.quietNow()) return
+                      MemyNotify.licenceTick(c)
+                  } catch (e: Exception) {}
+              }
+          }
+
+          class UpdateReceiver : BroadcastReceiver() {
+              override fun onReceive(c: Context, i: Intent?) {
+                  try {
+                      if (MemyNotify.quietNow()) return
+                      MemyNotify.updateCheck(c)
+                  } catch (e: Exception) {}
+              }
+          }
+
+          class BootReceiver : BroadcastReceiver() {
+              override fun onReceive(c: Context, i: Intent?) {
+                  try {
+                      val a = i?.action ?: return
+                      if (a == Intent.ACTION_BOOT_COMPLETED || a == "android.intent.action.QUICKBOOT_POWERON") {
+                          MemyNotify.channels(c)
+                          MemyAlarms.armAll(c)
+                      }
+                  } catch (e: Exception) {}
+              }
+          }
+
+          /* الجسر بين الصفحة والموبايل: الصفحة هي اللي عارفة تاريخ انتهاء الاشتراك */
+          class NotifyBridge(private val act: Activity) {
+
+              @JavascriptInterface
+              fun sync(expMillis: Double, shop: String) {
+                  try {
+                      val exp = expMillis.toLong()
+                      val p = MemyNotify.prefs(act)
+                      p.edit().putLong("exp", exp).putString("shop", shop ?: "").apply()
+                      if (exp > System.currentTimeMillis()) p.edit().putBoolean("expiredSent", false).apply()
+                      MemyNotify.channels(act)
+                      MemyAlarms.armAll(act)
+                  } catch (e: Exception) {}
+              }
+
+              @JavascriptInterface
+              fun ask() {
+                  try {
+                      if (Build.VERSION.SDK_INT < 33) return
+                      val p = MemyNotify.prefs(act)
+                      if (p.getBoolean("asked", false)) return
+                      if (MemyNotify.allowed(act)) return
+                      p.edit().putBoolean("asked", true).apply()
+                      act.runOnUiThread {
+                          try { act.requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 991) } catch (e: Exception) {}
+                      }
+                  } catch (e: Exception) {}
+              }
+
+              @JavascriptInterface
+              fun enabled(): Boolean {
+                  return try { MemyNotify.allowed(act) } catch (e: Exception) { false }
+              }
+
+              @JavascriptInterface
+              fun test() {
+                  try {
+                      MemyNotify.channels(act)
+                      val p = MemyNotify.prefs(act)
+                      val shop = p.getString("shop", "") ?: ""
+                      val body = if (shop.isNotEmpty()) "ده إشعار تجريبي لاشتراك «" + shop + "». التنبيه الحقيقي بيظهر كل يوم في آخر 7 أيام."
+                                 else "ده إشعار تجريبي. التنبيه الحقيقي بيظهر كل يوم في آخر 7 أيام قبل ما الاشتراك يخلص."
+                      MemyNotify.post(act, 1009, MemyNotify.CH_LIC, "إشعار تجريبي من Memy Cash", body, false)
+                  } catch (e: Exception) {}
               }
           }
           X
