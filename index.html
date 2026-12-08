@@ -1074,7 +1074,9 @@ var pendingRestore=null;
 function backupObj(){
   var d={};
   for(var k in db){if(Object.prototype.hasOwnProperty.call(db,k))d[k]=db[k]}
-  return {app:'memycash',v:1,at:new Date().toISOString(),shop:db.shop||'',db:d};
+  accInit();
+  var a={v:1,entries:acc.entries.slice(),names:JSON.parse(JSON.stringify(acc.names||{}))};
+  return {app:'memycash',v:1,at:new Date().toISOString(),shop:db.shop||'',db:d,acc:a};
 }
 function backupJson(){return JSON.stringify(backupObj())}
 function backupName(){
@@ -1127,8 +1129,10 @@ function restoreCheck(){
     toast('النص ده مش نسخة من Memy Cash');return;
   }
   pendingRestore=m;
+  var hasAcc=!!(m.acc&&Object.prototype.toString.call(m.acc.entries)==='[object Array]');
   openSheet('<div class="mconfirm"><b>متأكد؟</b><p>الاسترجاع هيستبدل كل البيانات اللي على الجهاز ('+
-    arCount(db.products.length,'منتج','منتجات')+' · '+arCount(db.sales.length,'فاتورة','فواتير')+') باللي في النسخة.</p></div>'+
+    arCount(db.products.length,'منتج','منتجات')+' · '+arCount(db.sales.length,'فاتورة','فواتير')+') باللي في النسخة'+
+    (hasAcc?'، ومعاها '+arCount(m.acc.entries.length,'حركة حساب','حركات حساب'):'')+'.</p></div>'+
     '<button class="btn danger" data-act="restoreDo"><svg width="18" height="18"><use href="#i-check"/></svg> أيوه، استرجع</button>'+
     '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','restore');
 }
@@ -1136,6 +1140,14 @@ function restoreDo(){
   if(!pendingRestore)return;
   var d=pendingRestore.db;
   if(!Array.isArray(d.products)||!Array.isArray(d.people)||!Array.isArray(d.sales)){toast('النسخة ناقصة');return}
+  var A=pendingRestore.acc;
+  if(A&&Object.prototype.toString.call(A.entries)==='[object Array]'){
+    accInit();
+    var oldE=acc.entries,oldN=acc.names;
+    acc.entries=A.entries.slice();
+    acc.names=(A.names&&typeof A.names==='object')?A.names:{};
+    if(!accSave()){acc.entries=oldE;acc.names=oldN;toast('مش عارف أحفظ الحسابات على الجهاز');return}
+  }
   if(!lsPut(KEY,d)){toast('مش عارف أكتب على الجهاز');return}
   pendingRestore=null;
   toast('تم الاسترجاع');
@@ -1153,7 +1165,7 @@ function renderSettings(){
      '<button class="btn soft" id="setAdm" style="margin-top:8px"><svg width="18" height="18"><use href="#i-gear"/></svg> دخول الأدمن</button>'+
      '<div class="sectitle">التطبيق</div>'+
      '<div class="list">'+
-       '<button class="row" disabled style="width:100%;opacity:.62;cursor:default"><span class="ibtn"><svg width="18" height="18"><use href="#i-spark"/></svg></span><div class="grow" style="text-align:right"><div class="rname">تحديثات البرنامج</div><div class="rmeta">مش مفعّل لسه</div></div><span class="pill">قريب</span></button>'+
+       '<button class="row" data-act="checkUpd" style="width:100%"><span class="ibtn" style="background:#E3F4EE;color:var(--teal)"><svg width="18" height="18"><use href="#i-dl"/></svg></span><div class="grow" style="text-align:right"><div class="rname">تحديثات البرنامج</div><div class="rmeta">البرنامج بيتأكد لوحده — دوس عشان تتأكد دلوقتي</div></div><span style="color:#B9C4C0;font-size:20px;font-weight:900">‹</span></button>'+
        '<button class="row" disabled style="width:100%;opacity:.62;cursor:default"><span class="ibtn"><svg width="18" height="18"><use href="#i-chart"/></svg></span><div class="grow" style="text-align:right"><div class="rname">إعلانات</div><div class="rmeta">مش مفعّل لسه</div></div><span class="pill">قريب</span></button>'+
      '</div>'+
      '<div class="note" style="margin-top:10px">الاتنين دول لسه مش مفعّلين. أول ما نوصّلهم هيبقى لكل واحد زرار جوه الإعدادات.</div>'+
@@ -1161,7 +1173,7 @@ function renderSettings(){
      '<div class="field"><label>لينك المساعد (اختياري)</label><input id="s-ai" dir="ltr" style="text-align:left" value="'+esc(db.ai||'')+'" placeholder="https://..."><div class="hint">لو عندك لينك بيرد على الأسئلة، حطه هنا. البرنامج هيبعتله السؤال ويرجّع الرد. لو سايبه فاضي، المساعد بيرد من بيانات محلك بس.</div></div>'+
      '<button class="btn soft" data-act="saveAi"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ لينك المساعد</button>'+
      '<div class="sectitle">النسخة الاحتياطية</div>'+
-     '<div class="note" style="margin-bottom:10px">النسخة فيها المنتجات والعملاء والموردين والفواتير واسم المحل — من غير كود الاشتراك.</div>'+
+     '<div class="note" style="margin-bottom:10px">النسخة فيها المنتجات والعملاء والموردين والفواتير وحسابات عليه/ليه واسم المحل — من غير كود الاشتراك.</div>'+
      '<button class="btn soft" data-act="backupSave"><svg width="18" height="18"><use href="#i-dl"/></svg> حفظ نسخة</button>'+
      '<button class="btn soft" style="margin-top:8px" data-act="backupCopy"><svg width="18" height="18"><use href="#i-send"/></svg> انسخ البيانات</button>'+
      '<button class="btn soft" style="margin-top:8px" data-act="restoreOpen"><svg width="18" height="18"><use href="#i-check"/></svg> استرجاع نسخة</button>'+
@@ -1514,6 +1526,11 @@ function personSheet(id){
     '<div class="field"><label>الاسم</label><input id="c-name" value="'+esc(p?p.name:'')+'" placeholder="الاسم"></div>'+
     '<div class="field"><label>التليفون</label><input id="c-phone" type="tel" inputmode="tel" value="'+esc(p?p.phone:'')+'" placeholder="01xxxxxxxxx"></div>'+
     '<div class="field"><label>النوع</label><select id="c-type"><option value="customer"'+(type==='customer'?' selected':'')+'>عميل</option><option value="supplier"'+(type==='supplier'?' selected':'')+'>مورد</option></select></div>'+
+    '<div id="c-supBox" style="display:'+(type==='supplier'?'block':'none')+'">'+
+      '<div class="field"><label>الشركة / نوع البضاعة</label><input id="c-company" value="'+esc(p&&p.company?p.company:'')+'" placeholder="مثال: جملة بقالة"></div>'+
+      '<div class="field"><label>طريقة السداد</label><select id="c-terms">'+['','كاش','أسبوع','شهر','حسب الاتفاق'].map(function(t){return '<option value="'+t+'"'+((p&&(p.terms||'')===t)?' selected':'')+'>'+(t||'مش محدد')+'</option>'}).join('')+'</select></div>'+
+      '<div class="field"><label>ملاحظات</label><input id="c-notes" value="'+esc(p&&p.notes?p.notes:'')+'" placeholder="مش إجباري"></div>'+
+    '</div>'+
     '<button class="btn" data-act="savePerson" data-id="'+(p?p.id:'')+'"><svg width="18" height="18"><use href="#i-check"/></svg> '+(p?'حفظ التعديل':'حفظ')+'</button>'+
     '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>'+
     (p?'<button class="btn" style="margin-top:9px;background:none;color:#A8321F;box-shadow:none" data-delc="'+p.id+'">حذف</button>':''));
@@ -1522,8 +1539,12 @@ function savePerson(id){
   var name=($('#c-name').value||'').trim();
   if(!name){toast('اكتب الاسم');$('#c-name').focus();return}
   var phone=($('#c-phone').value||'').trim(),type=$('#c-type').value;
-  if(id){var p=findC(id);if(p){p.name=name;p.phone=phone;p.type=type}}
-  else db.people.push({id:uid(),name:name,phone:phone,type:type});
+  var hasSup=!!$('#c-company');
+  var co=hasSup?($('#c-company').value||'').trim():'';
+  var tr=hasSup?($('#c-terms').value||''):'';
+  var nt=hasSup?($('#c-notes').value||'').trim():'';
+  if(id){var p=findC(id);if(p){p.name=name;p.phone=phone;p.type=type;if(hasSup){p.company=co;p.terms=tr;p.notes=nt}}}
+  else db.people.push({id:uid(),name:name,phone:phone,type:type,company:co,terms:tr,notes:nt});
   ui.ptab=type;save();closeSheet();renderAll();toast(id?'تم التعديل':'تمت الإضافة');
 }
 function delPerson(id){
@@ -1546,7 +1567,7 @@ function saleSheet(id){
   openSheet(h);
 }
 function askReset(){
-  openSheet('<h3>تصفير البيانات؟</h3><div class="note" style="margin-bottom:14px">هيتشال كل حاجة: المنتجات، العملاء، الموردين، والفواتير. مفيش رجوع بعد كده.</div>'+
+  openSheet('<h3>تصفير البيانات؟</h3><div class="note" style="margin-bottom:14px">هيتشال كل حاجة: المنتجات، العملاء، الموردين، الفواتير، وحسابات عليه/ليه. مفيش رجوع بعد كده.</div>'+
     '<button class="btn danger" data-act="doReset">ايوه، صفّر كل حاجة</button>'+
     '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">لا، رجوع</button>');
 }
@@ -1606,13 +1627,17 @@ document.addEventListener('click',function(e){
     case 'aiSend':sendAI();break;
     case 'saveAi':db.ai=($('#s-ai').value||'').trim();save();renderAll();toast(db.ai?'تم حفظ لينك المساعد':'المساعد هيرد من بياناتك بس');break;
     case 'saveShop':var nm=($('#s-shop').value||'').trim();db.shop=nm||'محل النور';save();renderAll();toast('تم حفظ اسم المحل');break;
+    case 'checkUpd':gateCheck(true);break;
     case 'backupSave':backupSave();break;
     case 'backupCopy':backupCopy();break;
     case 'restoreOpen':restoreOpen();break;
     case 'restoreCheck':restoreCheck();break;
     case 'restoreDo':restoreDo();break;
     case 'askReset':askReset();break;
-    case 'doReset':db=emptyDB();ui.cart=[];save();closeSheet();renderAll();toast('اتصفّرت البيانات');break;
+    case 'doReset':db=emptyDB();ui.cart=[];save();
+      accInit();acc.entries=[];acc.names={};accSave();
+      if(ui.acc)ui.acc.sel='';
+      closeSheet();renderAll();toast('اتصفّرت البيانات');break;
   }
 });
 document.addEventListener('input',function(e){
@@ -1819,7 +1844,7 @@ function openWA(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.33';
+var APP_VER='1.2.27';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2281,6 +2306,7 @@ function licSheet(){
     '<input id="lsIn" class="lk-mono" placeholder="MEMY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>'+
     '<button class="btn" id="lsBtn"><svg width="18" height="18"><use href="#i-check"/></svg> تفعيل الكود</button>'+
     '<div class="lk-msg" id="lsMsg"></div>'+
+    '<button class="btn ghost" style="margin-top:12px" data-act="closeSheet">تمام</button>'+
     '<button class="adminlink" id="lsAdm">دخول الأدمن</button></div>';
   openSheet(h,'lic');
 }
@@ -2483,7 +2509,8 @@ function admMenuOpen(serial){
     '<button class="mrow" data-mrenew="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-plus"/></svg></span>'+
     '<span class="grow">تجديد<small>'+durLabel(c.months||1)+' كمان من تاريخ الانتهاء</small></span></button>'+
     '<button class="mrow danger" data-mdel="1"><span class="ibtn"><svg width="16" height="16"><use href="#i-trash"/></svg></span>'+
-    '<span class="grow">حذف الكود<small>بيسأل قبل الحذف</small></span></button>';
+    '<span class="grow">حذف الكود<small>بيسأل قبل الحذف</small></span></button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">تمام</button>';
   openSheet(h,'codeMenu');
 }
 function admEditDataSheet(){
@@ -2706,6 +2733,9 @@ function accInit(){if(accReady)return;accReady=true;
 }
 function accSave(){try{localStorage.setItem(ACC_KEY,JSON.stringify({v:1,entries:acc.entries,names:acc.names||{}}));return true}catch(e){return false}}
 function accBal(pid){var t=0;acc.entries.forEach(function(e){if(String(e.pid)===String(pid))t+=Number(e.amt)||0});return t}
+function accIsSup(pid){return accType(pid)==='supplier'}
+function accWord(pid,b){b=Number(b)||0;if(b===0)return 'متساوي';return ((b>0)!==accIsSup(pid))?'عليه':'ليه'}
+function accMoveWord(pid,amt){var pos=(Number(amt)||0)>0;return accIsSup(pid)?(pos?'بضاعة':'دفعتله'):(pos?'دين':'دفعة')}
 function accOf(pid){return acc.entries.filter(function(e){return String(e.pid)===String(pid)}).sort(function(a,b){return b.ts-a.ts})}
 function accPeople(){
   var map={},order=[];
@@ -2763,8 +2793,8 @@ function renderAccounts(){
     h+='<button class="acc-row" data-accopen="'+esc(p.pid)+'">'+
       '<span class="tile" style="'+tileStyle(p.name||'ح')+'">'+esc(initial(p.name||'ح'))+'</span>'+
       '<span class="grow"><span class="acc-nm">'+esc(p.name||'حساب')+'</span>'+
-      '<span class="acc-mt">'+(last?(accShort(last.ts)+' · '+(Number(last.amt)>0?'دين':'دفعة')+' '+accMoney(last.amt)):'—')+'</span></span>'+
-      ph+'<span class="acc-pill '+cl+'">'+(b>0?'عليه':(b<0?'ليه':'متساوي'))+'</span>'+
+      '<span class="acc-mt">'+(last?(accShort(last.ts)+' · '+accMoveWord(p.pid,last.amt)+' '+accMoney(last.amt)):'—')+'</span></span>'+
+      ph+'<span class="acc-pill '+cl+'">'+accWord(p.pid,b)+'</span>'+
       '<span class="acc-amt '+cl+'">'+accMoney(b)+'</span></button>';
   });
   box.innerHTML=h+'</div>';
@@ -2775,7 +2805,7 @@ function accAskDelete(){
   accInit();
   var pid=ui.acc.sel;if(!pid)return;
   var nm=accPidName(pid),b=accBal(pid),c=findC(pid);
-  var bal=b===0?'الحساب متساوي، مفيش فلوس عليه.':((b>0?'عليه ':'ليه ')+accMoney(b)+' ج.م — هيتشالوا مع الحساب');
+  var bal=b===0?'الحساب متساوي، مفيش فلوس عليه.':(accWord(pid,b)+' '+accMoney(b)+' ج.م — هيتشالوا مع الحساب');
   openSheet('<h3>تمسح حساب «'+esc(nm)+'»؟</h3>'+
     '<div class="'+(b===0?'note':'warnbar')+'" style="margin-bottom:10px">'+esc(bal)+'</div>'+
     '<div class="note" style="margin-bottom:12px">هيتشال من الحسابات وكل حركاته. فواتير البيع والمنتجات مش هتتأثر.</div>'+
@@ -2809,12 +2839,12 @@ function accDelete(){
   ui.acc.sel='';ui.tab='accounts';renderAll();try{window.scrollTo(0,0)}catch(e){}
   accUndoBar(nm,back,person);
 }
-function accUndoBar(nm,back,person){
+function accUndoBar(nm,back,person,isPerson){
   var old=document.getElementById('accUndo');if(old)old.parentNode.removeChild(old);
   var d=document.createElement('div');
   d.id='accUndo';d.className='toast on';
   d.style.cssText='display:flex;align-items:center;gap:12px;pointer-events:auto;max-width:92vw;white-space:nowrap;font-size:13px;padding:10px 16px';
-  d.innerHTML='<span>تم مسح حساب '+esc(nm)+'</span><button id="accUndoBtn" style="color:#FFC24B;font-weight:900;font-size:13px;white-space:nowrap">تراجع</button>';
+  d.innerHTML='<span>'+(isPerson?'اتمسح ':'تم مسح حساب ')+esc(nm)+'</span><button id="accUndoBtn" style="color:#FFC24B;font-weight:900;font-size:13px;white-space:nowrap">تراجع</button>';
   document.body.appendChild(d);
   var t=setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},7000);
   var btn=document.getElementById('accUndoBtn');
@@ -2823,7 +2853,7 @@ function accUndoBar(nm,back,person){
     acc.entries=back.entries;acc.names=back.names;accSave();
     if(person){db.people.push(person);save()}
     if(d.parentNode)d.parentNode.removeChild(d);
-    renderAll();toast('رجع الحساب زي ما كان');
+    renderAll();toast(isPerson?'رجع زي ما كان':'رجع الحساب زي ما كان');
   });
 }
 function delPersonDo(id){
@@ -2832,7 +2862,8 @@ function delPersonDo(id){
   if(idx<0)return;
   var back=accDrop(id);
   db.people.splice(idx,1);save();
-  closeSheet();renderAll();toast('اتمسح '+p.name+' وحسابه');
+  closeSheet();renderAll();
+  accUndoBar(p.name,back,p,true);
 }
 
 /* ---------- شاشة حساب واحد ---------- */
@@ -2845,8 +2876,10 @@ function renderLedger(){
   var n=$('#accName');if(n)n.textContent=nm;
   var ph=$('#accPhone');
   if(ph){if(c&&c.phone){ph.textContent=c.phone;ph.setAttribute('dir','ltr');ph.style.unicodeBidi='isolate';ph.style.display=''}else{ph.textContent='حساب في الدفتر';ph.removeAttribute('dir');ph.style.display=''}}
+  if(ph&&c){var ex=[];if(c.company)ex.push(c.company);if(c.terms)ex.push('السداد: '+c.terms);if(c.notes)ex.push(c.notes);
+    if(ex.length){ph.removeAttribute('dir');ph.style.unicodeBidi='';ph.textContent=(c.phone?c.phone+' · ':'')+ex.join(' · ')}}
   var hero=$('#accHero');
-  if(hero)hero.innerHTML='<div class="l">'+(b===0?'الحساب متساوي':(isD?'عليه دلوقتي':'ليه دلوقتي'))+'</div>'+
+  if(hero)hero.innerHTML='<div class="l">'+(b===0?'الحساب متساوي':(accWord(pid,b)+' دلوقتي'))+'</div>'+
     '<div class="v">'+accMoney(b)+' <small>ج.م</small></div>'+
     '<div class="m">'+(list.length?('آخر حركة '+accShort(list[0].ts)+' · '+arCount(list.length,'حركة','حركات')+(list.filter(function(e){return e.photo}).length?' · '+arCount(list.filter(function(e){return e.photo}).length,'صورة','صور'):'')):'مفيش حركات لسه')+'</div>';
   var box=$('#accList');
@@ -2860,7 +2893,7 @@ function renderLedger(){
           :'<span class="ic '+(pos?'d':'c')+'"><svg width="15" height="15"><use href="#'+(pos?'i-cart':'i-check')+'"/></svg></span>';
         h+='<div class="acc-ent">'+lead+
           '<div style="flex:1;min-width:0"><div class="t">'+esc(e.reason||'بدون سبب')+'</div>'+
-          '<div class="r">'+accShort(e.ts)+' · '+(pos?'دين':'دفعة')+(e.photo?' · صورة':'')+'</div></div>'+
+          '<div class="r">'+accShort(e.ts)+' · '+accMoveWord(pid,e.amt)+(e.photo?' · صورة':'')+'</div></div>'+
           '<span class="a '+(pos?'d':'c')+'" dir="ltr" style="unicode-bidi:isolate">'+(pos?'+':'−')+accMoney(e.amt)+'</span></div>';
       });
       box.innerHTML=h+'</div>';
@@ -2917,7 +2950,7 @@ function accSupTotals(){
     if(accType(p.pid)!=='supplier')return;
     n++;
     var b=accBal(p.pid);
-    if(b<0)owe-=b; else due+=b;
+    if(b>0)owe+=b; else due-=b;
   });
   return {n:n,owe:owe,due:due};
 }
@@ -3086,6 +3119,7 @@ document.addEventListener('input',function(e){
   if(e.target&&e.target.id==='accAmt'){if(!ui.acc)accInit();ui.acc.draft.amt=e.target.value}
 },false);
 document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='c-type'){var bx=document.getElementById('c-supBox');if(bx)bx.style.display=(e.target.value==='supplier'?'block':'none');return}
   if(!e.target||e.target.id!=='accPhoto')return;
   var f=e.target.files&&e.target.files[0];
   if(!f)return;
