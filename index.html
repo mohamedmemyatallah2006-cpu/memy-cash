@@ -1837,6 +1837,7 @@ function licState(){
   var L=licStore();
   if(!L||!L.expDay)return {state:'none',L:null,exp:0};
   var exp=licExp(L.expDay);
+  try{var rx=liclRemoteExp();if(rx>exp)exp=rx}catch(e){}
   if(L.disabled)return {state:'off',L:L,exp:exp};
   if(Date.now()>exp)return {state:'expired',L:L,exp:exp};
   return {state:'active',L:L,exp:exp};
@@ -1871,7 +1872,7 @@ function openWA(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.36';
+var APP_VER='1.2.27';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2129,6 +2130,15 @@ function liclNormList(j){
   return out;
 }
 function liclCache(){var c=lsGet(LICL_KEY);return (c&&Object.prototype.toString.call(c.list)==='[object Array]')?c:null}
+function liclRemoteExp(){
+  var c=liclCache();if(!c||!c.list)return 0;
+  var L=licStore();var code=(L&&L.code)?String(L.code):'';if(!code)return 0;
+  var h=licCodeHash(code);if(!h)return 0;
+  var best=0;
+  for(var i=0;i<c.list.length;i++){var e=c.list[i];if(e&&e.hash===h&&Number(e.exp||0)>best)best=Number(e.exp)}
+  return best;
+}
+var liclTick=0,liclVis=Date.now(),liclHidden=false;
 function liclSaveList(list){lsPut(LICL_KEY,{at:Date.now(),list:list})}
 function liclFromCache(){var c=liclCache();return c?{ok:false,list:c.list,at:Number(c.at||0),cached:true}:{ok:false,list:null,at:0,cached:false}}
 function liclFetch(){
@@ -2168,6 +2178,8 @@ function liclReset(){
   if(c)c.style.display='';
   if(R)R.style.display='none';
   var M=document.getElementById('rlMsg');if(M)M.textContent='';
+  var st=null;try{st=licState()}catch(e){st=null}
+  if(st&&st.state!=='active')return;
   document.body.classList.remove('locked');
   var lk=document.getElementById('lock');if(lk)lk.style.display='none';
 }
@@ -2212,6 +2224,26 @@ function liclGate(){
     if(typeof maybeWhatsNew==='function')maybeWhatsNew();
   });
 }
+function liclPeriodic(){
+  try{
+    if(Date.now()-liclTick<6*3600*1000)return;
+    liclTick=Date.now();
+    liclPromise=null;
+    liclGate();
+  }catch(e){}
+}
+try{setInterval(liclPeriodic,30*60*1000)}catch(e){}
+document.addEventListener('visibilitychange',function(){
+  try{
+    if(document.visibilityState==='hidden'){liclHidden=true;return}
+    if(!liclHidden)return;
+    liclHidden=false;
+    if(Date.now()-liclVis<3600*1000)return;
+    liclVis=Date.now();
+    liclPromise=null;
+    liclGate();
+  }catch(e){}
+});
 function liclRetry(){
   var M=document.getElementById('rlMsg');
   if(M)M.textContent='بنحاول تاني…';
@@ -2294,10 +2326,28 @@ function paintLock(){
     se.innerHTML='<span class="ic"><svg width="16" height="16"><use href="#i-warn"/></svg></span><div>الاشتراك خلص<small>بياناتك كلها محفوظة، وهترجع زي ما هي أول ما تفعّل</small></div>';
   }
 }
+var liclBootTried=false;
 function boot(){
   document.body.classList.remove('admgate','admin');
   var st=licState();
   if(st.state==='active'){openApp();return}
+  if(st.state==='expired'&&!liclBootTried){
+    liclBootTried=true;
+    liclPromise=liclFetch();
+    liclPromise.then(function(res){
+      try{
+        if(res&&res.ok&&res.list)liclSaveList(res.list);
+        if(licState().state==='active'){
+          liclReset();
+          document.body.classList.remove('locked');
+          var lk=document.getElementById('lock');if(lk)lk.style.display='none';
+          openApp();
+          return;
+        }
+      }catch(e){}
+      paintLock();liclGate();
+    });
+  }
   document.body.classList.add('locked');
   document.getElementById('lock').style.display='block';
   paintLock();
@@ -2425,6 +2475,7 @@ function renderAdmin(){
     '<button class="btn sm" style="width:100%" id="liclExport">'+
     '<svg width="16" height="16"><use href="#i-send"/></svg> تصدير قائمة الأكواد</button>'+
     (liclDirty()?'<div class="note" style="margin-top:9px">فيه أكواد اتغيرت بعد آخر تصدير — صدّر القائمة تاني وحدّث الملف.</div>':'')+
+    '<div class="note" id="liclSite" style="margin-top:9px">بنتأكد من اللي على الموقع…</div>'+
     '</div>';
   h+='<div class="note" style="margin-top:12px">الإيقاف والتجديد من هنا بيأثروا على الجهاز ده بس. البرنامج شغال أوفلاين، فمفيش سيرفر يبلّغ محل تاني — إلا قائمة الأكواد اللي بتتصدّر للموقع.</div>';
   h+='<div class="acard" style="margin-top:12px"><div class="ft">إشعارات الموبايل</div>'+
@@ -2432,6 +2483,7 @@ function renderAdmin(){
     '<button class="btn sm" style="width:100%" id="notifyTest"><svg width="16" height="16"><use href="#i-warn"/></svg> جرّب الإشعار</button>'+
     '<div class="note" style="margin-top:9px" id="notifyState">الإشعارات بتشتغل في نسخة الموبايل بس.</div></div>';
   $('#admBody').innerHTML=h;
+  try{liclSiteCheck()}catch(e){}
 }
 function admIssue(){
   var name=($('#aName').value||'').trim();
@@ -2447,14 +2499,13 @@ function admRenew(serial){
   var A=admState(),c=null;
   A.codes.forEach(function(x){if(String(x.serial)===String(serial))c=x});
   if(!c)return;
-  admRememberOld(c);
   var base=licExp(c.expDay)>Date.now()?licExp(c.expDay):Date.now();
   var expDay=dayFromTs(addMonthsUTC(c.months||1,base));
-  c.expDay=expDay;c.code=licMake(c.months||1,expDay,c.serial,c.name);c.disabled=false;c.at=Date.now();
+  c.expDay=expDay;c.disabled=false;c.at=Date.now();
   admSave(A);admLast={code:c.code};
   var L=licStore();
-  if(L&&L.code===c.code){L.expDay=expDay;L.disabled=false;licSave(L)}
-  renderAdmin();toast('اتجدد '+durLabel(c.months||1));
+  if(L&&normCode(L.code)===normCode(c.code)){L.expDay=expDay;L.disabled=false;licSave(L)}
+  renderAdmin();toast('اتجدد '+durLabel(c.months||1)+' — نفس الكود');
 }
 function admToggle(serial){
   var A=admState(),c=null;
@@ -2490,6 +2541,27 @@ function liclListText(){
     }
   });
   return '[\n'+(rows.length?rows.join(',\n'):'')+'\n]\n';
+}
+function liclSiteCheck(){
+  var box=document.getElementById('liclSite');
+  if(!box)return;
+  var A=admState(),loc=[];
+  A.codes.forEach(function(c){var h=licCodeHash(c.code);if(h)loc.push(h)});
+  var done=function(msg,color){var b=document.getElementById('liclSite');if(!b)return;b.style.color=color;b.innerHTML=msg};
+  try{
+    fetch(LICL_URL+'?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null})
+      .then(function(j){
+        var site=liclNormList(j);
+        if(!site){done('مش قادر أقرا قائمة الأكواد من الموقع.','#A8321F');return}
+        if(!site.length&&loc.length){done('قائمة الموقع فاضية (0 كود) — الفحص مش شغال والحذف مش بيتنفّذ. صدّر القائمة وحدّث licenses.json.','#A8321F');return}
+        var miss=0;
+        loc.forEach(function(h){var f=false;for(var i=0;i<site.length;i++){if(site[i].hash===h){f=true;break}}if(!f)miss++});
+        if(miss){done('الموقع فيه '+site.length+' كود، وفيه '+miss+' كود عندك مش موجود على الموقع. صدّر القائمة وحدّث licenses.json.','#A8321F');return}
+        done('الموقع فيه '+site.length+' كود، وكل أكوادك موجودة عليه.','#0E6B5B');
+      })
+      .catch(function(){done('مش قادر أوصل للموقع دلوقتي.','#6E7F7A')});
+  }catch(e){done('مش قادر أوصل للموقع دلوقتي.','#6E7F7A')}
 }
 function liclDirty(){
   var A=admState(),at=Number(A.expAt||0);
@@ -2579,7 +2651,7 @@ function admDeleteSheet(){
   var c=p.c;
   var h='<h3>حذف الكود</h3>'+
     '<div class="mconfirm"><b>متأكد؟</b><p>هتحذف كود «'+esc(c.name)+'» نهائي ومش هينفع ترجّعه. '+
-    'المحل هيفضل شغال بالكود اللي عنده لحد ما مدته تخلص.</p></div>'+
+    'الكود هيتقفل على أجهزة المحل بعد ما تحدّث قائمة الأكواد على الموقع، والبرنامج بيفحصها كل ما يفتح.</p></div>'+
     '<button class="btn danger" style="width:100%" id="mdelOk">'+
     '<svg width="17" height="17"><use href="#i-trash"/></svg> أيوه، احذف</button>'+
     '<button class="btn ghost" style="width:100%;margin-top:9px" id="mdelNo">إلغاء</button>';
