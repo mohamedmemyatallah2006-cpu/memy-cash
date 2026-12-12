@@ -770,11 +770,12 @@ function tileStyle(name){var h=0;for(var i=0;i<name.length;i++)h+=name.charCodeA
 function arCount(n,one,few){n=Number(n)||0;return n+' '+(n>=3&&n<=10?few:one)}
 function initial(name){var s=String(name||'').trim();return s?s[0]:'؟'}
 
-function emptyDB(){return {shop:'محل النور',products:[],people:[],sales:[],ai:'',device:'',subUntil:0}}
+function emptyDB(){return {shop:'محل النور',products:[],people:[],sales:[],purchases:[],ai:'',device:'',subUntil:0}}
 function norm(d){return {shop:d.shop||'محل النور',
   products:Array.isArray(d.products)?d.products:[],
   people:Array.isArray(d.people)?d.people:[],
   sales:Array.isArray(d.sales)?d.sales:[],
+  purchases:Array.isArray(d.purchases)?d.purchases:[],
   ai:(typeof d.ai==='string'?d.ai:''),
   device:(typeof d.device==='string'?d.device:''),subUntil:Number(d.subUntil)||0}}
 var storageOK=true;
@@ -1102,6 +1103,9 @@ function renderReports(){
   var discSum=0;
   db.sales.forEach(function(s){if(s.disc&&num(s.disc.amt)>0)discSum+=num(s.disc.amt)});
   if(discSum>0)h+='<div class="note" style="margin-top:10px">إجمالي الخصومات اللي اتعملت: <b>'+fmt(discSum)+' ج.م</b></div>';
+  var purSum=0,purN=0;
+  (db.purchases||[]).forEach(function(p){if(p.ts>=t0){purSum+=num(p.total);purN++}});
+  if(purN)h+='<div class="note" style="margin-top:6px">مشتريات النهاردة: <b>'+fmt(purSum)+' ج.م</b> ('+arCount(purN,'فاتورة','فواتير')+')</div>';
 
   h+='<div class="sectitle">أكثر المنتجات مبيعاً</div>';
   if(!top.length){
@@ -1152,6 +1156,10 @@ function renderMore(){
        '<div class="grow" style="text-align:right"><div class="rname">'+r.n+'</div><div class="rmeta">'+r.s+'</div></div>'+
        '<span style="color:#B9C4C0;font-size:20px;font-weight:900">‹</span></button>';
   });
+  h+='<button class="row" data-act="purchSheet" style="width:100%;text-align:right;margin-bottom:8px">'+
+     '<span class="ibtn" style="background:#FFF0D2;color:#8A5B00"><svg width="18" height="18"><use href="#i-box"/></svg></span>'+
+     '<div class="grow" style="text-align:right"><div class="rname">فاتورة شراء</div><div class="rmeta">بضاعة جاية من مورد: تزوّد المخزون وتحدّث حسابه</div></div>'+
+     '<span style="color:#B9C4C0;font-size:20px;font-weight:900">‹</span></button>';
   h+='<button class="row" data-act="privacy" style="width:100%;text-align:right;margin-bottom:8px">'+
      '<span class="ibtn" style="background:#E3F4EE;color:var(--teal)"><svg width="18" height="18"><use href="#i-lock"/></svg></span>'+
      '<div class="grow" style="text-align:right"><div class="rname">سياسة الخصوصية</div><div class="rmeta">بياناتك بتتخزن فين وإيه اللي بيستخدم النت</div></div>'+
@@ -1793,6 +1801,88 @@ function saleReturnedTotal(id){
   saleReturns(id).forEach(function(r){t+=Math.abs(num(r.total))});
   return Math.round(t*100)/100;
 }
+function purchLines(){return (ui.purch&&ui.purch.lines)?ui.purch.lines:[]}
+function purchTotal(){var t=0;purchLines().forEach(function(l){t+=num(l.price)*num(l.qty)});return Math.round(t*100)/100}
+function purchSheet(){
+  accInit();
+  if(!ui.purch)ui.purch={sup:'',lines:[]};
+  var sups=db.people.filter(function(p){return (p.type||'customer')==='supplier'});
+  var supOpts='<option value="">اختار مورد</option>';
+  sups.forEach(function(p){supOpts+='<option value="'+esc(p.id)+'"'+(ui.purch.sup===p.id?' selected':'')+'>'+esc(p.name||'مورد')+'</option>'});
+  var prodOpts='<option value="">اختار صنف</option>';
+  db.products.forEach(function(p){prodOpts+='<option value="'+esc(p.id)+'">'+esc(p.name||'صنف')+'</option>'});
+  var lines=purchLines();
+  var lh='';
+  if(lines.length){
+    lh='<div class="list" style="margin:10px 0">';
+    lines.forEach(function(l,i){
+      lh+='<div class="row"><div class="grow"><div class="rname" style="font-size:13.5px">'+esc(l.name)+'</div>'+
+        '<div class="rmeta">'+qtyFmt(l.qty)+' × '+fmt(l.price)+' ج.م</div></div>'+
+        '<div style="font-weight:900;font-size:13.5px">'+fmt(num(l.qty)*num(l.price))+'</div>'+
+        '<button class="ibtn" data-act="purchDel" data-i="'+i+'"><svg width="15" height="15"><use href="#i-trash"/></svg></button></div>';
+    });
+    lh+='</div>';
+  }
+  openSheet('<h3>فاتورة شراء</h3>'+
+    '<div class="field"><label>المورد</label><select id="pbSup">'+supOpts+'</select>'+
+      (sups.length?'':'<div class="hint">مفيش موردين. ضيف مورد من «العملاء والموردين» الأول.</div>')+'</div>'+
+    '<div class="sectitle">الأصناف</div>'+
+    lh+
+    '<div class="two"><div class="field"><label>الصنف</label><select id="pbProd">'+prodOpts+'</select></div>'+
+    '<div class="field"><label>الكمية</label><input id="pbQty" type="number" inputmode="decimal" step="1" placeholder="0"></div></div>'+
+    '<div class="field"><label>سعر الشراء للوحدة (ج.م)</label><input id="pbPrice" type="number" inputmode="decimal" step="0.01" placeholder="0">'+
+      '<div class="hint">لو سايبه فاضي، هياخد سعر الشراء المسجل على الصنف.</div></div>'+
+    '<button class="btn soft" data-act="purchAdd"><svg width="18" height="18"><use href="#i-plus"/></svg> ضيف الصنف للفاتورة</button>'+
+    (lines.length?('<div class="total" style="margin-top:10px"><span class="t-l">إجمالي الفاتورة</span><span class="t-v">'+fmt(purchTotal())+' ج.م</span></div>'+
+      '<button class="btn" style="margin-top:10px" data-act="purchSave"><svg width="18" height="18"><use href="#i-check"/></svg> احفظ الفاتورة</button>'):'')+
+    '<button class="btn ghost" style="margin-top:9px" data-act="purchClose">إغلاق</button>','purch');
+  setTimeout(function(){var e=$('#pbQty');if(e)e.focus()},120);
+}
+function purchAdd(){
+  var sup=($('#pbSup')||{}).value||'';
+  var pid=($('#pbProd')||{}).value||'';
+  var q=num(($('#pbQty')||{}).value);
+  var pr=(($('#pbPrice')||{}).value||'').trim();
+  if(!ui.purch)ui.purch={sup:'',lines:[]};
+  ui.purch.sup=sup;
+  if(!pid){toast('اختار الصنف');return}
+  if(!(q>0)){toast('اكتب الكمية');return}
+  var p=findP(pid);if(!p)return;
+  var price=pr!==''?num(pr):num(p.buy);
+  ui.purch.lines.push({id:p.id,name:p.name,qty:q,price:price});
+  purchSheet();toast('اتضاف: '+p.name);
+}
+function purchSave(){
+  var sup=(($('#pbSup')||{}).value||'');
+  var lines=purchLines();
+  if(!sup){toast('اختار المورد');return}
+  if(!lines.length){toast('الفاتورة فاضية');return}
+  var total=purchTotal();
+  var sname='مورد';
+  db.people.forEach(function(p){if(String(p.id)===String(sup))sname=p.name||'مورد'});
+  var snap=dbSnap();
+  accInit();
+  var accBack={entries:acc.entries.slice(),names:JSON.parse(JSON.stringify(acc.names||{}))};
+  var rec={id:uid(),ts:Date.now(),sup:String(sup),supName:sname,total:total,
+    items:lines.map(function(l){return {id:l.id,name:l.name,qty:num(l.qty),price:num(l.price)}})};
+  db.purchases.push(rec);
+  rec.items.forEach(function(l){
+    var p=l.id?findP(l.id):null;
+    if(!p)return;
+    p.qty=num(p.qty)+num(l.qty);
+    if(num(l.price)>0)p.buy=num(l.price);
+  });
+  acc.entries.push({id:uid(),pid:String(sup),name:sname,ts:Date.now(),amt:total,reason:'فاتورة شراء',photo:'',thumb:''});
+  var okS=save(),okA=accSave();
+  if(!okS||!okA){
+    dbBack(snap);acc.entries=accBack.entries;acc.names=accBack.names;
+    try{save()}catch(e){}try{accSave()}catch(e){}
+    renderAll();toast('مش قادر أحفظ الفاتورة — البيانات زي ما كانت');return;
+  }
+  ui.purch={sup:'',lines:[]};
+  closeSheet();renderAll();
+  toast('اتحفظت فاتورة شراء '+money(total));
+}
 function retSheet(id){
   var s=null;db.sales.forEach(function(x){if(x.id===id)s=x});
   if(!s||s.ret)return;
@@ -1970,6 +2060,11 @@ document.addEventListener('click',function(e){
       closeSheet();renderAll();toast('تم الحذف');break;
     case 'openCart':openSheet(cartInner(),'cart');break;
     case 'closeSheet':closeSheet();break;
+    case 'purchSheet':ui.purch=ui.purch||{sup:'',lines:[]};purchSheet();break;
+    case 'purchAdd':purchAdd();break;
+    case 'purchSave':purchSave();break;
+    case 'purchDel':var pi=Number(el.getAttribute('data-i'));if(ui.purch&&ui.purch.lines){ui.purch.lines.splice(pi,1);purchSheet()}break;
+    case 'purchClose':ui.purch={sup:'',lines:[]};closeSheet();break;
     case 'retSheet':retSheet(el.getAttribute('data-id'));break;
     case 'doReturn':doReturn(el.getAttribute('data-id'));break;
     case 'discSheet':ui.discType=(ui.disc&&ui.disc.type)||'amt';discSheet();break;
@@ -2238,7 +2333,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.46';
+var APP_VER='1.2.45';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
