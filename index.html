@@ -1081,7 +1081,9 @@ function renderReports(){
   var now=Date.now(),t0=startOfDay(now),w0=startOfWeek();
   var today=0,week=0,total=0;
   db.sales.forEach(function(s){var v=num(s.total);total+=v;if(s.ts>=t0)today+=v;if(s.ts>=w0)week+=v});
-  $('#repSub').textContent=arCount(db.sales.length,'فاتورة','فواتير');
+  var invCount=db.sales.filter(function(s){return !s.ret}).length;
+  var retCount=db.sales.filter(function(s){return s.ret}).length;
+  $('#repSub').textContent=arCount(invCount,'فاتورة','فواتير')+(retCount?(' · '+arCount(retCount,'مرتجع','مرتجعات')):'');
   var h='<div class="stats">'+
     '<div class="stat hi"><div class="s-l">مبيعات النهاردة</div><div class="s-v">'+fmt(today)+' <span style="font-size:12px;font-weight:700">ج.م</span></div></div>'+
     '<div class="stat"><div class="s-l">الأسبوع</div><div class="s-v">'+fmt(week)+' <span style="font-size:12px;font-weight:700;color:var(--muted)">ج.م</span></div></div>'+
@@ -1125,8 +1127,9 @@ function renderReports(){
     h+='<div class="list">';
     last.forEach(function(s){
       var n=(s.items||[]).reduce(function(a,i){return a+num(i.qty)},0);
-      h+='<div class="row"><span class="ibtn" style="background:var(--mint);color:var(--teal)"><svg width="17" height="17"><use href="#i-cart"/></svg></span>'+
-        '<div class="grow"><div class="rname">'+fmt(s.total)+' ج.م</div><div class="rmeta">'+dayLabel(s.ts)+' · '+arCount(n,'منتج','منتجات')+'</div></div>'+
+      var isRet=!!s.ret;
+      h+='<div class="row"><span class="ibtn" style="background:'+(isRet?'#FBE9E4':'var(--mint)')+';color:'+(isRet?'#A8321F':'var(--teal)')+'"><svg width="17" height="17"><use href="#'+(isRet?'i-back':'i-cart')+'"/></svg></span>'+
+        '<div class="grow"><div class="rname"'+(isRet?' style="color:#A8321F"':'')+'>'+(isRet?'− ':'')+fmt(Math.abs(num(s.total)))+' ج.م'+(isRet?' · مرتجع':'')+'</div><div class="rmeta">'+dayLabel(s.ts)+' · '+arCount(n,'منتج','منتجات')+'</div></div>'+
         '<button class="ibtn" data-sale="'+s.id+'"><svg width="16" height="16"><use href="#i-edit"/></svg></button></div>';
     });
     h+='</div>';
@@ -1369,7 +1372,7 @@ function stats(){
   var byDay={};
   db.sales.forEach(function(s){
     var v=num(s.total);r.total+=v;
-    if(s.ts>=t0){r.today+=v;r.invoicesToday++}
+    if(s.ts>=t0){r.today+=v;if(!s.ret)r.invoicesToday++}
     if(s.ts>=w0)r.week+=v; else if(s.ts>=lw0)r.lastWeek+=v;
     if(s.ts>=m0)r.month+=v;
     var d=new Date(s.ts),k=DAYS[d.getDay()];
@@ -1771,6 +1774,94 @@ function delPerson(id){
     '<button class="btn danger" data-delperson="'+id+'">ايوه، احذفه</button>'+
     '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">رجوع</button>');
 }
+function saleReturns(id){
+  return db.sales.filter(function(s){return s.retOf===id});
+}
+function retQty(saleId,itemId,name){
+  var q=0;
+  db.sales.forEach(function(s){
+    if(s.retOf!==saleId||!s.items)return;
+    s.items.forEach(function(i){
+      var same=i.id?String(i.id)===String(itemId):(!itemId&&(i.name||'')===name);
+      if(same)q+=num(i.qty);
+    });
+  });
+  return q;
+}
+function saleReturnedTotal(id){
+  var t=0;
+  saleReturns(id).forEach(function(r){t+=Math.abs(num(r.total))});
+  return Math.round(t*100)/100;
+}
+function retSheet(id){
+  var s=null;db.sales.forEach(function(x){if(x.id===id)s=x});
+  if(!s||s.ret)return;
+  accInit();
+  var rows='';
+  (s.items||[]).forEach(function(it,ix){
+    var left=Math.round((num(it.qty)-retQty(s.id,it.id,it.name))*1000)/1000;
+    rows+='<div class="ci"><div class="grow"><div class="rname" style="font-size:13.5px">'+esc(it.name)+'</div>'+
+      '<div class="rmeta">'+qtyFmt(it.qty)+' × '+fmt(it.price)+' ج.م'+(left<num(it.qty)?(' · اترجع '+qtyFmt(num(it.qty)-left)):'')+'</div></div>'+
+      (left>0?('<input id="retq'+ix+'" type="number" inputmode="decimal" step="1" min="0" max="'+left+'" value="0" style="width:78px;text-align:center;border:1.5px solid var(--line);border-radius:11px;padding:8px;font-family:inherit">')
+            :'<span class="pill">اترجع كله</span>')+
+      '</div>';
+  });
+  var accs=accPeople().filter(function(p){return accType(p.pid)!=='supplier'});
+  var opts='<option value="">بدون حساب</option>';
+  accs.forEach(function(p){opts+='<option value="'+esc(p.pid)+'">'+esc(p.name||'حساب')+'</option>'});
+  openSheet('<h3>مرتجع من فاتورة</h3>'+
+    '<div class="rmeta" style="margin:-8px 0 10px">فاتورة '+fmt(s.total)+' ج.م · '+dayLabel(s.ts)+'</div>'+
+    rows+
+    '<div class="field" style="margin-top:10px"><label>الفلوس رجعت من حساب عميل؟ (اختياري)</label>'+
+      '<select id="retAcc">'+opts+'</select>'+
+      '<div class="hint">لو اخترت حساب، هيتسجل عليه مبلغ المرتجع ويقلّ دينه.</div></div>'+
+    '<div class="field"><label>السبب (اختياري)</label><input id="retWhy" placeholder="مثال: صنف بايظ"></div>'+
+    '<button class="btn" data-act="doReturn" data-id="'+s.id+'"><svg width="18" height="18"><use href="#i-check"/></svg> سجّل المرتجع</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','ret');
+}
+function doReturn(id){
+  var s=null;db.sales.forEach(function(x){if(x.id===id)s=x});
+  if(!s||s.ret)return;
+  var items=[],amt=0;
+  (s.items||[]).forEach(function(it,ix){
+    var inp=$('#retq'+ix);if(!inp)return;
+    var left=Math.round((num(it.qty)-retQty(s.id,it.id,it.name))*1000)/1000;
+    var q=num(inp.value);
+    if(!(q>0))return;
+    if(q>left)q=left;
+    items.push({id:it.id,name:it.name,price:num(it.price),qty:q});
+    amt+=num(it.price)*q;
+  });
+  amt=Math.round(amt*100)/100;
+  if(!items.length){toast('حدد كمية ترجعها الأول');return}
+  var accPid=($('#retAcc')||{}).value||'';
+  var why=(($('#retWhy')||{}).value||'').trim();
+  var snap=dbSnap();
+  var ret={id:uid(),ts:Date.now(),total:-amt,sub:-amt,items:items,retOf:s.id,ret:1,reason:why};
+  db.sales.push(ret);
+  items.forEach(function(i){
+    var p=i.id?findP(i.id):null;
+    if(p)p.qty=num(p.qty)+num(i.qty);
+  });
+  var accBack=null;
+  if(accPid){
+    accInit();
+    accBack={entries:acc.entries.slice(),names:JSON.parse(JSON.stringify(acc.names||{}))};
+    acc.entries.push({id:uid(),pid:String(accPid),name:accPidName(accPid),ts:Date.now(),
+      amt:-amt,reason:'مرتجع فاتورة'+(why?(' — '+why):''),photo:'',thumb:''});
+  }
+  var okSave=save()&&salesSaveMonth(sMonth(ret.ts));
+  var okAcc=true;
+  if(accPid&&okSave)okAcc=accSave();
+  if(!okSave||!okAcc){
+    dbBack(snap);
+    if(accBack){acc.entries=accBack.entries;acc.names=accBack.names;try{accSave()}catch(e){}}
+    try{salesSaveAll()}catch(e){}
+    renderAll();toast('مش قادر أحفظ المرتجع — البيانات زي ما كانت');return;
+  }
+  closeSheet();renderAll();
+  toast('اتسجل مرتجع '+money(amt)+(accPid?' على الحساب':''));
+}
 function saleSheet(id){
   var s=null;db.sales.forEach(function(x){if(x.id===id)s=x});
   if(!s)return;
@@ -1784,9 +1875,16 @@ function saleSheet(id){
     h+='<div class="total" style="margin-top:6px"><span class="t-l">قبل الخصم</span><span class="t-v">'+fmt(num(s.sub)||num(s.total)+num(s.disc.amt))+' ج.م</span></div>'+
        '<div class="total" style="margin-top:6px"><span class="t-l">الخصم'+(s.disc.type==='pct'?(' ('+qtyFmt(s.disc.val)+'%)'):'')+'</span><span class="t-v" style="color:#A8321F">− '+fmt(s.disc.amt)+' ج.م</span></div>';
   }
-  h+='<div class="total"><span class="t-l">الإجمالي</span><span class="t-v">'+fmt(s.total)+' ج.م</span></div>'+
+  if(s.ret){
+    h+='<div class="note" style="margin:8px 0 0">دي عملية مرتجع — المبلغ رجع للعميل والمخزون رجع.</div>';
+  }else{
+    var rtot=saleReturnedTotal(s.id);
+    if(rtot>0)h+='<div class="note" style="margin:8px 0 0">اترجع من الفاتورة دي: <b>'+fmt(rtot)+' ج.م</b></div>';
+  }
+  h+='<div class="total"><span class="t-l">الإجمالي</span><span class="t-v">'+fmt(Math.abs(num(s.total)))+' ج.م</span></div>'+
      '<button class="btn ghost" style="margin-top:10px" data-act="closeSheet">تمام</button>'+
-     '<button class="btn" style="margin-top:9px;background:none;color:#A8321F;box-shadow:none" data-delsale="'+s.id+'">حذف الفاتورة</button>';
+     (!s.ret?'<button class="btn soft" style="margin-top:9px" data-act="retSheet" data-id="'+s.id+'">رجوع صنف (مرتجع)</button>':'')+
+     '<button class="btn" style="margin-top:9px;background:none;color:#A8321F;box-shadow:none" data-delsale="'+s.id+'">حذف '+(s.ret?'المرتجع':'الفاتورة')+'</button>';
   openSheet(h);
 }
 function delSaleAsk(id){
@@ -1803,7 +1901,9 @@ function delSale(id){
   db.sales.splice(idx,1);
   (sale.items||[]).forEach(function(it){
     var p=it.id?findP(it.id):null;
-    if(p)p.qty=num(p.qty)+num(it.qty);
+    if(!p)return;
+    if(sale.ret)p.qty=Math.max(0,num(p.qty)-num(it.qty));
+    else p.qty=num(p.qty)+num(it.qty);
   });
   if(!save()){dbBack(snap);renderAll();return}
   salesSaveMonth(sMonth(sale.ts));
@@ -1870,6 +1970,8 @@ document.addEventListener('click',function(e){
       closeSheet();renderAll();toast('تم الحذف');break;
     case 'openCart':openSheet(cartInner(),'cart');break;
     case 'closeSheet':closeSheet();break;
+    case 'retSheet':retSheet(el.getAttribute('data-id'));break;
+    case 'doReturn':doReturn(el.getAttribute('data-id'));break;
     case 'discSheet':ui.discType=(ui.disc&&ui.disc.type)||'amt';discSheet();break;
     case 'discApply':discApply();break;
     case 'discClear':ui.disc=null;renderCart();openSheet(cartInner(),'cart');toast('اتمسح الخصم');break;
@@ -2136,7 +2238,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.45';
+var APP_VER='1.2.44';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
