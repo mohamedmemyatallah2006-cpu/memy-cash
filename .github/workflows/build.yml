@@ -131,6 +131,9 @@ jobs:
             <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
             <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
             <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+            <uses-permission android:name="android.permission.CAMERA" />
+            <uses-feature android:name="android.hardware.camera" android:required="false" />
+            <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
 
             <application
               android:label="@string/app_name"
@@ -194,8 +197,10 @@ jobs:
           package com.memy.cash
 
           import android.app.Activity
+          import android.Manifest
           import android.content.ContentValues
           import android.content.Intent
+          import android.content.pm.PackageManager
           import android.net.Uri
           import android.os.Build
           import android.os.Bundle
@@ -208,6 +213,8 @@ jobs:
           import android.webkit.WebResourceRequest
           import android.webkit.WebSettings
           import android.webkit.WebView
+          import android.webkit.PermissionRequest
+          import android.webkit.WebChromeClient
           import android.webkit.WebViewClient
           import android.widget.LinearLayout
           import android.widget.Toast
@@ -266,6 +273,29 @@ jobs:
                       if (url != null && url.isNotEmpty()) openOutside(Uri.parse(url))
                   })
 
+                  ws.mediaPlaybackRequiresUserGesture = false
+
+                  web.webChromeClient = object : WebChromeClient() {
+                      override fun onPermissionRequest(request: PermissionRequest?) {
+                          if (request == null) return
+                          runOnUiThread {
+                              try {
+                                  val wanted = request.resources
+                                  var video = false
+                                  for (r in wanted) if (r == PermissionRequest.RESOURCE_VIDEO_CAPTURE) video = true
+                                  if (video && !hasCam()) {
+                                      askCam()
+                                      pendingCamRequest = request
+                                  } else {
+                                      request.grant(wanted)
+                                  }
+                              } catch (e: Exception) {
+                                  try { request.deny() } catch (e2: Exception) {}
+                              }
+                          }
+                      }
+                  }
+
                   web.addJavascriptInterface(InstallBridge(), "MCInstall")
                   web.addJavascriptInterface(ContentLoader(), "MCLoader")
                   web.addJavascriptInterface(BackupBridge(), "MCSave")
@@ -289,6 +319,39 @@ jobs:
                   try {
                       MemyNotify.channels(this)
                       MemyAlarms.armAll(this)
+                  } catch (e: Exception) {}
+
+                  try { if (!hasCam()) askCam() } catch (e: Exception) {}
+              }
+
+              // ---------- camera permission (barcode scanner) ----------
+              private var pendingCamRequest: PermissionRequest? = null
+
+              private fun hasCam(): Boolean {
+                  return try {
+                      if (Build.VERSION.SDK_INT >= 23)
+                          checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                      else true
+                  } catch (e: Exception) { false }
+              }
+
+              private fun askCam() {
+                  try {
+                      if (Build.VERSION.SDK_INT >= 23 && !hasCam()) {
+                          requestPermissions(arrayOf(Manifest.permission.CAMERA), 4711)
+                      }
+                  } catch (e: Exception) {}
+              }
+
+              override fun onRequestPermissionsResult(code: Int, perms: Array<String>, results: IntArray) {
+                  super.onRequestPermissionsResult(code, perms, results)
+                  if (code != 4711) return
+                  val ok = results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED
+                  val r = pendingCamRequest
+                  pendingCamRequest = null
+                  if (r == null) return
+                  try {
+                      if (ok) r.grant(r.resources) else r.deny()
                   } catch (e: Exception) {}
               }
 
