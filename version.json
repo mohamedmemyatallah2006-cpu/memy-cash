@@ -1,9 +1,9 @@
 {
- "v": "1.2.64",
- "code": 1064,
+ "v": "1.2.65",
+ "code": 1065,
  "apk": "https://mohamedmemyatallah2006-cpu.github.io/memy-cash/MemyCash-latest.apk",
- "sha256": "f838d8d1a48d8f0d05f9b8690faab2226fdae9162ef45bc7b75ebefc7a82bf6d",
- "html_sha256": "84631e9924e64de1f0a370287fb4540da0321fc02750046bbba5a22e2863fbd2",
+ "sha256": "0ab90478f6651b1bb70a01a55bdbd3f6c0a49c962013e24706a8bc98cfe7e4c6",
+ "html_sha256": "f46ad421716aa4117fc95a1bb82b10e6e6c3a80d00a0bd8fe8472e261624ab10",
  "notes": [
   "النسخة الاحتياطية بتتحفظ في التنزيلات جوه فولدر MemyCash",
   "البرنامج بيتأكد من الاشتراك أول ما يفتح ويقولك لو الاشتراك موقوف",
