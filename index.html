@@ -457,6 +457,15 @@ body::before{
 #photoView .pv-cap small{display:block;font-size:10.5px;opacity:.65;font-weight:700;margin-top:2px}
 #photoView .pv-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:12px;padding:9px 12px;font-size:12px;font-weight:900;color:#fff}
 
+
+/* ===== باركود (1.2.46) ===== */
+#bcHeadBtn{flex:0 0 auto;width:34px;height:34px;border-radius:11px;background:var(--mint);color:var(--teal);
+  display:flex;align-items:center;justify-content:center;border:0;padding:0}
+#bcHeadBtn:active{transform:scale(.94)}
+#bcVid{width:100%;display:block;background:#0b1512;min-height:200px}
+#bcGuide{position:absolute;left:7%;right:7%;top:34%;height:30%;border:3px solid #FFC24B;border-radius:12px;
+  box-shadow:0 0 0 999px rgba(0,0,0,.38);pointer-events:none}
+#bcWrap{position:relative;background:#0b1512;border-radius:16px;overflow:hidden;margin-bottom:10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
@@ -2333,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.57';
+var APP_VER='1.2.46';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -3723,6 +3732,440 @@ document.addEventListener('change',function(e){
 
 window.MC={get db(){return db},renderAll:renderAll,openSheet:openSheet,closeSheet:closeSheet,productSheet:productSheet,pay:pay,addToCart:addToCart,setTab:function(t){ui.tab=t;renderAll()},cart:function(){return ui.cart}};
 window.MC.acc={entries:function(){accInit();return acc.entries},names:function(){accInit();return acc.names},bal:function(p){accInit();return accBal(p)},totals:function(){accInit();return accTotals()},people:function(){accInit();return accPeople()},add:accAdd,key:'memycash.acc.v1',render:function(){renderAccounts();renderLedger()},go:accGo,setTab:function(t){ui.tab=t;renderAll()}};
+
+/* ===================== باركود بالكاميرا (1.2.46) — كود إضافي، مش بيلمس القديم ===================== */
+/* قارئ باركود أوفلاين: EAN-13 / EAN-8 / UPC-A (بيقرا UPC-A كـEAN-13 بـ0 قدامه) */
+var BC_L={'0':'0001101','1':'0011001','2':'0010011','3':'0111101','4':'0100011','5':'0110001','6':'0101111','7':'0111011','8':'0110111','9':'0001011'};
+var BC_G={'0':'0100111','1':'0110011','2':'0011011','3':'0100001','4':'0011101','5':'0111001','6':'0000101','7':'0010001','8':'0001001','9':'0010111'};
+var BC_R={'0':'1110010','1':'1100110','2':'1101100','3':'1000010','4':'1011100','5':'1001110','6':'1010000','7':'1000100','8':'1001000','9':'1110100'};
+var BC_PAR=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
+
+function bcFind7(bits,map){
+  for(var k in map){if(map[k]===bits)return k}
+  return null;
+}
+function bcCheck13(d){
+  if(!/^\d{13}$/.test(d))return false;
+  var s=0;
+  for(var i=0;i<12;i++){s+=Number(d.charAt(i))*((i%2)?3:1)}
+  return ((10-(s%10))%10)===Number(d.charAt(12));
+}
+function bcCheck8(d){
+  if(!/^\d{8}$/.test(d))return false;
+  var s=0;
+  for(var i=0;i<7;i++){s+=Number(d.charAt(i))*((i%2)?1:3)}
+  return ((10-(s%10))%10)===Number(d.charAt(7));
+}
+/* bits: نص من 0/1 طوله 95 (EAN-13) أو 67 (EAN-8) */
+function bcDecodeBits(bits){
+  if(bits.length>=95){
+    var b=bits.slice(0,95);
+    if(b.slice(0,3)!=='101')return null;
+    if(b.slice(45,50)!=='01010')return null;
+    if(b.slice(92,95)!=='101')return null;
+    var par='',left='';
+    for(var i=0;i<6;i++){
+      var chunk=b.slice(3+i*7,10+i*7),d=bcFind7(chunk,BC_L),t='L';
+      if(d===null){d=bcFind7(chunk,BC_G);t='G'}
+      if(d===null)return null;
+      left+=d;par+=t;
+    }
+    var first=-1;
+    for(var p=0;p<10;p++){if(BC_PAR[p]===par){first=p;break}}
+    if(first<0)return null;
+    var right='';
+    for(var j=0;j<6;j++){
+      var c2=b.slice(50+j*7,57+j*7),d2=bcFind7(c2,BC_R);
+      if(d2===null)return null;
+      right+=d2;
+    }
+    var code=String(first)+left+right;
+    return bcCheck13(code)?code:null;
+  }
+  return null;
+}
+function bcDecodeBits8(bits){
+  if(bits.length<67)return null;
+  var b=bits.slice(0,67);
+  if(b.slice(0,3)!=='101')return null;
+  if(b.slice(31,36)!=='01010')return null;
+  if(b.slice(64,67)!=='101')return null;
+  var left='';
+  for(var i=0;i<4;i++){
+    var d=bcFind7(b.slice(3+i*7,10+i*7),BC_L);
+    if(d===null)return null;
+    left+=d;
+  }
+  var right='';
+  for(var j=0;j<4;j++){
+    var d2=bcFind7(b.slice(36+j*7,43+j*7),BC_R);
+    if(d2===null)return null;
+    right+=d2;
+  }
+  var code=left+right;
+  return bcCheck8(code)?code:null;
+}
+/* من صف بكسلات -> نص 0/1 */
+function bcRowBits(px,w,y,thr){
+  var out=[];
+  for(var x=0;x<w;x++){
+    var i=(y*w+x)*4;
+    var g=(px[i]*0.299+px[i+1]*0.587+px[i+2]*0.114);
+    out.push(g<thr?1:0);
+  }
+  return out;
+}
+/* من نص بكسلات -> مصفوفة عرض الخطوط (اللون بيتبدل) */
+function bcRuns(bits){
+  var runs=[],cur=bits[0],n=0;
+  for(var i=0;i<bits.length;i++){
+    if(bits[i]===cur)n++;
+    else{runs.push({c:cur,w:n});cur=bits[i];n=1}
+  }
+  runs.push({c:cur,w:n});
+  return runs;
+}
+/* بيسحب 95 موديول من الخطوط بتوزيع الخطأ (أدق من التقريب المستقل) */
+function bcSample(runs,startIdx,m,limit){
+  var bits='',cum=0;
+  for(var j=startIdx;j<runs.length&&bits.length<limit;j++){
+    cum+=runs[j].w/m;
+    var target=Math.round(cum);
+    while(bits.length<target&&bits.length<limit)bits+=runs[j].c?'1':'0';
+    if(bits.length>=limit)break;
+  }
+  return bits;
+}
+/* بيجرب يفك: كل بداية بار، وعرض الموديول من إجمالي عرض الباركود كله (59 خط لـEAN-13، 43 لـEAN-8) */
+function bcFromRuns(runs){
+  var plans=[[59,95],[43,67]];
+  var scales=[1,0.98,1.02,0.96,1.04,0.94,1.06];
+  for(var p=0;p<plans.length;p++){
+    var nruns=plans[p][0],nmods=plans[p][1];
+    for(var i=0;i+nruns<=runs.length;i++){
+      if(runs[i].c!==1)continue;
+      if(runs[i+nruns-1].c!==1)continue;
+      var tot=0,k;
+      for(k=0;k<nruns;k++)tot+=runs[i+k].w;
+      var m0=tot/nmods;
+      if(m0<0.7)continue;
+      for(var s=0;s<scales.length;s++){
+        var bits=bcSample(runs,i,m0*scales[s],nmods);
+        if(bits.length<nmods)continue;
+        var got=(nmods===95)?bcDecodeBits(bits):bcDecodeBits8(bits);
+        if(got)return got;
+      }
+    }
+  }
+  return null;
+}
+/* سحب خط (أفقي أو مايل) من الصورة -> مصفوفة إضاءة */
+function bcLineLum(px,w,h,cx,cy,ang){
+  var dx=Math.cos(ang),dy=Math.sin(ang);
+  var n=Math.round(w/Math.abs(dx));
+  var out=[],t;
+  for(t=0;t<n;t++){
+    var x=cx+(t-n/2)*dx, y=cy+(t-n/2)*dy;
+    if(x<0||y<0||x>=w-1||y>=h-1){out.push(255);continue}
+    var x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+    var i00=(y0*w+x0)*4,i10=(y0*w+x0+1)*4,i01=((y0+1)*w+x0)*4,i11=((y0+1)*w+x0+1)*4;
+    var a=px[i00]*0.299+px[i00+1]*0.587+px[i00+2]*0.114;
+    var b=px[i10]*0.299+px[i10+1]*0.587+px[i10+2]*0.114;
+    var c=px[i01]*0.299+px[i01+1]*0.587+px[i01+2]*0.114;
+    var d=px[i11]*0.299+px[i11+1]*0.587+px[i11+2]*0.114;
+    out.push(a*(1-fx)*(1-fy)+b*fx*(1-fy)+c*(1-fx)*fy+d*fx*fy);
+  }
+  return out;
+}
+function bcLumToBits(lum,thr){
+  var bits=[],i;
+  for(i=0;i<lum.length;i++)bits.push(lum[i]<thr?1:0);
+  return bits;
+}
+/* الصورة كلها: الأول صفوف أفقية، وبعدين زوايا ميل، وأكتر من عتبة، والاتجاهين */
+function bcDecodeImageData(px,w,h){
+  var mid=Math.floor(h/2),cx=Math.round(w/2);
+  var ys=[mid],i,k;
+  /* صفوف كتير قريبة من بعض عشان الباركود الصغير */
+  var step=Math.max(4,Math.round(h/26));
+  for(k=1;k<=12;k++){
+    var y1=mid+k*step,y2=mid-k*step;
+    if(y1<h-3&&ys.indexOf(y1)<0)ys.push(y1);
+    if(y2>2&&ys.indexOf(y2)<0)ys.push(y2);
+  }
+  function tryLine(y,ang,thrCount){
+    var lum=bcLineLum(px,w,h,cx,y,ang);
+    var mn=255,mx=0,sum=0,x;
+    for(x=0;x<lum.length;x++){var v=lum[x];sum+=v;if(v<mn)mn=v;if(v>mx)mx=v;}
+    if(mx-mn<28)return null;
+    var thrs=[(mn+mx)/2,sum/lum.length,(mn+mx)/2-15,(mn+mx)/2+15,(mn+mx)/2+30,(mn+mx)/2-30,(mn+mx)/2+45,(mn+mx)/2-45].slice(0,thrCount);
+    for(var t=0;t<thrs.length;t++){
+      var b=bcLumToBits(lum,thrs[t]);
+      var g1=bcFromRuns(bcRuns(b));
+      if(g1)return g1;
+      var g2=bcFromRuns(bcRuns(b.slice().reverse()));
+      if(g2)return g2;
+    }
+    return null;
+  }
+  var r,res;
+  for(r=0;r<ys.length;r++){res=tryLine(ys[r],0,8);if(res)return res}
+  var angs=[0.09,-0.09,0.18,-0.18,0.27,-0.27,0.35,-0.35,0.44,-0.44];
+  var ys2=[mid,mid-step,mid+step,mid-2*step,mid+2*step];
+  for(var a=0;a<angs.length;a++){
+    for(r=0;r<ys2.length;r++){
+      if(ys2[r]<2||ys2[r]>h-3)continue;
+      res=tryLine(ys2[r],angs[a],4);
+      if(res)return res;
+    }
+  }
+  return null;
+}
+
+
+var bcS={stream:null,raf:0,cv:null,ctx:null,mode:'cart',lastTry:0,busy:false};
+
+function bcClean(v){return String(v==null?'':v).replace(/[^0-9]/g,'')}
+
+function bcFindByCode(code){
+  var c=bcClean(code);if(!c)return null;
+  var alt=(c.length===13&&c.charAt(0)==='0')?c.slice(1):(c.length===12?'0'+c:'');
+  for(var i=0;i<db.products.length;i++){
+    var b=bcClean(db.products[i].bc);
+    if(!b)continue;
+    if(b===c||(alt&&b===alt))return db.products[i];
+  }
+  return null;
+}
+function bcOtherOwner(code,exceptId){
+  var p=bcFindByCode(code);
+  if(p&&p.id!==exceptId)return p;
+  return null;
+}
+function bcMsg(t,bad){
+  var el=$('#bcMsg');if(!el)return;
+  el.textContent=t;
+  el.style.color=bad?'#A8321F':'';
+  el.style.fontWeight=bad?'800':'';
+}
+function bcErrText(e){
+  var n=(e&&e.name)||'';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'البرنامج محتاج إذن الكاميرا';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'مفيش كاميرا متاحة';
+  if(n==='NotReadableError')return 'الكاميرا مشغولة ببرنامج تاني';
+  return n||'مش معروف';
+}
+function bcStop(){
+  try{if(bcS.raf)cancelAnimationFrame(bcS.raf)}catch(e){}
+  bcS.raf=0;
+  try{if(bcS.stream){bcS.stream.getTracks().forEach(function(t){t.stop()})}}catch(e){}
+  bcS.stream=null;
+  var v=document.getElementById('bcVid');
+  if(v){try{v.pause();v.srcObject=null}catch(e){}}
+}
+function bcFormState(){
+  var st={id:'',name:'',sell:'',buy:'',qty:'',unit:'',cat:'',bc:''};
+  var g=function(id){var e=document.getElementById(id);return e?e.value:null};
+  var sb=document.querySelector('#sheetBody [data-act="saveProduct"]');
+  if(sb)st.id=sb.getAttribute('data-id')||'';
+  var v;
+  if((v=g('f-name'))!==null)st.name=v;
+  if((v=g('f-sell'))!==null)st.sell=v;
+  if((v=g('f-buy'))!==null)st.buy=v;
+  if((v=g('f-qty'))!==null)st.qty=v;
+  if((v=g('f-unit'))!==null)st.unit=v;
+  if((v=g('f-cat'))!==null)st.cat=v;
+  if((v=g('f-bc'))!==null)st.bc=v;
+  return st;
+}
+function bcRestoreForm(st,code){
+  productSheet(st.id||null);
+  setTimeout(function(){
+    var set=function(id,val){var e=document.getElementById(id);if(e&&val!==null&&val!==undefined)e.value=val};
+    set('f-name',st.name);set('f-sell',st.sell);set('f-buy',st.buy);set('f-qty',st.qty);set('f-unit',st.unit);set('f-cat',st.cat);
+    set('f-bc',code||st.bc);
+    var n=document.getElementById('f-name');
+    if(n&&!st.name){try{n.focus()}catch(e){}}
+  },160);
+}
+function bcScan(mode){
+  bcS.mode=mode||'cart';bcS.busy=false;
+  bcS.form=(bcS.mode==='field')?bcFormState():null;
+  openSheet(
+    '<h3>امسح الباركود</h3>'+
+    '<div id="bcWrap"><video id="bcVid" playsinline muted autoplay></video><div id="bcGuide"></div></div>'+
+    '<div class="note" id="bcMsg" style="margin-bottom:10px">قرّب الموبايل من الباركود وخليه جوه الإطار، وثبّت إيدك لحظة.</div>'+
+    '<button class="btn ghost" id="bcManual">اكتب الباركود بإيدي</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','scan');
+  var man=document.getElementById('bcManual');
+  if(man)man.onclick=bcManual;
+  bcCamStart();
+}
+function bcManual(){
+  openSheet('<h3>اكتب الباركود</h3>'+
+    '<div class="field"><label>أرقام الباركود</label><input id="bcManIn" inputmode="numeric" autocomplete="off" placeholder="مثال: 4006381333931"></div>'+
+    '<button class="btn" id="bcManGo">تأكيد</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','scan');
+  var go=document.getElementById('bcManGo');
+  var fire=function(){
+    var v=bcClean($('#bcManIn')?$('#bcManIn').value:'');
+    if(!v){toast('اكتب أرقام الباركود');return}
+    bcFound(v);
+  };
+  if(go)go.onclick=fire;
+  var inp=$('#bcManIn');
+  if(inp){
+    inp.focus();
+    inp.onkeydown=function(e){if(e.key==='Enter')fire()};
+  }
+}
+function bcCamStart(){
+  var v=document.getElementById('bcVid');
+  if(!v)return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    bcMsg('الكاميرا مش متاحة في المكان ده. اكتب الباركود بإيدك.',1);return;
+  }
+  bcMsg('بفتح الكاميرا…');
+  navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(function(st){
+    bcS.stream=st;
+    v.srcObject=st;
+    var play=function(){try{v.play().catch(function(){})}catch(e){}};
+    v.onloadedmetadata=play;play();
+    bcMsg('قرّب الموبايل من الباركود وخليه جوه الإطار.');
+    bcLoop();
+  }).catch(function(err){
+    bcMsg('مش قادر أفتح الكاميرا — '+bcErrText(err)+'. اكتب الباركود بإيدك.',1);
+  });
+}
+function bcLoop(){
+  if(!bcS.stream)return;
+  var v=document.getElementById('bcVid');
+  if(!v||!document.getElementById('bcWrap')){bcStop();return}
+  var now=Date.now();
+  if(!bcS.busy&&now-bcS.lastTry>130&&v.readyState>=2&&v.videoWidth>0){
+    bcS.lastTry=now;bcS.busy=true;
+    try{
+      var w=v.videoWidth,h=v.videoHeight;
+      if(!bcS.cv){bcS.cv=document.createElement('canvas');bcS.ctx=bcS.cv.getContext('2d')}
+      if(bcS.cv.width!==w){bcS.cv.width=w;bcS.cv.height=h}
+      bcS.ctx.drawImage(v,0,0,w,h);
+      var data=bcS.ctx.getImageData(0,0,w,h).data;
+      var code=bcDecodeImageData(data,w,h);
+      if(code){bcS.busy=false;bcFound(code);return}
+    }catch(e){}
+    bcS.busy=false;
+  }
+  bcS.raf=requestAnimationFrame(bcLoop);
+}
+function bcFound(code){
+  var c=bcClean(code);
+  bcStop();
+  if(bcS.mode==='field'){
+    var st=bcS.form||{id:''};
+    var other=bcOtherOwner(c,st.id);
+    if(other){toast('الباركود ده مستخدم في «'+other.name+'»');bcRestoreForm(st,st.bc);return}
+    bcRestoreForm(st,c);
+    toast('اتقرأ الباركود '+c);
+    return;
+  }
+  var p=bcFindByCode(c);
+  if(p){
+    closeSheet();
+    var before=0;
+    for(var i=0;i<ui.cart.length;i++)before+=ui.cart[i].qty;
+    addToCart(p.id);
+    var after=0;
+    for(var j=0;j<ui.cart.length;j++)after+=ui.cart[j].qty;
+    if(after>before)toast('«'+p.name+'» اتضاف للسلة');
+    return;
+  }
+  openSheet('<h3>الباركود '+esc(c)+'</h3>'+
+    '<div class="note" style="margin-bottom:14px">مفيش منتج مسجل بالباركود ده. تحب تضيفه دلوقتي؟</div>'+
+    '<button class="btn" id="bcAddNew"><svg width="18" height="18"><use href="#i-plus"/></svg> ضيف منتج بالباركود ده</button>'+
+    '<button class="btn ghost" style="margin-top:9px" id="bcRetry">امسح تاني</button>'+
+    '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>','bcnew');
+  var a=document.getElementById('bcAddNew'),r=document.getElementById('bcRetry');
+  if(a)a.onclick=function(){
+    productSheet(null);
+    setTimeout(function(){var f=$('#f-bc');if(f)f.value=c;var n=$('#f-name');if(n)n.focus()},180);
+  };
+  if(r)r.onclick=function(){bcScan('cart')};
+}
+
+/* --- حقل الباركود في شيت المنتج (بيتضاف بعد ما الشيت يفتح) --- */
+var _productSheet=productSheet;
+productSheet=function(id){
+  _productSheet(id);
+  try{
+    var body=$('#sheetBody');if(!body)return;
+    var p=id?findP(id):null;
+    var box=document.createElement('div');
+    box.className='field';
+    box.id='bcFieldBox';
+    box.innerHTML='<label>باركود المنتج (اختياري)</label>'+
+      '<div style="display:flex;gap:8px;align-items:center">'+
+        '<input id="f-bc" inputmode="numeric" autocomplete="off" placeholder="امسحه بالكاميرا أو اكتبه" value="'+esc(p&&p.bc?p.bc:'')+'" style="flex:1;min-width:0">'+
+        '<button type="button" id="bcFieldScan" style="flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--mint);color:var(--teal);border:0;display:flex;align-items:center;justify-content:center"><svg width="21" height="21"><use href="#i-cam"/></svg></button>'+
+      '</div>'+
+      '<div class="hint">لو المنتج عليه باركود، امسحه بكاميرا التليفون — بعد كده تبيعه من الكاشير بضغطة كاميرا.</div>';
+    var firstBtn=body.querySelector('button');
+    if(firstBtn)body.insertBefore(box,firstBtn);else body.appendChild(box);
+    var sb=document.getElementById('bcFieldScan');
+    if(sb)sb.onclick=function(){bcScan('field')};
+  }catch(e){}
+};
+
+/* --- حفظ الباركود بعد ما المنتج يتحفظ --- */
+var _saveProduct=saveProduct;
+saveProduct=function(id){
+  var inp=$('#f-bc');
+  var bc=inp?bcClean(inp.value):null;
+  var wasOpen=!!($('#sheet')&&$('#sheet').classList.contains('open'));
+  _saveProduct(id);
+  var stillOpen=!!($('#sheet')&&$('#sheet').classList.contains('open'));
+  if(!wasOpen||stillOpen)return;
+  var p=id?findP(id):db.products[db.products.length-1];
+  if(!p)return;
+  if(bc){
+    var other=bcOtherOwner(bc,p.id);
+    if(other){toast('الباركود ده مستخدم في «'+other.name+'»');return}
+    if(p.bc!==bc){p.bc=bc;if(!save()){toast('الباركود مش اتحفظ')}}
+  }else if(p.bc){
+    delete p.bc;save();
+  }
+};
+
+/* --- وقف الكاميرا مع أي قفل للشيت --- */
+var _closeSheet=closeSheet;
+closeSheet=function(){bcStop();_closeSheet()};
+
+/* --- زر الكاميرا في شريط البحث + إنتر بيقرا باركود --- */
+try{
+  var sbx=document.getElementById('searchBox');
+  if(sbx&&!document.getElementById('bcHeadBtn')){
+    var bb=document.createElement('button');
+    bb.id='bcHeadBtn';bb.type='button';bb.setAttribute('aria-label','مسح باركود بالكاميرا');
+    bb.innerHTML='<svg width="21" height="21"><use href="#i-cam"/></svg>';
+    bb.onclick=function(){bcScan('cart')};
+    sbx.appendChild(bb);
+  }
+  var qi=document.getElementById('q');
+  if(qi){
+    qi.onkeydown=function(e){
+      if(e.key!=='Enter')return;
+      var v=bcClean(qi.value);
+      if(v.length>=6){e.preventDefault();bcFound(v)}
+    };
+  }
+}catch(e){}
+
+if(window.MC){
+  window.MC.bc={scan:bcScan,find:bcFindByCode,decode:bcDecodeImageData,found:bcFound};
+  window.MC.productSheet=productSheet;
+  window.MC.saveProduct=saveProduct;
+}
+
+
 migrate();boot();
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
