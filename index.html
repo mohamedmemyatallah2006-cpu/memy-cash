@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.63';
+var APP_VER='1.2.64';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4165,6 +4165,23 @@ if(window.MC){
   window.MC.saveProduct=saveProduct;
 }
 
+
+
+/* ===================== سطر رقم النسخة في الإعدادات (1.2.64) — إضافي ===================== */
+var _renderSettings=renderSettings;
+renderSettings=function(){
+  _renderSettings();
+  try{
+    var v=document.getElementById('v-settings');
+    if(!v)return;
+    var sub=v.querySelector('.viewhead .sub');
+    if(!sub)return;
+    var sp=document.getElementById('verLine');
+    if(!sp){sp=document.createElement('span');sp.id='verLine';sub.appendChild(sp);}
+    sp.textContent=' · نسخة '+APP_VER;
+  }catch(e){}
+};
+if(window.MC){window.MC.ver=function(){return APP_VER}}
 
 migrate();boot();
 try{
