@@ -1303,11 +1303,23 @@ jobs:
           HTML_SHA=$(sha256sum index.html | cut -d' ' -f1)
           APK_URL="https://${{ github.repository_owner }}.github.io/memy-cash/MemyCash-latest.apk"
           python3 - "$CODE" "$V" "$APK_SHA" "$HTML_SHA" "$APK_URL" <<'PY'
-          import json,sys
+          import json,sys,re
           code,v,apk_sha,html_sha,apk_url=sys.argv[1:6]
+          # ملاحظات النسخة بتتقرا من WHATS_NEW اللي جوه index.html — آخر نسخة بس
+          notes=[]
+          try:
+              src=open('index.html',encoding='utf-8').read()
+              m=re.search(r'var WHATS_NEW=(\{.*?\});',src,re.S)
+              if m:
+                  wn=json.loads(m.group(1))
+                  notes=[str(x) for x in (wn.get('notes') or []) if str(x).strip()]
+          except Exception as e:
+              print('WHATS_NEW read failed:',e)
+          if not notes:
+              notes=["تحديث البرنامج لأحدث نسخة — بياناتك زي ما هي"]
           data={"v":v,"code":int(code),"apk":apk_url,"sha256":apk_sha,
                 "html_sha256":html_sha,
-                "notes":["النسخة الاحتياطية بتتحفظ في التنزيلات جوه فولدر MemyCash","البرنامج بيتأكد من الاشتراك أول ما يفتح ويقولك لو الاشتراك موقوف","رقم النسخة بقى بيظهر صح في التحديثات"]}
+                "notes":notes}
           open('version.json','w',encoding='utf-8').write(json.dumps(data,ensure_ascii=False,indent=1))
           print(json.dumps(data,ensure_ascii=False))
           PY
