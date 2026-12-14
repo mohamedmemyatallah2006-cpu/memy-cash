@@ -2443,7 +2443,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.76';
+var APP_VER='1.2.79';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4765,6 +4765,27 @@ function syPullProducts(){
   if(syRole()!=='owner')return;
   return;
 }
+/* جهاز جديد لصاحب المحل: ينزّل بضاعة المحل من السيرفر لو الجهاز فاضي */
+function syPullOwnerBoot(){
+  if(syRole()!=='owner')return;
+  try{if(db.products&&db.products.length)return}catch(e){}
+  var url=syUrl();if(!url||!syApi())return;
+  if(document.body.classList.contains('locked'))return;
+  syToken(function(err,tok){
+    if(err)return;
+    syGet(syPath('/products.json'),tok,function(e,obj){
+      if(e||!obj||!obj.list||!obj.list.length)return;
+      try{if(db.products&&db.products.length)return}catch(e9){}
+      db.products=obj.list.map(function(p){
+        return {id:String(p.id||uid()),name:String(p.name||''),sell:Number(p.sell)||0,buy:Number(p.buy)||0,qty:Number(p.qty)||0,unit:String(p.unit||'قطعة'),cat:String(p.cat||''),bc:String(p.bc||''),min:Number(p.min)||5};
+      });
+      try{save()}catch(e2){}
+      syLSset(SY_PROD_K,String(obj.hash||''));
+      try{renderAll()}catch(e3){}
+      try{toast('اتنزّلت بضاعة المحل من السيرفر')}catch(e4){}
+    });
+  });
+}
 function syPullProductsEmp(){
   if(syRole()==='owner')return;
   try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='emp')return}catch(e){}
@@ -4873,7 +4894,9 @@ function syStart(){
   syFlush();
   syConnect();
   syPushMeta();
-  if(syRole()!=='owner')syPullProductsEmp(); else syPushProducts();
+  if(syRole()!=='owner'){syPullProductsEmp()}
+  else{if(db.products&&db.products.length){syPushProducts()}else{syPullOwnerBoot()}}
+  try{accSyncPull()}catch(e){}
   syPaint();
 }
 try{
