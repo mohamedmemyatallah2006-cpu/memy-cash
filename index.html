@@ -935,6 +935,8 @@ function renderCashier(){
     box.innerHTML='<div class="empty" style="padding:26px 10px"><h3>مفيش نتايج</h3><p>مفيش منتج بالاسم ده. جرّب كلمة تانية.</p></div>';
     return;
   }
+  var _pgc=mcPage(list,'cLimit');
+  list=_pgc.rows;
   var g='<div class="grid">';
   list.forEach(function(p){
     var q2=num(p.qty);
@@ -947,6 +949,7 @@ function renderCashier(){
     '</button>';
   });
   g+='</div>';
+  if(_pgc.more)g+=mcMoreBtn('cLimit',_pgc);
   box.innerHTML=g;
 }
 
@@ -982,7 +985,34 @@ function cartInner(){
   h+='<button class="btn" style="margin-top:10px" data-act="pay"><svg width="19" height="19"><use href="#i-check"/></svg> دفع '+(dv>0?money(cartNet()):'')+'</button>';
   return h;
 }
+/* ---------- السلة بتتحفظ: لو التطبيق قفل أو الموبايل قتل البرنامج، الفاتورة الناقصة ترجع ---------- */
+var CART_K='memycash.cart.v1';
+function cartPersist(){
+  try{
+    if(!ui.cart||!ui.cart.length){localStorage.removeItem(CART_K);return}
+    localStorage.setItem(CART_K,JSON.stringify({cart:ui.cart.map(function(c){return {id:String(c.id),qty:Number(c.qty)||1}}),disc:ui.disc||null,at:Date.now()}));
+  }catch(e){}
+}
+function cartRestore(){
+  try{
+    var o=JSON.parse(localStorage.getItem(CART_K)||'null');
+    if(!o||!Array.isArray(o.cart)||!o.cart.length)return 0;
+    if(Date.now()-Number(o.at||0)>12*3600*1000){localStorage.removeItem(CART_K);return 0}
+    var keep=[];
+    o.cart.forEach(function(c){
+      var p=(c&&c.id)?findP(c.id):null;
+      if(!p)return;
+      var q=Math.min(Number(c.qty)||1,num(p.qty));
+      if(q>0)keep.push({id:String(c.id),qty:q});
+    });
+    if(!keep.length){localStorage.removeItem(CART_K);return 0}
+    ui.cart=keep;
+    if(o.disc)ui.disc=o.disc;
+    return keep.length;
+  }catch(e){return 0}
+}
 function renderCart(){
+  cartPersist();
   var html=cartInner();
   var side=$('#cartSide');
   if(side)side.innerHTML=html;
@@ -1009,6 +1039,8 @@ function renderProducts(){
     return;
   }
   if(!list.length){box.innerHTML='<div class="empty" style="padding:26px 10px"><h3>مفيش نتايج</h3><p>مفيش منتج بالاسم ده.</p></div>';return}
+  var _pg=mcPage(list,'pLimit');
+  list=_pg.rows;
   var h='<div class="list">';
   list.forEach(function(p){
     var q2=num(p.qty);
@@ -1020,7 +1052,19 @@ function renderProducts(){
     '</div>';
   });
   h+='</div>';
+  if(_pg.more)h+=mcMoreBtn('pLimit',_pg);
   box.innerHTML=h;
+}
+
+/* ---------- تحميل القائمة على دفعات (محل فيه مئات الأصناف) ---------- */
+var MC_PAGE=60;
+function mcPage(list,key){
+  var lim=Number(ui[key]||0)||MC_PAGE;
+  return {rows:list.slice(0,lim),more:list.length>lim,total:list.length,lim:lim};
+}
+function mcMoreBtn(key,pg){
+  return '<button class="btn soft" data-more="'+key+'" style="margin:10px 0 4px">'+
+    '<svg width="18" height="18"><use href="#i-plus"/></svg> اعرض '+Math.min(MC_PAGE,pg.total-pg.rows.length)+' كمان · باقي '+(pg.total-pg.rows.length)+' من '+pg.total+'</button>';
 }
 
 /* ---------- people ---------- */
@@ -2138,16 +2182,21 @@ function askReset(){
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
-  var el=e.target.closest('[data-act],[data-tab],[data-ptab],[data-add],[data-q],[data-del],[data-editp],[data-delp],[data-editc],[data-delc],[data-sale],[data-delsale],[data-cat],[data-ask],[data-accdel],[data-accdeldo],[data-delperson],[data-accseltype],[data-accnewsave],[data-accterm],[data-accnkind]');
+  var el=e.target.closest('[data-act],[data-tab],[data-ptab],[data-add],[data-q],[data-del],[data-editp],[data-delp],[data-editc],[data-delc],[data-sale],[data-delsale],[data-cat],[data-ask],[data-accdel],[data-accdeldo],[data-delperson],[data-accseltype],[data-accnewsave],[data-accterm],[data-accnkind],[data-more]');
   if(!el)return;
   var a=el.getAttribute('data-act');
   if(mcEmpDeny(a,el)){mcEmpBlock();return}
   if(el.hasAttribute('data-ask')){sendAI(el.getAttribute('data-ask'));return}
-  if(el.hasAttribute('data-tab')){ui.tab=el.getAttribute('data-tab');ui.cat='all';renderAll();window.scrollTo(0,0);return}
+  if(el.hasAttribute('data-tab')){ui.tab=el.getAttribute('data-tab');ui.cat='all';ui.pLimit=0;ui.cLimit=0;renderAll();window.scrollTo(0,0);return}
   if(el.hasAttribute('data-ptab')){ui.ptab=el.getAttribute('data-ptab');
     Array.prototype.forEach.call(document.querySelectorAll('#peopleSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-ptab')===ui.ptab)});
     renderPeople();return}
-  if(el.hasAttribute('data-cat')){ui.cat=el.getAttribute('data-cat');renderCashier();return}
+  if(el.hasAttribute('data-cat')){ui.cat=el.getAttribute('data-cat');ui.cLimit=0;renderCashier();return}
+  if(el.hasAttribute('data-more')){
+    var _k=el.getAttribute('data-more');
+    ui[_k]=(Number(ui[_k]||0)||MC_PAGE)+MC_PAGE;
+    if(_k==='pLimit')renderProducts();else renderCashier();
+    return}
   if(el.hasAttribute('data-add')){addToCart(el.getAttribute('data-add'));return}
   if(el.hasAttribute('data-q')){setQty(el.getAttribute('data-q'),Number(el.getAttribute('data-d')));return}
   if(el.hasAttribute('data-del')){ui.cart=ui.cart.filter(function(x){return x.id!==el.getAttribute('data-del')});renderCart();return}
@@ -2252,7 +2301,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('input',function(e){
   if(e.target.id!=='q'&&e.target.id!=='pq')return;
   var v=e.target.value,which=e.target.id;
-  if(which==='q')ui.q=v;else ui.pq=v;
+  if(which==='q'){ui.q=v;ui.cLimit=0}else{ui.pq=v;ui.pLimit=0}
   clearTimeout(searchT);
   searchT=setTimeout(function(){
     if(which==='q')renderCashier();else renderProducts();
@@ -2480,7 +2529,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.84';
+var APP_VER='1.2.85';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2921,7 +2970,9 @@ function openApp(){
   var lk=document.getElementById('lock');
   if(lk)lk.style.display='none';
   liclReset();
+  var _cr=cartRestore();
   renderAll();
+  if(_cr){try{renderCart();toast('رجّعت السلة اللي كانت مفتوحة — '+arCount(_cr,'صنف','أصناف'))}catch(e){}}
   try{if(window.MCLoader&&MCLoader.ready)MCLoader.ready()}catch(e){}
   liclPromise=liclFetch();
   setTimeout(gateCheck,120);
@@ -6195,6 +6246,17 @@ function mcsShareImg(url,name){
 }
 function mcsPrintImg(url){
   if(!url)return false;
+  /* جوه تطبيق الأندرويد: WebView مش بيدعم window.print، فبنطبع من ناحية أندرويد */
+  try{
+    if(window.MCPrint&&window.MCPrint.printImage){
+      var _b64=String(url).split(',')[1]||'';
+      if(_b64){
+        var _ok=false;
+        try{_ok=window.MCPrint.printImage(_b64,'MemyCash')}catch(e){_ok=false}
+        if(_ok)return true;
+      }
+    }
+  }catch(e){}
   try{
     var f=document.createElement('iframe');
     f.setAttribute('style','position:fixed;right:0;bottom:0;width:0;height:0;border:0');
