@@ -1271,7 +1271,17 @@ function backupCopy(){
     document.body.appendChild(ta);ta.select();
     var ok=false;try{ok=document.execCommand('copy')}catch(e){ok=false}
     if(ta.parentNode)ta.parentNode.removeChild(ta);
-    toast(ok?'البيانات اتنسخت — الصقها في واتساب أو الملاحظات':'مش عارف أنسخ — استخدم «حفظ نسخة»');
+    if(ok){toast('البيانات اتنسخت — الصقها في واتساب أو الملاحظات');return}
+    /* لو النسخ اترفض (بعض الموبايلات): نعرض النص في صندوق يتحدد ويتنسخ بالإيد */
+    try{
+      openSheet('<h3>انسخ البيانات</h3>'+
+        '<div class="hint">اضغط جوّه الصندوق، اختار «تحديد الكل» وبعدين «نسخ»، وبعدها الصقها في واتساب أو الملاحظات.</div>'+
+        '<textarea id="cpOut" class="ta" style="height:210px" readonly>'+esc(txt)+'</textarea>'+
+        '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">تم</button>','cp');
+      var el=document.getElementById('cpOut');
+      if(el){try{el.focus();el.select()}catch(e7){}}
+      toast('البيانات جاهزة تحت — اضغط عليها وانسخها');
+    }catch(e8){toast('مش عارف أنسخ — استخدم «حفظ نسخة»')}
   }
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(function(){toast('البيانات اتنسخت — الصقها في واتساب أو الملاحظات')},fallback);
@@ -2046,6 +2056,7 @@ function doReturn(id){
   var why=(($('#retWhy')||{}).value||'').trim();
   var snap=dbSnap();
   var ret={id:uid(),ts:Date.now(),total:-amt,sub:-amt,items:items,retOf:s.id,ret:1,reason:why};
+  if(mcIsEmp()){try{var _c=window.MC.staff.current();if(_c&&_c.name)ret.emp=String(_c.name)}catch(e9){}}
   db.sales.push(ret);
   items.forEach(function(i){
     var p=i.id?findP(i.id):null;
@@ -2469,7 +2480,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.81';
+var APP_VER='1.2.82';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4601,14 +4612,12 @@ function syApplySale(s){
   /* خصم المخزون: صاحب المحل بيخصم لنفسه وللموظف. الموظف مخزونه = نسخة صاحب المحل
      (عشان مايتخصمش مرتين: مرة في النسخة ومرة في البيعة الجاية) */
   if(syRole()!=='emp')items.forEach(function(it){
-    if(!it.name)return;
-    for(var j=0;j<db.products.length;j++){
-      var p=db.products[j];
-      if(String(p.name||'').trim()!==it.name)continue;
-      var left=num(p.qty)-it.qty;
-      p.qty=left>0?left:0;
-      break;
-    }
+    var hit=null,j;
+    if(it.id){for(j=0;j<db.products.length;j++){if(String(db.products[j].id)===String(it.id)){hit=db.products[j];break}}}
+    if(!hit&&it.name){for(j=0;j<db.products.length;j++){if(String(db.products[j].name||'').trim()===String(it.name).trim()){hit=db.products[j];break}}}
+    if(!hit)return;
+    var left=num(hit.qty)-it.qty;
+    hit.qty=left>0?left:0;
   });
   try{salesSaveMonth(sMonth(ts))}catch(e){}
   try{save()}catch(e){}
@@ -4907,7 +4916,7 @@ pay=function(){
     if(db.sales.length>before){
       var sale=db.sales[db.sales.length-1];
       if(syUrl()){
-        if(sale&&sale.id)syEnqueueSale(sale);
+        if(sale&&sale.id&&!sale.ret)syEnqueueSale(sale);   /* المرتجع ليه مسار /rets — البيعة السالبة بترفض من القواعد وبتعلّق الطابور */
         syPushProducts();
       }
     }
@@ -5914,7 +5923,20 @@ function syPullPeople(cb){
         var h=String(obj.hash||'');
         if(h&&h===syLS(SY_PPL_K)){if(cb)cb(null,0);return}
         var cur=(db.people||[]).length;
-        if(syRole()==='owner'&&cur>0){if(cb)cb(null,0);return}   /* صاحب المحل عنده دفتر: هو المصدر */
+        if(syRole()==='owner'&&cur>0){
+          /* صاحب المحل عنده دفتر = هو المصدر: مانستبدلش دفتره، بس نضيف أي حد جديد اتحط من جهاز تاني */
+          var have={},add=0;
+          (db.people||[]).forEach(function(p){have[String(p.id)]=1});
+          (obj.list||[]).forEach(function(p){
+            if(!p||!p.id||have[String(p.id)])return;
+            db.people.push({id:String(p.id),name:String(p.name||''),phone:String(p.phone||''),type:String(p.type||'customer'),
+              company:String(p.company||''),terms:String(p.terms||''),notes:String(p.notes||'')});
+            add++;
+          });
+          if(add){try{save()}catch(e5){};try{renderAll()}catch(e6){};syLSset(SY_PPL_K,h)}
+          if(cb)cb(null,add);
+          return;
+        }
         db.people=obj.list.map(function(p){
           return {id:String(p.id||uid()),name:String(p.name||''),phone:String(p.phone||''),type:String(p.type||'customer'),
             company:String(p.company||''),terms:String(p.terms||''),notes:String(p.notes||'')};
