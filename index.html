@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.69';
+var APP_VER='1.2.66';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4287,6 +4287,43 @@ privacyIntro=function(){
   }
   return shown;
 };
+
+
+/* ===================== فحص أسرع لإيقاف الأكواد (1.2.66) — إضافي =====================
+   بيشتغل في الخلفية: كل 5 دقايق وهو مفتوح، وأي رجوع للبرنامج (بحد أدنى 30 ثانية).
+   مش بيلمس أي كود قديم، ومش بيعرض أي رسالة خطأ لو النت قطع. */
+(function(){
+  var EVERY_MS = 5*60*1000;      /* كل 5 دقايق */
+  var MIN_GAP  = 4*60*1000;      /* أقل مسافة بين فحصين دوريين */
+  var VIS_GAP  = 30*1000;        /* أقل مسافة بين فحصين عند الرجوع */
+  var last=0, lastVis=0;
+
+  function allowed(gap){
+    try{
+      if(Date.now()-last<gap)return false;
+      if(document.hidden)return false;
+      if(navigator.onLine===false)return false;
+      if(document.body.classList.contains('locked'))return false;
+      if(document.body.classList.contains('admin')||document.body.classList.contains('admgate'))return false;
+      return true;
+    }catch(e){return false}
+  }
+  function check(gap){
+    if(!allowed(gap))return;
+    last=Date.now();
+    try{ liclPromise=null; liclGate(); }catch(e){}
+  }
+  try{ setInterval(function(){ check(MIN_GAP); }, EVERY_MS); }catch(e){}
+  document.addEventListener('visibilitychange',function(){
+    try{
+      if(document.hidden)return;
+      if(Date.now()-lastVis<VIS_GAP)return;
+      lastVis=Date.now();
+      last=Date.now();
+      liclPromise=null; liclGate();
+    }catch(e){}
+  },false);
+})();
 
 migrate();boot();
 try{
