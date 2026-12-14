@@ -313,6 +313,7 @@ jobs:
                   web.addJavascriptInterface(ContentLoader(), "MCLoader")
                   web.addJavascriptInterface(BackupBridge(), "MCSave")
                   web.addJavascriptInterface(NotifyBridge(this), "MCNotify")
+                  web.addJavascriptInterface(PrintBridge(), "MCPrint")
 
                   val openUpd = intent != null && intent.getStringExtra("open") == "update"
                   val su = startUrl()
@@ -575,6 +576,48 @@ jobs:
                           ok
                       } catch (e: Exception) {
                           runOnUiThread { toast("مش عارف أحفظ الملف — استخدم «انسخ البيانات»") }
+                          false
+                      }
+                  }
+              }
+
+              // ---------- الطباعة من ناحية أندرويد (WebView مش بيدعم window.print) ----------
+              inner class PrintBridge {
+                  @JavascriptInterface
+                  fun printImage(base64Png: String, jobName: String): Boolean {
+                      return try {
+                          if (base64Png == null || base64Png.isEmpty()) return false
+                          val data = if (base64Png.contains("base64,")) base64Png.substringAfter("base64,") else base64Png
+                          val bytes = android.util.Base64.decode(data, android.util.Base64.DEFAULT)
+                          val name = if (jobName.isNullOrBlank()) "MemyCash" else jobName
+                          runOnUiThread {
+                              try {
+                                  val pv = WebView(this@MainActivity)
+                                  pv.settings.javaScriptEnabled = false
+                                  val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                                  val html = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+                                          "<style>@page{margin:0}html,body{margin:0;padding:0}img{width:100%;display:block}</style></head>" +
+                                          "<body><img src=\"data:image/png;base64," + b64 + "\"></body></html>"
+                                  pv.webViewClient = object : WebViewClient() {
+                                      override fun onPageFinished(view: WebView?, url: String?) {
+                                          view?.postDelayed({
+                                              try {
+                                                  val pm = getSystemService(PRINT_SERVICE) as android.print.PrintManager
+                                                  val adapter = view.createPrintDocumentAdapter(name)
+                                                  pm.print(name, adapter, null)
+                                              } catch (e: Exception) {
+                                                  toast("الطباعة مش متاحة على الجهاز ده")
+                                              }
+                                          }, 500)
+                                      }
+                                  }
+                                  pv.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                              } catch (e: Exception) {
+                                  toast("الطباعة مش متاحة على الجهاز ده")
+                              }
+                          }
+                          true
+                      } catch (e: Exception) {
                           false
                       }
                   }
@@ -1201,6 +1244,7 @@ jobs:
           for d in classes.dex classes2.dex classes3.dex classes4.dex; do
             unzip -p "$f" "$d" > /tmp/dexcheck.bin 2>/dev/null || continue
             if grep -aq "MCSave" /tmp/dexcheck.bin; then echo "   MCSave in $d"; found=1; fi
+            if grep -aq "MCPrint" /tmp/dexcheck.bin; then echo "   MCPrint in $d"; fi
           done
           [ "$found" = "1" ] || { echo "   RESULT: the MCSave backup bridge is missing"; fail=1; }
 
