@@ -2669,7 +2669,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.93';
+var APP_VER='1.2.94';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2746,7 +2746,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.93","notes":["تغيير السعر أو المنتجات من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني (فحص خفيف كل ثانيتين ونص)","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","شاشة «جديد في التحديث» بتفتح وتوريك اللي اتغير في النسخة","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.94","notes":["إصلاح مهم: البرنامج بقى بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل ما يفضل على نسخة قديمة متخزنة على الجهاز","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
@@ -6819,7 +6819,7 @@ migrate();boot();
 try{
   if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('sw.js').then(function(reg){
+      navigator.serviceWorker.register('sw.js?v=3').then(function(reg){
         reg.addEventListener('updatefound',function(){
           var nw=reg.installing;if(!nw)return;
           nw.addEventListener('statechange',function(){
