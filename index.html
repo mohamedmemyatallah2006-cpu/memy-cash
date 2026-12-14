@@ -2529,7 +2529,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.85';
+var APP_VER='1.2.86';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2586,14 +2586,43 @@ var DL_URL=UPD_BASE+'MemyCash-latest.apk';
 var PRIV_URL=UPD_BASE+'privacy.html';
 var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtmlSha='',updGateOwned=false,updAutoTried=false;
 
-var updPinged=false;
+var updPinged=false,updNotes=[],updVerNew='';
+/* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
+var WHATS_NEW={"v":"1.2.86","notes":["الطباعة جوه التطبيق بقت شغالة على أي طابعة متوصلة بالتليفون أو حفظ PDF","قايمة المنتجات بقت 60 صنف في المرة وزرار اعرض المزيد","السلة بتتحفظ لو البرنامج اتقفل، وبترجع زي ما هي","مرتجع الموظف بقى يوصل لجهاز صاحب المحل باسمه، ودفتر العملاء والموردين بيتزامن"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
+function gateNotesSet(html){
+  var g=gateEl();if(!g)return;
+  var el=document.getElementById('gateNotes');
+  if(!el){
+    var st=document.getElementById('gateS');
+    if(!st)return;
+    el=document.createElement('div');
+    el.id='gateNotes';
+    el.style.cssText='margin:10px 14px 0;padding:11px 13px;border-radius:14px;background:#F2F7F5;border:1px solid #DDEBE6;text-align:right;font-size:12.5px;line-height:1.95;color:#2C3B36;max-height:34vh;overflow:auto';
+    st.parentNode.insertBefore(el,st.nextSibling);
+  }
+  el.innerHTML=html||'';
+  el.style.display=html?'block':'none';
+}
+function gateNotesHtml(){
+  if(!updNotes||!updNotes.length)return '';
+  var h='<div style="font-weight:900;color:#0E6B5B;margin-bottom:5px">الجديد في '+esc(String(updVerNew||'النسخة الجديدة'))+'</div>';
+  var n=0;
+  for(var i=0;i<updNotes.length&&n<4;i++){
+    var t=String(updNotes[i]||'').trim();
+    if(!t)continue;
+    h+='<div style="margin-top:2px">• '+esc(t)+'</div>';
+    n++;
+  }
+  return h;
+}
 function gateShow(t,s){
   var g=gateEl();if(!g)return;
   var a=document.getElementById('gateT'),b=document.getElementById('gateS'),c=document.getElementById('gateActs');
   if(a)a.textContent=t; if(b)b.textContent=s||''; if(c)c.style.display='none';
+  try{gateNotesSet('')}catch(e){}
   var gb=document.querySelector('.gate-bar');
   if(gb){gb.style.display='block';gb.classList.remove('det');var gfi=gb.querySelector('i');if(gfi)gfi.style.width=''}
   var lg=document.getElementById('gateLogo');
@@ -2624,6 +2653,7 @@ function gateCheck(force){
       var inst=B?Number(B.versionCode()||0):0;
       var code=Number(j.code||0);
       updApk=j.apk||DL_URL;updSha=j.sha256||'';updHtmlSha=j.html_sha256||'';updRemote=String(j.v||'');
+      updVerNew=String(j.v||'');updNotes=(j.notes&&j.notes.length)?j.notes:((window.WHATS_NEW&&WHATS_NEW.notes)?WHATS_NEW.notes:[]);
       updNative=!!(B&&inst&&code&&code>inst);
       var cur=L?String(L.sha()||''):'';
       updContent=!!(!updNative&&L&&cur&&updHtmlSha&&cur.toLowerCase()!==updHtmlSha.toLowerCase());
@@ -2644,7 +2674,8 @@ function gateNative(silent){
     var c=document.getElementById('gateActs');if(c)c.style.display='block';
     return;
   }
-  gateShow('بنزّل التحديث…','خليك على النت لحد ما يخلص — مش هيتمسح أي بيانات');
+  gateShow('بنزّل نسخة '+(updVerNew||'جديدة'),'خليك على النت لحد ما يخلص — مش هيتمسح أي بيانات');
+  try{gateNotesSet(gateNotesHtml())}catch(e){}
   updAutoTried=false;
   try{B.install(updApk,updSha)}catch(e){gateFail('مش عارف أبدأ التحميل')}
 }
@@ -2715,7 +2746,8 @@ window.MCUpdProgress=function(pct,read,total){
 function gateContent(){
   var L=ld();
   if(!L){gateFail('مش عارف أحدّث من جوه البرنامج');return}
-  gateShow('بنحدّث البرنامج…','ثانية واحدة');
+  gateShow('بنحدّث البرنامج لنسخة '+(updVerNew||'جديدة'),'ثانية واحدة');
+  try{gateNotesSet(gateNotesHtml())}catch(e){}
   fetch(UPD_HTML+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(txt){
     if(!txt||txt.length<50000)throw new Error('bad');
     if(!L.save(txt,updHtmlSha))throw new Error('sha');
