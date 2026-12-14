@@ -926,11 +926,10 @@ function renderCashier(){
     chips.innerHTML=h;
   } else chips.style.display='none';
 
-  var q=ui.q.trim().toLowerCase();
+  var q=ui.q.trim();
   var list=db.products.filter(function(p){
     if(ui.cat!=='all'&&(p.cat||'').trim()!==ui.cat)return false;
-    if(!q)return true;
-    return String(p.name||'').toLowerCase().indexOf(q)>=0;
+    return mcSearchHit(p,q);
   });
   if(!list.length){
     box.innerHTML='<div class="empty" style="padding:26px 10px"><h3>مفيش نتايج</h3><p>مفيش منتج بالاسم ده. جرّب كلمة تانية.</p></div>';
@@ -999,8 +998,8 @@ function renderCart(){
 /* ---------- products ---------- */
 function renderProducts(){
   var _emp=mcIsEmp(),_ro=_emp&&!mcCanProducts();
-  var q=ui.pq.trim().toLowerCase();
-  var list=db.products.filter(function(p){return !q||String(p.name||'').toLowerCase().indexOf(q)>=0});
+  var q=ui.pq.trim();
+  var list=db.products.filter(function(p){return mcSearchHit(p,q)});
   $('#prodCount').textContent=arCount(db.products.length,'منتج','منتجات')+(q?' · '+list.length+' نتيجة':'');
   var box=$('#prodBody');
   if(!db.products.length){
@@ -1108,7 +1107,7 @@ function renderReports(){
     '<div class="stat hi"><div class="s-l">مبيعات النهاردة</div><div class="s-v">'+fmt(today)+' <span style="font-size:12px;font-weight:700">ج.م</span></div></div>'+
     '<div class="stat"><div class="s-l">الأسبوع</div><div class="s-v">'+fmt(week)+' <span style="font-size:12px;font-weight:700;color:var(--muted)">ج.م</span></div></div>'+
     '<div class="stat"><div class="s-l">الإجمالي</div><div class="s-v">'+fmt(total)+' <span style="font-size:12px;font-weight:700;color:var(--muted)">ج.م</span></div></div>'+
-    '<div class="stat"><div class="s-l">عدد الفواتير</div><div class="s-v">'+db.sales.length+'</div></div>'+
+    '<div class="stat"><div class="s-l">عدد الفواتير</div><div class="s-v">'+invCount+'</div></div>'+
   '</div>';
 
   var m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);m0=m0.getTime();
@@ -1440,6 +1439,29 @@ function normAr(t){return String(t||'').toLowerCase()
   .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
   .replace(/[^\u0621-\u064A0-9a-z ]/g,' ').replace(/\s+/g,' ').trim()}
 
+/* ---------- بحث ذكي: ارز = أرز = الأرز = شاى = شاي ---------- */
+function mcSearchNorm(v){
+  var s='';
+  try{s=normAr(v)}catch(e){s=String(v||'').toLowerCase()}
+  return s.replace(/[^\u0621-\u064A0-9a-z ]/g,' ').replace(/\s+/g,' ').trim();
+}
+function mcSearchHit(p,qRaw){
+  var q=mcSearchNorm(qRaw);
+  if(!q)return true;
+  var digits=String(qRaw||'').replace(/[^0-9]/g,'');
+  if(digits.length>=4&&String((p&&p.bc)||'').indexOf(digits)>=0)return true;
+  var hay=mcSearchNorm(p&&p.name||'')+' '+mcSearchNorm(p&&p.cat||'');
+  var toks=q.split(' ');
+  for(var i=0;i<toks.length;i++){
+    var t=toks[i];
+    if(!t)continue;
+    if(hay.indexOf(t)>=0)continue;
+    if(t.length>3&&t.indexOf('ال')===0&&hay.indexOf(t.slice(2))>=0)continue;
+    if(t.length>2&&hay.indexOf('ال'+t)>=0)continue;
+    return false;
+  }
+  return true;
+}
 function stats(){
   var now=Date.now(),t0=startOfDay(now),w0=startOfWeek(),lw0=w0-7*86400000;
   var m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);m0=m0.getTime();
@@ -1465,19 +1487,19 @@ function thr(p){var m=num(p&&p.min);return m>0?m:5}
 function lowStock(){return db.products.filter(function(p){return num(p.qty)<=thr(p)}).sort(function(a,b){return num(a.qty)-num(b.qty)})}
 function soldByProduct(){
   var m={},order=[];
-  db.sales.forEach(function(s){(s.items||[]).forEach(function(i){
+  db.sales.forEach(function(s){var sg=s.ret?-1:1;(s.items||[]).forEach(function(i){
     var k=i.id?('i:'+i.id):('n:'+(i.name||'—'));
     if(!m[k]){m[k]={name:i.name||'—',qty:0,rev:0};order.push(k)}
-    m[k].qty+=num(i.qty);m[k].rev+=num(i.qty)*num(i.price);
+    m[k].qty+=sg*num(i.qty);m[k].rev+=sg*num(i.qty)*num(i.price);
   })});
   order.sort(function(a,b){return m[b].qty-m[a].qty});
   return {map:m,order:order};
 }
 function soldLastDays(pid,name,days){
   var from=Date.now()-days*86400000,n=0;
-  db.sales.forEach(function(s){if(s.ts<from)return;(s.items||[]).forEach(function(i){
+  db.sales.forEach(function(s){if(s.ts<from)return;var sg=s.ret?-1:1;(s.items||[]).forEach(function(i){
     var same=i.id?String(i.id)===String(pid):(!pid&&(i.name||'')===name);
-    if(same)n+=num(i.qty);
+    if(same)n+=sg*num(i.qty);
   })});
   return n;
 }
@@ -2443,7 +2465,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.79';
+var APP_VER='1.2.80';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4566,7 +4588,8 @@ function syApplySale(s){
   var items=[];
   (s.items||[]).forEach(function(it){
     if(!it)return;
-    items.push({id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0});
+    items.push({id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0,
+      cost:(it.cost!==undefined&&it.cost!==null)?Number(it.cost)||0:undefined});
   });
   var sale={id:id,ts:ts,total:Number(s.total)||0,sub:Number(s.sub||s.total)||0,disc:s.disc||null,items:items,dev:String(s.dev||''),sy:1};
   if(s.emp)sale.emp=String(s.emp);
@@ -4610,7 +4633,7 @@ function syEnqueueSale(sale){
   if(!sale||!sale.id)return;
   var q=syQueue();
   for(var i=0;i<q.length;i++)if(q[i].id===sale.id)return;
-  var rec={id:sale.id,ts:Number(sale.ts)||Date.now(),total:Number(sale.total)||0,sub:Number(sale.sub||sale.total)||0,disc:sale.disc||null,dev:syDevId(),items:(sale.items||[]).map(function(it){return {id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0}})};
+  var rec={id:sale.id,ts:Number(sale.ts)||Date.now(),total:Number(sale.total)||0,sub:Number(sale.sub||sale.total)||0,disc:sale.disc||null,dev:syDevId(),items:(sale.items||[]).map(function(it){return {id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0,cost:Number(it.cost)||0}})};
   var empName=sale.emp?String(sale.emp):'';
   if(!empName){
     try{
@@ -6065,7 +6088,8 @@ function mcsProfit(from){
   (db.sales||[]).forEach(function(s){
     if(Number(s.ts||0)<from)return;
     sales+=num(s.total);
-    (s.items||[]).forEach(function(it){cost+=mcsCostOf(it)*num(it.qty)});
+    var sign=s.ret?-1:1;
+    (s.items||[]).forEach(function(it){cost+=sign*mcsCostOf(it)*num(it.qty)});
     if(!s.ret)cnt++;
   });
   return {sales:Math.round(sales*100)/100,cost:Math.round(cost*100)/100,profit:Math.round((sales-cost)*100)/100,cnt:cnt};
