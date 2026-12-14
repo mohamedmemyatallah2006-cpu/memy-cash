@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.73';
+var APP_VER='1.2.74';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4616,6 +4616,7 @@ function syProdHash(list){
 function syPushProducts(){
   if(syRole()!=='owner')return;
   try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='owner')return}catch(e){}
+  try{if(!db.products||!db.products.length)return}catch(e){}
   var url=syUrl();if(!url||!syApi())return;
   if(document.body.classList.contains('locked'))return;
   var h=syProdHash(db.products);
@@ -5185,7 +5186,8 @@ setTimeout(function(){try{actBoot()}catch(e){}},600);
    حسابات الموظفين: صاحب المحل يضيف موظف باسم وكلمة سر،
    والموظف بيدخل بالاسم والباسورد. كل حاجة زيادة — مفيش تعديل على كود قديم
    ================================================================ */
-var STF_K='memycash.staff', STF_AT='memycash.staffAt', STF_EMP='memycash.emp';
+var STF_K='memycash.staff', STF_AT='memycash.staffAt', STF_EMP='memycash.emp', STF_PULL='memycash.staffPullAt';
+var STF_OFFLINE_MS=12*3600*1000;
 var stfView='list', stfMsg='', stfEdit=null, stfBusy=false, stfLastName='';
 
 function stfList(){try{var a=JSON.parse(localStorage.getItem(STF_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -5237,6 +5239,7 @@ function stfPull(cb){
         stfSave(obj.list);
         try{localStorage.setItem(STF_AT,String(obj.updatedAt))}catch(e2){}
       }
+      try{localStorage.setItem(STF_PULL,String(Date.now()))}catch(e3){}
       if(cb)cb(null,obj.list);
     });
   });
@@ -5445,7 +5448,16 @@ function stfLogin(){
     try{window.MC.act.done('emp')}catch(e){}
   };
   stfPull(function(err,list){
-    if(err){tryLocal();return}
+    if(err){
+      var last=0;
+      try{last=Number(localStorage.getItem(STF_PULL)||0)}catch(e4){}
+      if(!last||(Date.now()-last)>STF_OFFLINE_MS){
+        stfBusy=false;
+        stfMsg='محتاج نت عشان نتأكد من كلمة السر — وصّل النت وجرب تاني';
+        stfRender();return;
+      }
+      tryLocal();return;
+    }
     var rec=null;
     for(var i=0;i<(list||[]).length;i++)if(stfNorm(list[i].name)===stfNorm(n))rec=list[i];
     stfBusy=false;
