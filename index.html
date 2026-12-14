@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.67';
+var APP_VER='1.2.65';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4182,6 +4182,111 @@ renderSettings=function(){
   }catch(e){}
 };
 if(window.MC){window.MC.ver=function(){return APP_VER}}
+
+
+/* ===================== حماية المساعد + تنبيه الكاميرا (1.2.65) — إضافي ===================== */
+
+/* (٠) كود المساعد بيتخزن في مفتاح مستقل — عشان يفضل موجود بعد ما البرنامج يتقفل ويتفتح */
+var AIK_KEY='memycash.aiKey';
+function aiKeyGet(){try{return String(localStorage.getItem(AIK_KEY)||'').trim()}catch(e){return ''}}
+function aiKeySet(v){
+  try{localStorage.setItem(AIK_KEY,String(v||'').trim());}catch(e){}
+  try{db.aiKey=String(v||'').trim();}catch(e){}
+}
+/* نقل القيمة القديمة لو كانت محفوظة جوه قاعدة البيانات بس */
+try{if(!aiKeyGet()&&db&&db.aiKey)aiKeySet(db.aiKey)}catch(e){}
+
+/* (١) خانة «كود المساعد» في الإعدادات، بتتضاف بعد خانة لينك المساعد */
+var _renderSettings2=renderSettings;
+renderSettings=function(){
+  _renderSettings2();
+  try{
+    var v=document.getElementById('v-settings');
+    if(!v)return;
+    /* سطر رقم النسخة */
+    var sub=v.querySelector('.viewhead .sub');
+    if(sub){
+      var sp=document.getElementById('verLine');
+      if(!sp){sp=document.createElement('span');sp.id='verLine';sub.appendChild(sp);}
+      sp.textContent=' · نسخة '+APP_VER;
+    }
+    /* كود المساعد */
+    if(document.getElementById('s-aiKey'))return;
+    var ai=v.querySelector('#s-ai');
+    if(!ai)return;
+    var saveBtn=v.querySelector('[data-act="saveAi"]');
+    var box=document.createElement('div');
+    box.className='field';
+    box.id='aiKeyBox';
+    box.innerHTML='<label>كود المساعد (اختياري)</label>'+
+      '<input id="s-aiKey" dir="ltr" style="text-align:left" autocomplete="off" value="'+esc(aiKeyGet())+'" placeholder="كود بتحدده إنت">'+
+      '<div class="hint">كود بتحدده إنت في سكربت المساعد، والبرنامج بيبعته مع كل سؤال. السكربت مش هيقبل أي طلب من غيره.</div>'+
+      '<button class="btn soft" style="margin-top:8px" data-act="saveAiKey"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ كود المساعد</button>';
+    if(saveBtn&&saveBtn.parentNode)saveBtn.parentNode.insertBefore(box,saveBtn.nextSibling);
+    else if(ai.parentNode)ai.parentNode.insertBefore(box,ai.nextSibling);
+  }catch(e){}
+};
+
+/* حفظ كود المساعد */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-act="saveAiKey"]'):null;
+  if(!b)return;
+  try{
+    var el=document.getElementById('s-aiKey');
+    var v=String(el?el.value:'').trim();
+    aiKeySet(v);
+    var snap=dbSnap();
+    db.aiKey=v;
+    if(!save()){dbBack(snap);renderAll();toast('مش قادر أحفظ');return}
+    renderAll();
+    toast(v?'تم حفظ كود المساعد':'اتمسح كود المساعد');
+  }catch(err){}
+},false);
+
+/* (٢) إرسال الكود مع سؤال المساعد — من غير لمس دالة الإرسال الأصلية */
+var _askRemote=askRemote;
+askRemote=function(q,cb){
+  var k=aiKeyGet();
+  if(!k){_askRemote(q,cb);return}
+  var of=window.fetch,done=false;
+  function restore(){if(!done){done=true;try{window.fetch=of}catch(e){}}}
+  try{
+    window.fetch=function(u,o){
+      try{
+        if(String(u)===String(db.ai||'').trim()&&o&&String(o.method||'').toUpperCase()==='POST'&&o.body){
+          var b=JSON.parse(o.body);
+          if(b&&typeof b==='object'){b.key=k;o.body=JSON.stringify(b);}
+          restore();
+        }
+      }catch(e){}
+      return of.apply(window,arguments);
+    };
+  }catch(e){}
+  setTimeout(restore,15000);
+  _askRemote(q,cb);
+};
+
+/* (٣) تنبيه الخصوصية: يوضّح الكاميرا */
+var _privacyIntro=privacyIntro;
+privacyIntro=function(){
+  var shown=false;
+  try{shown=_privacyIntro()}catch(e){return false}
+  if(shown){
+    try{
+      var b=document.getElementById('sheetBody');
+      if(b&&!document.getElementById('camNote')){
+        var p=document.createElement('p');
+        p.id='camNote';
+        p.className='hint';
+        p.style.cssText='font-size:14px;line-height:1.8;margin:0 0 12px';
+        p.textContent='الكاميرا بتتطلب بس لما تفتح مسح الباركود. صورة الكاميرا بتتعالج على تليفونك ومش بتتبعت ولا بتتخزن.';
+        var first=b.querySelector('button');
+        if(first)b.insertBefore(p,first);else b.appendChild(p);
+      }
+    }catch(e){}
+  }
+  return shown;
+};
 
 migrate();boot();
 try{
