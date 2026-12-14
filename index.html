@@ -2659,15 +2659,15 @@ function privacyIntro(){
   if(sh&&sh.classList.contains('open'))return false;
   try{lsPut(PRV_KEY,{at:Date.now()})}catch(e){}
   openSheet('<h3>بياناتك على تليفونك</h3>'+
-    '<p class="hint" style="font-size:14px;line-height:1.8;margin:2px 0 10px">كل حاجة بتكتبها في البرنامج — المنتجات، البيوع، وحسابات العملاء — بتتخزن على تليفونك إنت، مش على سيرفر عندنا.</p>'+
-    '<p class="hint" style="font-size:14px;line-height:1.8;margin:0 0 14px">فيه مزايا اختيارية بس هي اللي بتستخدم النت: فحص التحديث، فحص حالة الترخيص، المساعد لو إنت ظبطته، وبانر إعلانات جوجل.</p>'+
+    '<p class="hint" style="font-size:14px;line-height:1.8;margin:2px 0 10px">كل حاجة بتكتبها في البرنامج — المنتجات، البيوع، وحسابات العملاء — بتتخزن على تليفونك إنت الأول.</p>'+
+    '<p class="hint" style="font-size:14px;line-height:1.8;margin:0 0 10px">ولو عندك أكتر من جهاز للمحل، البيانات بتتزامن بينهم عن طريق قاعدة بيانات على النت — ومحدش بيشوفها غير الأجهزة اللي عليها نفس كود الاشتراك.</p><p class="hint" style="font-size:14px;line-height:1.8;margin:0 0 14px">البرنامج بيستخدم النت كمان في: فحص التحديث، فحص حالة الاشتراك، المساعد لو إنت ظبطته، وبانر إعلانات جوجل.</p>'+
     '<button class="btn" data-act="privacy"><svg width="18" height="18"><use href="#i-lock"/></svg> سياسة الخصوصية</button>'+
     '<button class="btn ghost" style="margin-top:9px" data-act="privacyOk">تمام</button>','privacy');
   return true;
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.88';
+var APP_VER='1.2.89';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2726,7 +2726,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.88","notes":["تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن: نص وربع كيلو أو كمية مكتوبة","مرتجع من غير فاتورة، وسجل تغيير الأسعار","مشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.89","notes":["سياسة الخصوصية جوه البرنامج بقت مطابقة للمزامنة بين الأجهزة","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن: نص وربع كيلو أو كمية مكتوبة","مرتجع من غير فاتورة، وسجل تغيير الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
