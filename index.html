@@ -743,7 +743,7 @@ body::before{
 <div id="wn" role="status">
   <div class="wn-h"><span class="ic"><svg width="15" height="15"><use href="#i-dl"/></svg></span><b>جديد في التحديث</b><small id="wnV"></small></div>
   <div id="wnL"></div>
-  <div class="wn-note">التحديث مهم: نزّله عشان البرنامج يفضل شغال صح.</div>
+  <div class="wn-note">لو عندك جهاز تاني للمحل بنفس كود الاشتراك، نزّل النسخة الجديدة عليه كمان.</div>
   <button class="btn" id="wnOk">تمام</button>
 </div>
 <div id="gate" role="dialog" aria-modal="true">
@@ -2667,7 +2667,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.89';
+var APP_VER='1.2.90';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2685,9 +2685,24 @@ function vnum(v){return String(v||'0').split('.').map(function(x){return parseIn
 function vgt(a,b){var A=vnum(a),B=vnum(b);for(var i=0;i<3;i++){if((A[i]||0)!==(B[i]||0))return (A[i]||0)>(B[i]||0)}return false}
 function wnSeen(){try{return localStorage.getItem('memycash.ver')||''}catch(e){return ''}}
 function wnMark(){try{localStorage.setItem('memycash.ver',APP_VER)}catch(e){}}
+function wnLocked(){
+  try{var lk=document.getElementById('lock');if(!lk)return false;var cs=getComputedStyle(lk);
+    if(cs.display!=='none'&&cs.visibility!=='hidden')return true;
+    if(document.body.classList.contains('locked'))return true;
+    var ac=document.getElementById('mcAct');if(ac&&ac.classList.contains('on'))return true;
+    return false}catch(e){return false}
+}
 function wnShow(){
+  if(wnLocked()){try{wnTries=(wnTries||0)+1;if(wnTries<40)setTimeout(wnShow,1200);}catch(e){}return}
+  try{wnTries=0}catch(e){}
   var seen=wnSeen(),items=[];
-  for(var i=0;i<WHATS_NEW.length;i++){if(!seen||vgt(WHATS_NEW[i].v,seen))items=items.concat(WHATS_NEW[i].items)}
+  try{
+    if(Object.prototype.toString.call(WHATS_NEW)==='[object Array]'){
+      for(var i=0;i<WHATS_NEW.length;i++){if(!seen||vgt(WHATS_NEW[i].v,seen))items=items.concat(WHATS_NEW[i].items)}
+    }else if(WHATS_NEW&&WHATS_NEW.notes&&(!seen||vgt(String(WHATS_NEW.v||APP_VER),seen))){
+      items=WHATS_NEW.notes.slice();
+    }
+  }catch(e){}
   if(!items.length){wnMark();return}
   if(items.length>6)items=items.slice(items.length-6);
   var box=document.getElementById('wn'),list=document.getElementById('wnL'),ver=document.getElementById('wnV');
@@ -2713,7 +2728,10 @@ document.addEventListener('click',function(e){
   var b=(t&&t.closest)?t.closest('#wnOk'):null;
   if(b){e.preventDefault();e.stopPropagation();wnClose();return}
   var box=document.getElementById('wn');
-  if(box&&box.classList.contains('on')&&!box.contains(t)){wnClose()}
+  if(box&&box.classList.contains('on')&&!box.contains(t)){
+    if(t&&t.closest&&(t.closest('#lock')||t.closest('#mcAct')))return;
+    wnClose()
+  }
 },true);
 
 /* ---------- تنبيه التحديث ---------- */
@@ -2726,7 +2744,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.89","notes":["سياسة الخصوصية جوه البرنامج بقت مطابقة للمزامنة بين الأجهزة","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن: نص وربع كيلو أو كمية مكتوبة","مرتجع من غير فاتورة، وسجل تغيير الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.90","notes":["شاشة «جديد في التحديث» بقت تفتح وتوريك اللي اتغير في النسخة","سياسة الخصوصية جوه البرنامج مطابقة للمزامنة بين الأجهزة","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
