@@ -1874,6 +1874,7 @@ function personSheet(id){
     '<button class="btn ghost" style="margin-top:9px" data-act="closeSheet">إلغاء</button>'+
     (p?'<button class="btn" style="margin-top:9px;background:none;color:#A8321F;box-shadow:none" data-delc="'+p.id+'">حذف</button>':''));
 }
+function syPeopleChanged(){try{syPushPeople()}catch(e){}}
 function savePerson(id){
   var name=($('#c-name').value||'').trim();
   if(!name){toast('اكتب الاسم');$('#c-name').focus();return}
@@ -2034,7 +2035,9 @@ function doReturn(id){
     var q=num(inp.value);
     if(!(q>0))return;
     if(q>left)q=left;
-    items.push({id:it.id,name:it.name,price:num(it.price),qty:q});
+    var _cp=it.id?findP(it.id):null;
+    var _cost=(it.cost!==undefined&&it.cost!==null)?num(it.cost):(_cp?num(_cp.buy):0);
+    items.push({id:it.id,name:it.name,price:num(it.price),qty:q,cost:_cost});
     amt+=num(it.price)*q;
   });
   amt=Math.round(amt*100)/100;
@@ -2065,6 +2068,7 @@ function doReturn(id){
     renderAll();toast('مش قادر أحفظ المرتجع — البيانات زي ما كانت');return;
   }
   closeSheet();renderAll();
+  try{syEnqueueRet(ret)}catch(e){}
   toast('اتسجل مرتجع '+money(amt)+(accPid?' على الحساب':''));
 }
 function saleSheet(id){
@@ -2170,11 +2174,11 @@ document.addEventListener('click',function(e){
       if(!save()){dbBack(dsnap);renderAll();break}
       closeSheet();renderAll();toast('تم حذف المنتج');break;
     case 'newPerson':personSheet(null);break;
-    case 'savePerson':savePerson(el.getAttribute('data-id')||'');break;
+    case 'savePerson':savePerson(el.getAttribute('data-id')||'');setTimeout(function(){try{syPushPeople()}catch(e){}},300);break;
     case 'doDelPerson':var cid=el.getAttribute('data-id'),csnap=dbSnap();
       db.people=db.people.filter(function(p){return p.id!==cid});
       if(!save()){dbBack(csnap);renderAll();break}
-      closeSheet();renderAll();toast('تم الحذف');break;
+      closeSheet();renderAll();toast('تم الحذف');try{syPushPeople()}catch(e){}break;
     case 'openCart':openSheet(cartInner(),'cart');break;
     case 'closeSheet':closeSheet();break;
     case 'purchSheet':ui.purch=ui.purch||{sup:'',lines:[]};purchSheet();break;
@@ -2465,7 +2469,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.80';
+var APP_VER='1.2.81';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4920,6 +4924,8 @@ function syStart(){
   if(syRole()!=='owner'){syPullProductsEmp()}
   else{if(db.products&&db.products.length){syPushProducts()}else{syPullOwnerBoot()}}
   try{accSyncPull()}catch(e){}
+  try{syFlushRet();syPullRets()}catch(e){}
+  try{if(syRole()==='owner'){if(!(db.people&&db.people.length))syPullPeople();else syPushPeople()}else syPullPeople()}catch(e){}
   syPaint();
 }
 try{
@@ -4936,12 +4942,15 @@ try{
     if(!sy.conn)syConnect();
     if(syRole()==='owner')syPushProducts(); else syPullProductsEmp();
     try{accSyncPush();accSyncPull()}catch(e){}
+    try{syFlushRet();syPullRets()}catch(e){}
+    try{if(syRole()==='owner')syPushPeople();else syPullPeople()}catch(e){}
     syPaint();
   },60000);
   setTimeout(syStart,2500);
 }catch(e){}
 if(window.MC){
-  window.MC.sync={start:syStart,flush:syFlush,status:syStatus,key:syShopKey,sha:sySha256,accPush:function(){try{accSyncPush()}catch(e){}},accPull:function(cb){try{accSyncPull(cb)}catch(e){if(cb)cb(e,0)}}};
+  window.MC.sync={start:syStart,flush:syFlush,status:syStatus,key:syShopKey,sha:sySha256,accPush:function(){try{accSyncPush()}catch(e){}},accPull:function(cb){try{accSyncPull(cb)}catch(e){if(cb)cb(e,0)}},
+   retPush:function(){try{syFlushRet()}catch(e){}},retPull:function(cb){try{syPullRets(cb)}catch(e){if(cb)cb(e,0)}}};
   window.MC.pay=pay;
 }
 
@@ -5869,6 +5878,130 @@ window.MC.staff={
 
 
 
+
+
+/* ---------- مزامنة دفتر العملاء والموردين (/people) ---------- */
+var SY_PPL_K='memycash.peopleHash';
+function syPeopleHash(list){
+  try{return sySha256(JSON.stringify((list||[]).map(function(p){return [p.id,p.name,p.phone,p.type||'customer',p.company||'',p.terms||'',p.notes||'']})))}catch(e){return ''}
+}
+function syPushPeople(){
+  if(syRole()!=='owner')return;
+  try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='owner')return}catch(e){}
+  var url=syUrl();if(!url||!syApi()||!syShopKey())return;
+  if(document.body.classList.contains('locked'))return;
+  var list=(db.people||[]);
+  if(!list.length)return;              /* مرفوعش دفتر فاضي عشان مايمسحش دفتر السيرفر */
+  var h=syPeopleHash(list);
+  if(!h||h===syLS(SY_PPL_K))return;
+  syToken(function(err,tok){
+    if(err)return;
+    var payload={updatedAt:Date.now(),hash:h,list:list.map(function(p){
+      return {id:String(p.id||''),name:String(p.name||''),phone:String(p.phone||''),type:String(p.type||'customer'),
+        company:String(p.company||''),terms:String(p.terms||''),notes:String(p.notes||'')};
+    })};
+    syPut(syPath('/people.json'),payload,tok,function(e){if(!e)syLSset(SY_PPL_K,h)});
+  });
+}
+function syPullPeople(cb){
+  try{
+    if(document.body.classList.contains('locked')){if(cb)cb(null,0);return}
+    var url=syUrl();if(!url||!syApi()||!syShopKey()){if(cb)cb(new Error('nosync'),0);return}
+    syToken(function(err,tok){
+      if(err){if(cb)cb(err,0);return}
+      syGet(syPath('/people.json'),tok,function(e,obj){
+        if(e||!obj||!obj.list||!obj.list.length){if(cb)cb(null,0);return}
+        var h=String(obj.hash||'');
+        if(h&&h===syLS(SY_PPL_K)){if(cb)cb(null,0);return}
+        var cur=(db.people||[]).length;
+        if(syRole()==='owner'&&cur>0){if(cb)cb(null,0);return}   /* صاحب المحل عنده دفتر: هو المصدر */
+        db.people=obj.list.map(function(p){
+          return {id:String(p.id||uid()),name:String(p.name||''),phone:String(p.phone||''),type:String(p.type||'customer'),
+            company:String(p.company||''),terms:String(p.terms||''),notes:String(p.notes||'')};
+        });
+        try{save()}catch(e2){}
+        syLSset(SY_PPL_K,h);
+        try{renderAll()}catch(e3){}
+        if(cb)cb(null,db.people.length);
+      });
+    });
+  }catch(e){if(cb)cb(e,0)}
+}
+/* ---------- مزامنة المرتجعات (مسار منفصل: /rets) ---------- */
+var RET_Q_K='memycash.retq';
+function retQueue(){try{var a=JSON.parse(localStorage.getItem(RET_Q_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function retQueueSet(a){try{localStorage.setItem(RET_Q_K,JSON.stringify(a.slice(-300)))}catch(e){}}
+function syEnqueueRet(ret){
+  if(!ret||!ret.id)return;
+  var q=retQueue();
+  for(var i=0;i<q.length;i++)if(q[i].id===ret.id)return;
+  var empName=ret.emp?String(ret.emp):'';
+  if(!empName){try{var c=window.MC.staff.current();if(c&&c.name&&mcIsEmp())empName=String(c.name)}catch(e){}}
+  q.push({id:String(ret.id),ts:Number(ret.ts)||Date.now(),amt:Math.abs(Number(ret.total)||0),
+    retOf:String(ret.retOf||''),reason:String(ret.reason||''),emp:empName,
+    items:(ret.items||[]).map(function(it){return {id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0,cost:Number(it.cost)||0}})});
+  retQueueSet(q);
+  syFlushRet();
+}
+function syFlushRet(){
+  var url=syUrl();
+  if(!url||!syApi())return;
+  if(document.body.classList.contains('locked'))return;
+  if(!syShopKey())return;
+  var q=retQueue();
+  if(!q.length)return;
+  if(mcsRetBusy)return;
+  mcsRetBusy=true;
+  syToken(function(err,tok){
+    if(err){mcsRetBusy=false;return}
+    var item=q[0];
+    syPut(syPath('/rets/'+encodeURIComponent(item.id)+'.json'),item,tok,function(e){
+      mcsRetBusy=false;
+      if(e)return;
+      retQueueSet(retQueue().filter(function(x){return String(x.id)!==String(item.id)}));
+      if(retQueue().length)setTimeout(syFlushRet,150);
+    });
+  });
+}
+var mcsRetBusy=false;
+function syApplyRet(r){
+  if(!r||!r.id)return false;
+  var id=String(r.id);
+  for(var i=0;i<db.sales.length;i++)if(String(db.sales[i].id)===id)return false;
+  var amt=Math.abs(Number(r.amt)||0);
+  var items=[];
+  (r.items||[]).forEach(function(it){
+    if(!it)return;
+    items.push({id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0,cost:Number(it.cost)||0});
+  });
+  var sale={id:id,ts:Number(r.ts)||Date.now(),total:-amt,sub:-amt,items:items,retOf:String(r.retOf||''),ret:1,reason:String(r.reason||''),sy:1};
+  if(r.emp)sale.emp=String(r.emp);
+  db.sales.push(sale);
+  if(syRole()!=='emp')items.forEach(function(it){
+    for(var j=0;j<db.products.length;j++){
+      var p=db.products[j];
+      if(it.id&&String(p.id)===String(it.id)){p.qty=num(p.qty)+num(it.qty);return}
+      if(!it.id&&String(p.name||'').trim()===it.name){p.qty=num(p.qty)+num(it.qty);return}
+    }
+  });
+  return true;
+}
+function syPullRets(cb){
+  try{
+    if(document.body.classList.contains('locked')){if(cb)cb(null,0);return}
+    var url=syUrl();if(!url||!syApi()||!syShopKey()){if(cb)cb(new Error('nosync'),0);return}
+    syToken(function(err,tok){
+      if(err){if(cb)cb(err,0);return}
+      syGet(syPath('/rets.json'),tok,function(e,obj){
+        if(e||!obj){if(cb)cb(null,0);return}
+        var n=0,k;
+        for(k in obj){if(obj[k]&&obj[k].id&&syApplyRet(obj[k]))n++}
+        if(n){try{save()}catch(e2){};try{renderAll()}catch(e3){};try{toast('وصل '+arCount(n,'مرتجع','مرتجعات')+' من جهاز تاني')}catch(e4){}}
+        if(cb)cb(null,n);
+      });
+    });
+  }catch(e){if(cb)cb(e,0)}
+}
 /* ---------- مزامنة الحسابات (سجل حركات، مش رصيد) ---------- */
 var ACC_Q_K='memycash.accq';
 function accQueue(){try{var a=JSON.parse(localStorage.getItem(ACC_Q_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
