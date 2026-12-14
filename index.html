@@ -1965,8 +1965,9 @@ function pay(){
   items.forEach(function(i){var p=findP(i.id);if(p)p.qty=Math.max(0,num(p.qty)-i.qty)});
   ui.cart=[];ui.disc=null;
   if(!save()||!salesSaveMonth(sMonth(sale.ts))){dbBack(snap);ui.cart=cartKeep;ui.disc=discKeep;salesSaveAll();renderAll();return}
-  closeSheet();renderAll();toast('تم الدفع — '+money(total));
-  try{mcsReceiptSheet(sale.id)}catch(e){}
+  renderAll();toast('تم الدفع — '+money(total));
+  /* 1.2.95: منقفلش الشيت قبل ما نفتح الفاتورة — قفل الشيت كان بيعمل history.back اللي كان بيقفل الفاتورة بعد ما تفتح */
+  try{mcsReceiptSheet(sale.id)}catch(e){closeSheet()}
 }
 
 function productSheet(id){
@@ -2669,7 +2670,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.94';
+var APP_VER='1.2.95';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2746,7 +2747,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.94","notes":["إصلاح مهم: البرنامج بقى بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل ما يفضل على نسخة قديمة متخزنة على الجهاز","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.95","notes":["الفاتورة بقت تفضل مفتوحة بعد الدفع (قبل كده كانت بتظهر وتقفل على طول)","البرنامج بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل نسخة قديمة متخزنة","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
