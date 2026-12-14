@@ -2014,6 +2014,7 @@ function saveProduct(id){
   if(!save()){dbBack(snap);renderAll();return}
   if(_prev&&(_prev.sell!==sell||_prev.buy!==buy)){try{priceLog(id,name,_prev,{sell:sell,buy:buy})}catch(e){}}
   closeSheet();renderAll();toast(id?'تم تعديل المنتج':'تمت إضافة المنتج');
+  setTimeout(function(){try{syPushProducts()}catch(e){}},300);
 }
 /* ---------- سجل تغيير الأسعار ---------- */
 var PH_K='memycash.pricehist.v1';
@@ -2179,6 +2180,7 @@ function purchSave(){
   ui.purch={sup:'',lines:[]};
   closeSheet();renderAll();
   toast('اتحفظت فاتورة شراء '+money(total));
+  setTimeout(function(){try{syPushProducts()}catch(e){}},300);
 }
 function retSheet(id){
   var s=null;db.sales.forEach(function(x){if(x.id===id)s=x});
@@ -2364,7 +2366,7 @@ document.addEventListener('click',function(e){
       db.products=db.products.filter(function(p){return p.id!==pid});
       ui.cart=ui.cart.filter(function(c){return c.id!==pid});
       if(!save()){dbBack(dsnap);renderAll();break}
-      closeSheet();renderAll();toast('تم حذف المنتج');break;
+      closeSheet();renderAll();toast('تم حذف المنتج');setTimeout(function(){try{syPushProducts()}catch(e){}},300);break;
     case 'newPerson':personSheet(null);break;
     case 'savePerson':savePerson(el.getAttribute('data-id')||'');setTimeout(function(){try{syPushPeople()}catch(e){}},300);break;
     case 'doDelPerson':var cid=el.getAttribute('data-id'),csnap=dbSnap();
@@ -2667,7 +2669,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.90';
+var APP_VER='1.2.91';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2744,7 +2746,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.90","notes":["شاشة «جديد في التحديث» بقت تفتح وتوريك اللي اتغير في النسخة","سياسة الخصوصية جوه البرنامج مطابقة للمزامنة بين الأجهزة","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.91","notes":["أي تعديل في المنتجات أو الأسعار أو فاتورة شراء بيوصل لأجهزة المحل التانية على طول بدل ما يستنى دقيقة","شاشة «جديد في التحديث» بقت تفتح وتوريك اللي اتغير في النسخة","سياسة الخصوصية جوه البرنامج مطابقة للمزامنة بين الأجهزة","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
