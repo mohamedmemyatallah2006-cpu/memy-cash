@@ -53,7 +53,7 @@
   <div class="logo">م</div>
   <h1>سياسة الخصوصية</h1>
   <p>تطبيق Memy Cash — برنامج الكاشير والمخزون لأصحاب المحلات</p>
-  <div class="meta">آخر تحديث: 8 ديسمبر 2026</div>
+  <div class="meta">آخر تحديث: 13 ديسمبر 2026</div>
 </header>
 
 <div class="wrap">
@@ -102,8 +102,13 @@
         <td>لما توافق على التحديث</td>
       </tr>
       <tr>
+        <td>الكاميرا (مسح الباركود)</td>
+        <td>مفيش أي حاجة بتتبعت. صورة الكاميرا بتتعالج جوه التطبيق على الجهاز نفسه لحظة المسح، وبتتمسح من الذاكرة على طول. مفيش صور بتتحفظ ومفيش صور بتترفع لأي مكان.</td>
+        <td>لما تفتح شاشة المسح بس</td>
+      </tr>
+      <tr>
         <td>المساعد (اختياري)</td>
-        <td>لو إنت بنفسك ظبّطت رابط خدمة المساعد في الإعدادات، بيتكتب سؤالك مع بيانات محلك اللي ليها علاقة بالسؤال (منتجات، كميات، مبيعات) وبيتبعتوا للخدمة دي عشان تجاوبك. لو مظبطتش حاجة، الميزة مش بتشتغل ومفيش أي حاجة بتتبعت.</td>
+        <td>لو إنت بنفسك ظبّطت رابط خدمة المساعد وكوده في الإعدادات، بيتكتب سؤالك مع <b>إحصائيات مجمّعة</b> بس: مبيعات النهاردة/الأسبوع/الإجمالي، عدد الفواتير، أسماء المنتجات اللي قربت تخلص وكمياتها، وأكثر المنتجات مبيعًا. <b>مفيش أي بيانات عملاء</b> (أسماء أو تليفونات أو صور) ولا تفاصيل فواتير. لو مظبطتش حاجة، الميزة مش بتشتغل ومفيش أي حاجة بتتبعت.</td>
         <td>لما تسأل المساعد</td>
       </tr>
       <tr>
@@ -135,10 +140,24 @@
     <h2>٦. أذونات التطبيق</h2>
     <ul>
       <li><b>الإنترنت</b> — لفحص التحديث والترخيص، وللمساعد لو ظبطته، وللإعلانات.</li>
+      <li><b>الكاميرا</b> — لميزة مسح الباركود بس (تفاصيلها تحت).</li>
       <li><b>تثبيت تحديثات</b> — عشان البرنامج يقدر يثبّت نسخة جديدة نزّلها إنت.</li>
       <li><b>معرّف الإعلان (Advertising ID)</b> — بيستخدمه بانر إعلانات جوجل.</li>
     </ul>
-    <p>التطبيق مش بيطلب إذن الكاميرا ولا الميكروفون ولا جهات الاتصال ولا الموقع.</p>
+    <p>التطبيق مش بيطلب إذن الميكروفون ولا جهات الاتصال ولا الموقع.</p>
+  </section>
+
+  <section>
+    <h2>٦أ. الكاميرا ومسح الباركود</h2>
+    <p>التطبيق بيطلب صلاحية الكاميرا <b>لغرض واحد بس</b>: قراءة باركود المنتجات عشان تضيف الصنف للسلة بسرعة.</p>
+    <ul>
+      <li><b>الكاميرا مش بتشتغل غير لما إنت تفتح شاشة المسح.</b> مفيش أي تشغيل في الخلفية، ولحظة ما تقفل الشاشة الكاميرا بتتقفل فورًا.</li>
+      <li><b>الصورة بتتعالج على تليفونك.</b> قراءة الباركود بتحصل جوه التطبيق على الجهاز نفسه، من غير إنترنت.</li>
+      <li><b>مفيش صور بتتحفظ.</b> إطارات الكاميرا بتتقري في الذاكرة وبتتمسح على طول — مفيش ملف صورة بيتعمل ولا بيتخزن في معرض الصور.</li>
+      <li><b>مفيش صور بتتبعت.</b> ولا صورة ولا لقطة شاشة بتطلع من تليفونك لأي سيرفر، ولا لأي خدمة خارجية.</li>
+      <li><b>الباركود بس.</b> التطبيق بيقرا الأرقام المطبوعة في الباركود، ومش بيعمل تعرّف على وشوش ولا بيحلّل صور تانية.</li>
+    </ul>
+    <div class="note">تقدر تستخدم البرنامج من غير ما تدّي إذن الكاميرا خالص — هتكتب الباركود بإيدك أو تشتغل من غير باركود، وكل حاجة تانية بتفضل شغالة عادي.</div>
   </section>
 
   <section>
@@ -167,7 +186,7 @@
 
   <section class="en">
     <h2>English summary</h2>
-    <p>Memy Cash is a cashier and inventory app for small shops. It has no accounts and no sign-up. All shop data (products, prices, stock, customers, invoices) is stored only on the device, in the app's local storage; there is no server holding shop data and no sync. The app contacts the network only to: fetch <code>version.json</code> (update check), fetch <code>licenses.json</code> (licence status, sending only a hashed code, no shop data), download an app update when the user accepts it, call the optional assistant endpoint the user configures in Settings (the question plus related shop data is sent to that endpoint), and load Google AdMob banner ads, for which Google may process the device advertising ID and technical device data. No analytics or other trackers are used. Backups are JSON files written to the device's Downloads folder and are never sent anywhere. Deleting the app deletes all data. Contact: WhatsApp +20 101 170 3980. Last updated: 8 December 2026.</p>
+    <p>Memy Cash is a cashier and inventory app for small shops. It has no accounts and no sign-up. All shop data (products, prices, stock, customers, invoices) is stored only on the device, in the app's local storage; there is no server holding shop data and no sync. The app contacts the network only to: fetch <code>version.json</code> (update check), fetch <code>licenses.json</code> (licence status, sending only a hashed code, no shop data), download an app update when the user accepts it, call the optional assistant endpoint the user configures in Settings (the question plus aggregated shop statistics only: sales totals, invoice count, low-stock product names and top-selling product names — never customer names, phone numbers or photos), and load Google AdMob banner ads, for which Google may process the device advertising ID and technical device data. The camera permission is used for one purpose only: reading product barcodes. The camera runs only while the user has the scan screen open, frames are decoded on the device, and no image is stored or transmitted anywhere. No analytics or other trackers are used. Backups are JSON files written to the device's Downloads folder and are never sent anywhere. Deleting the app deletes all data. Contact: WhatsApp +20 101 170 3980. Last updated: 13 December 2026.</p>
   </section>
 
   <footer>Memy Cash · سياسة الخصوصية · 2026</footer>
