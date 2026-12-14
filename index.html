@@ -973,7 +973,7 @@ function cartInner(){
     var p=findP(c.id);if(!p)return;
     h+='<div class="ci" data-row="'+p.id+'"><span class="tile" style="width:34px;height:34px;border-radius:11px;font-size:14px;'+tileStyle(p.name||'')+'">'+esc(initial(p.name))+'</span>'+
       '<div class="grow"><div class="rname" style="font-size:13px">'+esc(p.name)+'</div>'+
-      '<div class="rmeta" data-pset="'+p.id+'" style="cursor:pointer">'+fmt(lineSum(c))+' ج.م'+(c.pr!=null?(' · '+fmt(linePrice(c))+' بدل '+fmt(p.sell)):'')+'</div></div>'+
+      '<div class="rmeta"'+(mcIsEmp()?'':' data-pset="'+p.id+'" style="cursor:pointer"')+'>'+fmt(lineSum(c))+' ج.م'+(c.pr!=null?(' · '+fmt(linePrice(c))+' بدل '+fmt(p.sell)):'')+'</div></div>'+
       '<div class="stepper"><button data-q="'+p.id+'" data-d="-1">−</button><span class="q" data-qset="'+p.id+'" style="cursor:pointer;min-width:36px;text-align:center">'+qtyFmt(c.qty)+'</span><button data-q="'+p.id+'" data-d="1">+</button></div>'+
       '<button class="ibtn" style="width:30px;height:30px;border-radius:9px" data-del="'+p.id+'"><svg width="15" height="15"><use href="#i-trash"/></svg></button>'+
     '</div>';
@@ -1862,6 +1862,7 @@ function priceSheet(id){
   setTimeout(function(){var e=document.getElementById('psetIn');if(e){try{e.focus();e.select()}catch(x){}}},180);
 }
 function priceSetSave(id){
+  if(mcIsEmp()){mcEmpBlock();closeSheet();return}
   var c=cartLine(id),p=findP(id);if(!c||!p){closeSheet();return}
   var v=num(($('#psetIn')||{}).value);
   if(!(v>0)){toast('اكتب سعر أكبر من صفر');return}
@@ -1869,6 +1870,7 @@ function priceSetSave(id){
   closeSheet();renderCart();toast('السعر اتغيّر في الفاتورة دي بس');
 }
 function priceSetReset(id){
+  if(mcIsEmp()){mcEmpBlock();closeSheet();return}
   var c=cartLine(id);if(c){try{delete c.pr}catch(e){c.pr=null}}
   closeSheet();renderCart();
 }
@@ -2321,7 +2323,7 @@ document.addEventListener('click',function(e){
     renderPeople();return}
   if(el.hasAttribute('data-cat')){ui.cat=el.getAttribute('data-cat');ui.cLimit=0;renderCashier();return}
   if(el.hasAttribute('data-qset')){qtySheet(el.getAttribute('data-qset'));return}
-  if(el.hasAttribute('data-pset')){priceSheet(el.getAttribute('data-pset'));return}
+  if(el.hasAttribute('data-pset')){if(mcIsEmp()){mcEmpBlock();return}priceSheet(el.getAttribute('data-pset'));return}
   if(el.hasAttribute('data-more')){
     var _k=el.getAttribute('data-more');
     ui[_k]=(Number(ui[_k]||0)||MC_PAGE)+MC_PAGE;
@@ -2665,7 +2667,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.87';
+var APP_VER='1.2.88';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2724,7 +2726,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.87","notes":["البيع بالوزن: زرار نص وربع كيلو، أو اكتب الكمية بنفسك (1.75 مثلاً)","مرتجع من غير فاتورة: الصنف يرجع للمخزون ويتخصم من حساب العميل لو حبيت","تعديل سعر صنف في الفاتورة — يعني خصم على الصنف نفسه","سجل تغيير أسعار المنتجات، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.88","notes":["تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن: نص وربع كيلو أو كمية مكتوبة","مرتجع من غير فاتورة، وسجل تغيير الأسعار","مشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
