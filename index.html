@@ -2480,7 +2480,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.83';
+var APP_VER='1.2.84';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4983,12 +4983,35 @@ function actPassSet(o){try{localStorage.setItem(ACT_PASS_K,JSON.stringify(o));re
 function actHash(pass){
   var L=licStore();
   var code=L&&L.code?normCode(L.code):'';
-  try{return liclHex(sha256(liclBytes('mc-pass|'+code+'|'+String(pass))))}catch(e){return ''}
+  return actHashWith(pass,code);
+}
+function actHashWith(pass,code){
+  try{return liclHex(sha256(liclBytes('mc-pass|'+normCode(code||'')+'|'+String(pass))))}catch(e){return ''}
+}
+/* أكواد الاشتراك القديمة: عشان كلمة سر صاحب المحل وكلمات سر الموظفين
+   تفضل شغالة بعد التجديد بكود جديد (الهاش مربوط بكود الاشتراك) */
+var PREV_CODES_K='memycash.prevCodes';
+function prevCodes(){try{var a=JSON.parse(localStorage.getItem(PREV_CODES_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function prevCodesAdd(c){
+  c=normCode(c||'');if(!c)return;
+  var a=prevCodes().filter(function(x){return x!==c});
+  a.push(c);
+  try{localStorage.setItem(PREV_CODES_K,JSON.stringify(a.slice(-3)))}catch(e){}
 }
 function actPassOk(pass){
   var P=actPassGet();
   if(!P||!P.h)return false;
-  return actHash(pass)===P.h;
+  var h=actHash(pass);
+  if(h===P.h)return true;
+  var L=prevCodes();
+  for(var i=0;i<L.length;i++){
+    if(actHashWith(pass,L[i])===P.h){
+      P.h=h;P.mig=Date.now();
+      try{actPassSet(P)}catch(e){}
+      return true;
+    }
+  }
+  return false;
 }
 
 /* ---------- صلاحيات الموظف (1.2.75) ---------- */
@@ -5266,6 +5289,13 @@ function actRender(){
   if(actView==='type'){
     h+=actHead(active?esc(shop):'تفعيل الجهاز');
     h+=actSteps(1);
+    /* لو الجهاز عليه اشتراك بس مش شغال: نقول السبب فوق خانة الكود */
+    if(!active&&st.L){
+      var _why=st.state==='expired'?('الاشتراك خلص يوم '+dstr(st.exp)+' — فعّل بكود جديد عشان تفتح البرنامج.')
+        :(st.state==='clock'?'تاريخ التليفون اتغيّر لورا، فمش قادر أتأكد من الاشتراك — رجّع التاريخ تلقائي (Automatic) وجرّب تاني.'
+        :'الكود اللي على الجهاز متوقف — كلّم صاحب البرنامج.');
+      h+='<div class="a-card" style="margin-bottom:10px;background:#FFF3F0;border:1px solid #F1C9C0"><div style="font-weight:900;color:#A8321F;font-size:13px;line-height:1.8">'+esc(_why)+'</div></div>';
+    }
     h+='<div class="a-card">';
     h+='<div class="a-h">'+(active?'اختار نوع الجهاز':'فعّل الجهاز')+'</div>';
     h+='<div class="a-hs">'+(active?'الجهاز ده هيشتغل إيه؟ صاحب المحل بس هو اللي محتاج كلمة سر.':'كود الاشتراك + نوع الجهاز. صاحب المحل بس هو اللي محتاج كلمة سر.')+'</div>';
@@ -5372,6 +5402,8 @@ function actNext(){
     var exp=licExp(p.expDay);
     if(Date.now()>exp){actMsg='الكود ده خلص يوم '+dstr(exp)+'، اطلب كود جديد';actRender();return}
     if(p.name){db.shop=p.name;try{save()}catch(e){}}
+    var _oldL=licStore(),_oldCode=(_oldL&&_oldL.code)?normCode(_oldL.code):'';
+    if(_oldCode&&_oldCode!==normCode(v))prevCodesAdd(_oldCode);
     licSave({code:v,expDay:p.expDay,serial:p.serial,months:p.months,name:p.name||db.shop||'',at:Date.now()});
     actLSdel('memycash.actCode');
     actMsg='';
@@ -5438,6 +5470,7 @@ function actEmpGo(){
 }
 function actFinish(){
   actHide();
+  try{document.body.classList.remove('locked')}catch(e0){}
   var lk=document.getElementById('lock');
   if(lk)lk.style.display='none';
   try{
@@ -5803,6 +5836,25 @@ function stfGen(){
   var inp=box.querySelector('#stfNewPass');
   if(inp){inp.value=String(Math.floor(1000+Math.random()*9000));try{inp.focus()}catch(e){}}
 }
+function stfPassOk(rec,p){
+  if(!rec||!rec.ph)return false;
+  if(rec.ph===stfHash(rec.name,p))return true;
+  var L=prevCodes();
+  for(var i=0;i<L.length;i++){
+    var h='';
+    try{h=liclHex(sha256(liclBytes('mc-staff|'+sySha256(L[i])+'|'+stfNorm(rec.name)+'|'+String(p))))}catch(e){h=''}
+    if(h&&h===rec.ph){
+      try{
+        var L2=stfList();
+        for(var j=0;j<L2.length;j++)if(String(L2[j].id)===String(rec.id)){L2[j].ph=stfHash(rec.name,p);L2[j].at=Date.now()}
+        stfSave(L2);
+        if(window.MC&&window.MC.staff&&window.MC.staff.push)setTimeout(function(){try{window.MC.staff.push(function(){})}catch(e2){}},400);
+      }catch(e3){}
+      return true;
+    }
+  }
+  return false;
+}
 function stfLogin(){
   var box=document.getElementById('mcStf');
   var n=((box.querySelector('#stfName')||{}).value||'').trim();
@@ -5816,7 +5868,7 @@ function stfLogin(){
     var rec=stfFind(n);
     if(!rec){stfMsg='مفيش موظف بالاسم ده — راجع صاحب المحل';stfRender();return}
     if(rec.on===false){stfMsg='الحساب ده موقوف — كلّم صاحب المحل';stfRender();return}
-    if(!rec.ph||rec.ph!==stfHash(rec.name,p)){stfMsg='كلمة السر غلط';stfRender();return}
+    if(!stfPassOk(rec,p)){stfMsg='كلمة السر غلط';stfRender();return}
     stfSetCurrent({id:rec.id,name:rec.name,at:Date.now()});
     stfMsg='';
     stfHide();
@@ -5841,7 +5893,7 @@ function stfLogin(){
     stfBusy=false;
     if(!rec){stfMsg='مفيش موظف بالاسم ده — راجع صاحب المحل';stfRender();return}
     if(rec.on===false){stfMsg='الحساب ده موقوف — كلّم صاحب المحل';stfRender();return}
-    if(!rec.ph||rec.ph!==stfHash(rec.name,p)){stfMsg='كلمة السر غلط';stfRender();return}
+    if(!stfPassOk(rec,p)){stfMsg='كلمة السر غلط';stfRender();return}
     stfSetCurrent({id:rec.id,name:rec.name,at:Date.now()});
     stfMsg='';
     stfHide();
