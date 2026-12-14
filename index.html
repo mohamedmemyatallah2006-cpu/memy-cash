@@ -2480,7 +2480,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.82';
+var APP_VER='1.2.83';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -5834,7 +5834,10 @@ function stfLogin(){
       tryLocal();return;
     }
     var rec=null;
-    for(var i=0;i<(list||[]).length;i++)if(stfNorm(list[i].name)===stfNorm(n))rec=list[i];
+    /* لو السيرفر لسه ماعندهوش لستة موظفين، نستخدم اللستة اللي على الجهاز
+       (كان بيقول «مفيش موظف بالاسم ده» لموظف موجود فعلاً) */
+    var _L=(Array.isArray(list)&&list.length)?list:stfList();
+    for(var i=0;i<_L.length;i++)if(stfNorm(_L[i].name)===stfNorm(n))rec=_L[i];
     stfBusy=false;
     if(!rec){stfMsg='مفيش موظف بالاسم ده — راجع صاحب المحل';stfRender();return}
     if(rec.on===false){stfMsg='الحساب ده موقوف — كلّم صاحب المحل';stfRender();return}
