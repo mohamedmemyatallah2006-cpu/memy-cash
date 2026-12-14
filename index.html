@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.71';
+var APP_VER='1.2.72';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4327,16 +4327,20 @@ privacyIntro=function(){
 
 
 /* ===================== مزامنة بين الأجهزة (1.2.67) — إضافي ===================== */
+/* ---------- إعدادات المشروع (متظبطة جوه الكود) ---------- */
+var DEFAULT_SYNC_URL='https://memy-cash-default-rtdb.europe-west1.firebasedatabase.app';
+var DEFAULT_SYNC_KEY='AIzaSyDqbaEoz11CK3FI2KIhdu2ppyEiAfPhdjM';
+
 var SY_URL_K='memycash.syncUrl', SY_API_K='memycash.syncApi', SY_Q_K='memycash.syncq',
     SY_ROLE_K='memycash.syncRole', SY_LAST_K='memycash.syncLast', SY_AUTH_K='memycash.syncAuth',
     SY_PROD_K='memycash.syncProdAt';
 
-var sy={conn:false,timer:0,poll:0,busy:false,lastErr:'',backoff:0,abort:null};
+var sy={conn:false,timer:0,poll:0,busy:false,lastErr:'',backoff:0,abort:null,pullT:0};
 
 function syLS(k){try{return String(localStorage.getItem(k)||'')}catch(e){return ''}}
 function syLSset(k,v){try{localStorage.setItem(k,String(v||''))}catch(e){}}
-function syUrl(){return syLS(SY_URL_K).replace(/\/+$/,'')}
-function syApi(){return syLS(SY_API_K)}
+function syUrl(){var v=syLS(SY_URL_K)||DEFAULT_SYNC_URL;return String(v).replace(/\/+$/,'')}
+function syApi(){return syLS(SY_API_K)||DEFAULT_SYNC_KEY}
 function syRole(){return syLS(SY_ROLE_K)||'owner'}
 function syQueue(){try{var a=JSON.parse(localStorage.getItem(SY_Q_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function syQueueSet(a){try{localStorage.setItem(SY_Q_K,JSON.stringify(a.slice(-500)))}catch(e){}}
@@ -4450,8 +4454,9 @@ function syApplySale(s){
   });
   var sale={id:id,ts:ts,total:Number(s.total)||0,sub:Number(s.sub||s.total)||0,disc:s.disc||null,items:items,dev:String(s.dev||''),sy:1};
   db.sales.push(sale);
-  /* خصم المخزون عندنا كمان (بالمطابقة بالاسم) */
-  items.forEach(function(it){
+  /* خصم المخزون: صاحب المحل بيخصم لنفسه وللموظف. الموظف مخزونه = نسخة صاحب المحل
+     (عشان مايتخصمش مرتين: مرة في النسخة ومرة في البيعة الجاية) */
+  if(syRole()!=='emp')items.forEach(function(it){
     if(!it.name)return;
     for(var j=0;j<db.products.length;j++){
       var p=db.products[j];
@@ -4476,7 +4481,10 @@ function syApplyObj(obj){
       if(v&&typeof v==='object'&&v.id&&syApplySale(v))n++;
     }
   }
-  if(n){try{renderAll()}catch(e){} syPaint();}
+  if(n){
+    try{renderAll()}catch(e){} syPaint();
+    if(syRole()==='emp')syPullSoon(); else {try{syPushProducts()}catch(e){}}
+  }
   return n;
 }
 
@@ -4587,6 +4595,10 @@ function syPoll(){
 }
 
 /* ---------- المنتجات: نسخة صاحب المحل هي الأصل ---------- */
+function syPullSoon(){
+  clearTimeout(sy.pullT);
+  sy.pullT=setTimeout(function(){try{syPullProductsEmp()}catch(e){}},1500);
+}
 function syProdHash(list){
   try{return sySha256(JSON.stringify((list||[]).map(function(p){return [p.name,p.sell,p.buy,p.qty,p.unit,p.cat]})))}
   catch(e){return ''}
@@ -4681,10 +4693,9 @@ renderSettings=function(){
     box.id='syBox';
     box.style.cssText='margin-top:18px';
     box.innerHTML='<h2 style="font-size:17px;margin:0 0 8px">المزامنة بين الأجهزة</h2>'+
-      '<div class="field"><label>لينك المزامنة</label><input id="s-syUrl" dir="ltr" style="text-align:left" autocomplete="off" value="'+esc(syUrl())+'" placeholder="https://...firebasedatabase.app"><div class="hint">لينك قاعدة البيانات من Firebase. نفس اللينك وكود الاشتراك نفسه على جهاز صاحب المحل وجهاز الموظف.</div></div>'+
-      '<div class="field"><label>مفتاح الويب — Web API key (مطلوب)</label><input id="s-syApi" dir="ltr" style="text-align:left" autocomplete="off" value="'+esc(syApi())+'" placeholder="Web API key"><div class="hint">من إعدادات المشروع ← Web API key. لازم تحطه، لأن القواعد بتسمح بالقراءة والكتابة للمسجلين بس، وكل جهاز بيدخل مجهول بالمفتاح ده.</div></div>'+
+      '<div class="hint" style="margin:0 0 12px">المزامنة متظبطة جوه البرنامج — مش محتاج تحط أي حاجة. بس لازم نفس كود الاشتراك يكون على الجهازين.</div>'+
       '<div class="field"><label>نوع الجهاز</label><select id="s-syRole"><option value="owner"'+(syRole()==='owner'?' selected':'')+'>صاحب المحل (المنتجات بتترفع من هنا)</option><option value="emp"'+(syRole()!=='owner'?' selected':'')+'>موظف (بيبيع بس — المنتجات بتنزل من جهاز صاحب المحل)</option></select></div>'+
-      '<button class="btn soft" data-act="sySave"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ إعدادات المزامنة</button>'+
+      '<button class="btn soft" data-act="sySave"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ نوع الجهاز</button>'+
       '<div id="syState" style="margin-top:10px;font-size:13px;font-weight:800;color:#6E7F7A;text-align:center">—</div>'+
       '<button class="btn ghost" style="margin-top:8px" data-act="syNow">مزامنة الآن</button>';
     var parent=anchor&&anchor.parentNode?anchor.parentNode:v;
@@ -4698,12 +4709,9 @@ document.addEventListener('click',function(e){
   var act=b.getAttribute('data-act');
   if(act==='sySave'){
     try{
-      syLSset(SY_URL_K,String((document.getElementById('s-syUrl')||{}).value||'').trim());
-      syLSset(SY_API_K,String((document.getElementById('s-syApi')||{}).value||'').trim());
       syLSset(SY_ROLE_K,(document.getElementById('s-syRole')||{}).value||'owner');
-      syAuthSet(null);
       renderAll();
-      toast(syUrl()?'تم حفظ إعدادات المزامنة':'اتمسحت المزامنة');
+      toast('تم حفظ نوع الجهاز');
       syStart();
     }catch(err){}
   }else{
