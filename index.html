@@ -1142,7 +1142,7 @@ function renderReports(){
       var n=(s.items||[]).reduce(function(a,i){return a+num(i.qty)},0);
       var isRet=!!s.ret;
       h+='<div class="row"><span class="ibtn" style="background:'+(isRet?'#FBE9E4':'var(--mint)')+';color:'+(isRet?'#A8321F':'var(--teal)')+'"><svg width="17" height="17"><use href="#'+(isRet?'i-back':'i-cart')+'"/></svg></span>'+
-        '<div class="grow"><div class="rname"'+(isRet?' style="color:#A8321F"':'')+'>'+(isRet?'− ':'')+fmt(Math.abs(num(s.total)))+' ج.م'+(isRet?' · مرتجع':'')+'</div><div class="rmeta">'+dayLabel(s.ts)+' · '+arCount(n,'منتج','منتجات')+'</div></div>'+
+        '<div class="grow"><div class="rname"'+(isRet?' style="color:#A8321F"':'')+'>'+(isRet?'− ':'')+fmt(Math.abs(num(s.total)))+' ج.م'+(isRet?' · مرتجع':'')+'</div><div class="rmeta">'+dayLabel(s.ts)+' · '+arCount(n,'منتج','منتجات')+(s.emp?' · '+esc(s.emp):'')+'</div></div>'+
         '<button class="ibtn" data-sale="'+s.id+'"><svg width="16" height="16"><use href="#i-edit"/></svg></button></div>';
     });
     h+='</div>';
@@ -2342,7 +2342,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.72';
+var APP_VER='1.2.73';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -4453,6 +4453,7 @@ function syApplySale(s){
     items.push({id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0});
   });
   var sale={id:id,ts:ts,total:Number(s.total)||0,sub:Number(s.sub||s.total)||0,disc:s.disc||null,items:items,dev:String(s.dev||''),sy:1};
+  if(s.emp)sale.emp=String(s.emp);
   db.sales.push(sale);
   /* خصم المخزون: صاحب المحل بيخصم لنفسه وللموظف. الموظف مخزونه = نسخة صاحب المحل
      (عشان مايتخصمش مرتين: مرة في النسخة ومرة في البيعة الجاية) */
@@ -4493,7 +4494,16 @@ function syEnqueueSale(sale){
   if(!sale||!sale.id)return;
   var q=syQueue();
   for(var i=0;i<q.length;i++)if(q[i].id===sale.id)return;
-  q.push({id:sale.id,ts:Number(sale.ts)||Date.now(),total:Number(sale.total)||0,sub:Number(sale.sub||sale.total)||0,disc:sale.disc||null,dev:syDevId(),items:(sale.items||[]).map(function(it){return {id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0}})});
+  var rec={id:sale.id,ts:Number(sale.ts)||Date.now(),total:Number(sale.total)||0,sub:Number(sale.sub||sale.total)||0,disc:sale.disc||null,dev:syDevId(),items:(sale.items||[]).map(function(it){return {id:String(it.id||''),name:String(it.name||''),price:Number(it.price)||0,qty:Number(it.qty)||0}})};
+  var empName=sale.emp?String(sale.emp):'';
+  if(!empName){
+    try{
+      var rr='';try{rr=window.MC.act.role()}catch(e1){}
+      if(rr==='emp'&&window.MC.staff){var cc=window.MC.staff.current();if(cc&&cc.name)empName=String(cc.name)}
+    }catch(e2){}
+  }
+  if(empName)rec.emp=empName;
+  q.push(rec);
   syQueueSet(q);
   syPaint();
   setTimeout(syFlush,300);
@@ -4605,6 +4615,7 @@ function syProdHash(list){
 }
 function syPushProducts(){
   if(syRole()!=='owner')return;
+  try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='owner')return}catch(e){}
   var url=syUrl();if(!url||!syApi())return;
   if(document.body.classList.contains('locked'))return;
   var h=syProdHash(db.products);
@@ -4639,6 +4650,7 @@ function syPullProducts(){
 }
 function syPullProductsEmp(){
   if(syRole()==='owner')return;
+  try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='emp')return}catch(e){}
   var url=syUrl();if(!url||!syApi())return;
   syToken(function(err,tok){
     if(err)return;
@@ -4694,22 +4706,24 @@ renderSettings=function(){
     box.style.cssText='margin-top:18px';
     box.innerHTML='<h2 style="font-size:17px;margin:0 0 8px">المزامنة بين الأجهزة</h2>'+
       '<div class="hint" style="margin:0 0 12px">المزامنة متظبطة جوه البرنامج — مش محتاج تحط أي حاجة. بس لازم نفس كود الاشتراك يكون على الجهازين.</div>'+
-      '<div class="field"><label>نوع الجهاز</label><select id="s-syRole"><option value="owner"'+(syRole()==='owner'?' selected':'')+'>صاحب المحل (المنتجات بتترفع من هنا)</option><option value="emp"'+(syRole()!=='owner'?' selected':'')+'>موظف (بيبيع بس — المنتجات بتنزل من جهاز صاحب المحل)</option></select></div>'+
-      '<button class="btn soft" data-act="sySave"><svg width="18" height="18"><use href="#i-check"/></svg> حفظ نوع الجهاز</button>'+
+      '<div class="field"><label>نوع الجهاز</label><div style="background:#F2FBF8;border:1.5px solid #CFE9E1;border-radius:14px;padding:11px 13px;font-size:13.5px;font-weight:900;color:#0E6B5B">'+(syRole()==='emp'?'موظف — بيبيع بس':'صاحب المحل — المنتجات بتترفع من هنا')+'</div><div class="hint">بيتحدد وقت التفعيل. تغييره بيحتاج كلمة سر صاحب المحل.</div></div>'+
+      '<button class="btn ghost" data-act="syType">تغيير نوع الجهاز</button>'+
       '<div id="syState" style="margin-top:10px;font-size:13px;font-weight:800;color:#6E7F7A;text-align:center">—</div>'+
-      '<button class="btn ghost" style="margin-top:8px" data-act="syNow">مزامنة الآن</button>';
+      '<button class="btn ghost" style="margin-top:8px" data-act="syNow">مزامنة الآن</button>'+
+      (syRole()==='owner'?'<button class="btn ghost" style="margin-top:8px" data-act="syStaff"><svg width="18" height="18"><use href="#i-users"/></svg> حسابات الموظفين</button>':'');
     var parent=anchor&&anchor.parentNode?anchor.parentNode:v;
     if(anchor&&anchor.parentNode)parent.insertBefore(box,anchor.nextSibling);else v.appendChild(box);
     syPaint();
   }catch(e){}
 };
 document.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('[data-act="sySave"],[data-act="syNow"]'):null;
+  var b=e.target&&e.target.closest?e.target.closest('[data-act="sySave"],[data-act="syNow"],[data-act="syType"]'):null;
   if(!b)return;
   var act=b.getAttribute('data-act');
-  if(act==='sySave'){
+  if(act==='syType'){
+    try{if(window.MC&&window.MC.act)window.MC.act.open('type')}catch(err){}
+  }else if(act==='sySave'){
     try{
-      syLSset(SY_ROLE_K,(document.getElementById('s-syRole')||{}).value||'owner');
       renderAll();
       toast('تم حفظ نوع الجهاز');
       syStart();
@@ -4766,6 +4780,723 @@ if(window.MC){
   window.MC.sync={start:syStart,flush:syFlush,status:syStatus,key:syShopKey,sha:sySha256};
   window.MC.pay=pay;
 }
+
+/* ================================================================
+   شاشة التفعيل الجديدة (تصميم ب): كود ← نوع الجهاز ← كلمة سر
+   كل حاجة هنا زيادة على البرنامج القديم — مفيش تعديل على أي كود شغال
+   ================================================================ */
+var ACT_ROLE_K='memycash.role', ACT_PASS_K='memycash.pass', ACT_AT_K='memycash.roleAt';
+var actUnlocked=false, actTimer=0, actView='', actType='owner', actMsg='';
+
+function actLS(k){try{return String(localStorage.getItem(k)||'')}catch(e){return ''}}
+function actLSset(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+function actLSdel(k){try{localStorage.removeItem(k)}catch(e){}}
+function actRole(){
+  var r=actLS(ACT_ROLE_K);
+  if(r==='owner'||r==='emp')return r;
+  return '';
+}
+function actPassGet(){try{return JSON.parse(localStorage.getItem(ACT_PASS_K)||'null')}catch(e){return null}}
+function actPassSet(o){try{localStorage.setItem(ACT_PASS_K,JSON.stringify(o));return true}catch(e){return false}}
+function actHash(pass){
+  var L=licStore();
+  var code=L&&L.code?normCode(L.code):'';
+  try{return liclHex(sha256(liclBytes('mc-pass|'+code+'|'+String(pass))))}catch(e){return ''}
+}
+function actPassOk(pass){
+  var P=actPassGet();
+  if(!P||!P.h)return false;
+  return actHash(pass)===P.h;
+}
+function actSaveRole(role){
+  actLSset(ACT_ROLE_K,role);
+  actLSset(ACT_AT_K,String(Date.now()));
+  try{actLSset(SY_ROLE_K,role)}catch(e){}
+}
+
+/* ---------- أكواد الاسترجاع: RCV-XXXX-... (نسخة 2 من نفس توقيع الأكواد) ---------- */
+function actRecoveryMake(serial,nonce){
+  var p=new Uint8Array(5);
+  p[0]=(2<<4)&255;
+  p[1]=(serial>>8)&255;p[2]=serial&255;
+  p[3]=(nonce>>8)&255;p[4]=nonce&255;
+  var tag=hmac(licKey(),p);
+  var s=b32enc(bitsOf(p,40).concat(bitsOf(tag,160)));
+  var out='RCV';
+  for(var i=0;i<s.length;i+=4)out+='-'+s.slice(i,i+4);
+  return out;
+}
+function actRecoveryParse(input){
+  var raw=String(input||'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+  if(raw.indexOf('RCV')===0)raw=raw.slice(3);
+  if(raw.length!==40)return null;
+  var bits=b32dec(raw);
+  if(!bits)return null;
+  var pb=bits.slice(0,40),tb=bits.slice(40,200);
+  var p=bitsToBytes(pb);
+  var wb=bitsOf(hmac(licKey(),p),20);
+  for(var i=0;i<20;i++){if(tb[i]!==wb[i])return null}
+  var ver=(p[0]>>4)&15;
+  if(ver!==2)return null;
+  return {serial:(p[1]<<8)|p[2],nonce:(p[3]<<8)|p[4]};
+}
+
+/* ---------- ستايل الشاشة ---------- */
+function actStyle(){
+  if(document.getElementById('actCss'))return;
+  var st=document.createElement('style');
+  st.id='actCss';
+  st.textContent=[
+  '#mcAct{position:fixed;inset:0;z-index:900;display:none;flex-direction:column;padding:22px 18px 18px;overflow-y:auto;',
+  'background:radial-gradient(circle at 82% 8%,rgba(23,161,135,.55),transparent 42%),radial-gradient(circle at 10% 92%,rgba(255,194,75,.22),transparent 40%),linear-gradient(165deg,#127E6C 0%,#0E6B5B 45%,#0A5A4C 100%);',
+  'font-family:"Cairo","Noto Kufi Arabic",Tahoma,Arial,sans-serif;color:#17231F;direction:rtl}',
+  '#mcAct.on{display:flex}',
+  '#mcAct .a-top{display:flex;align-items:center;gap:10px;margin-bottom:18px}',
+  '#mcAct .a-mini{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}',
+  '#mcAct .a-wm{color:#fff;font-size:15px;font-weight:900;letter-spacing:-.2px}',
+  '#mcAct .a-wm small{display:block;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.72);letter-spacing:0}',
+  '#mcAct .a-steps{display:flex;align-items:center;gap:5px;margin:0 2px 16px}',
+  '#mcAct .a-st{display:flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap}',
+  '#mcAct .a-st b{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);flex:0 0 auto}',
+  '#mcAct .a-st span{font-size:10.5px;font-weight:800;color:rgba(255,255,255,.72);white-space:nowrap}',
+  '#mcAct .a-st.act b{background:#FFC24B;color:#6B4700;border-color:#FFC24B}',
+  '#mcAct .a-st.act span{color:#fff}',
+  '#mcAct .a-st.done b{background:#fff;color:#0E6B5B;border-color:#fff}',
+  '#mcAct .a-st.done span{color:#fff}',
+  '#mcAct .a-bar{height:1px;background:rgba(255,255,255,.25);flex:1 1 auto;min-width:8px}',
+  '#mcAct .a-card{background:#FFFDF8;border-radius:26px;padding:18px 16px;box-shadow:0 22px 44px rgba(4,42,35,.35);flex:0 0 auto}',
+  '#mcAct .a-h{font-size:20px;font-weight:900;letter-spacing:-.3px}',
+  '#mcAct .a-hs{font-size:12.5px;color:#6E7F7A;font-weight:700;line-height:1.7;margin:4px 0 15px}',
+  '#mcAct .a-lab{font-size:12px;font-weight:800;color:#3C4A45;margin:0 0 7px;display:block}',
+  '#mcAct .a-inp{width:100%;height:54px;border-radius:15px;border:1.6px solid #EBE0CC;background:#fff;padding:0 15px;display:flex;align-items:center;font-size:16px;font-weight:800;color:#17231F;font-family:inherit}',
+  '#mcAct input.a-inp{outline:none}',
+  '#mcAct .a-inp.mono{direction:ltr;text-align:left;font-family:ui-monospace,"Courier New",monospace;font-size:14px;letter-spacing:.6px}',
+  '#mcAct .a-inp.bad{border-color:#E2A79E;background:#FFF7F6}',
+  '#mcAct .a-fld{margin-bottom:12px}',
+  '#mcAct .a-row{display:flex;align-items:center;gap:11px;border:1.6px solid #EBE0CC;border-radius:16px;padding:12px;background:#fff;margin-bottom:9px;cursor:pointer}',
+  '#mcAct .a-row.sel{border-color:#0E6B5B;background:#F1FAF7;box-shadow:0 8px 18px rgba(14,107,91,.10)}',
+  '#mcAct .a-ic{width:38px;height:38px;border-radius:12px;background:#E3F4EE;color:#0E6B5B;display:flex;align-items:center;justify-content:center;flex:0 0 auto}',
+  '#mcAct .a-ic svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+  '#mcAct .a-row.sel .a-ic{background:#0E6B5B;color:#fff}',
+  '#mcAct .a-t{font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+  '#mcAct .a-s{font-size:11.5px;color:#6E7F7A;font-weight:700;margin-top:2px;line-height:1.6}',
+  '#mcAct .a-tag{font-size:10px;font-weight:900;border-radius:99px;padding:2px 7px;background:#E3F4EE;color:#0E6B5B;white-space:nowrap}',
+  '#mcAct .a-tag.warn{background:#FFE9BE;color:#6B4700}',
+  '#mcAct .a-pick{width:21px;height:21px;border-radius:50%;border:2px solid #D8CFBD;background:#fff;flex:0 0 auto;margin-inline-start:auto}',
+  '#mcAct .a-row.sel .a-pick{border-color:#0E6B5B;background:#0E6B5B;box-shadow:inset 0 0 0 4px #fff}',
+  '#mcAct .a-btn{margin-top:14px;height:56px;border-radius:16px;background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 22px rgba(14,107,91,.3);font-family:inherit;width:100%;border:0}',
+  '#mcAct .a-btn.ghost{background:#fff;color:#0E6B5B;border:1.6px solid #EBE0CC;box-shadow:none;height:50px;margin-top:10px}',
+  '#mcAct .a-link{text-align:center;font-size:12px;font-weight:900;color:#0E6B5B;margin-top:11px;cursor:pointer}',
+  '#mcAct .a-help{text-align:center;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.8);margin-top:14px;line-height:1.8}',
+  '#mcAct .a-help a{color:#fff;text-decoration:underline}',
+  '#mcAct .a-badge{width:52px;height:52px;border-radius:17px;background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:11px;box-shadow:0 10px 20px rgba(14,107,91,.25)}',
+  '#mcAct .a-badge svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}',
+  '#mcAct .a-list{margin-top:4px}',
+  '#mcAct .a-li{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:800;padding:7px 0;border-bottom:1px dashed #EBE0CC}',
+  '#mcAct .a-li:last-child{border:0}',
+  '#mcAct .a-li i{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;font-weight:900;flex:0 0 auto}',
+  '#mcAct .a-li.y i{background:#E3F4EE;color:#0E6B5B}',
+  '#mcAct .a-li.n i{background:#FDE7E4;color:#A8321F}',
+  '#mcAct .a-li.n{color:#8A9A95}',
+  '#mcAct .a-chip{display:inline-flex;align-items:center;gap:6px;background:#E3F4EE;color:#0E6B5B;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:900;margin-top:2px}',
+  '#mcAct .a-err{font-size:12px;font-weight:800;color:#A8321F;margin-top:8px;min-height:16px}',
+  '#mcAct .a-ok{font-size:12px;font-weight:800;color:#0E6B5B;margin-top:8px}'
+  ].join('');
+  document.head.appendChild(st);
+}
+var ACT_ICO={
+  store:'<svg viewBox="0 0 24 24"><path d="M3 9.5 5 4h14l2 5.5"/><path d="M4 9.5V20h16V9.5"/><path d="M9 20v-6h6v6"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>',
+  key:'<svg viewBox="0 0 24 24"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5 19.5 4M16 7.5l2.5 2.5"/></svg>'
+};
+
+/* ---------- بناء الشاشة ---------- */
+function actMount(){
+  actStyle();
+  if(document.getElementById('mcAct'))return;
+  var d=document.createElement('div');
+  d.id='mcAct';
+  d.setAttribute('role','dialog');
+  d.setAttribute('aria-modal','true');
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){
+    var t=e.target;
+    var row=t.closest?t.closest('[data-atype]'):null;
+    if(row){actType=row.getAttribute('data-atype');actRender();return}
+    var b=t.closest?t.closest('[data-act2]'):null;
+    if(!b)return;
+    var a=b.getAttribute('data-act2');
+    if(a==='next')actNext();
+    else if(a==='owner')actOwnerStep();
+    else if(a==='savePass')actSavePass();
+    else if(a==='unlock')actUnlock();
+    else if(a==='forgot'){actView='recovery';actMsg='';actRender()}
+    else if(a==='recover')actRecover();
+    else if(a==='empGo')actEmpGo();
+    else if(a==='back'){actView='type';actMsg='';actRender()}
+  },false);
+}
+function actSteps(n){
+  var L=['<div class="a-steps">'];
+  function st(i,txt){
+    var cls=i<n?'done':(i===n?'act':'');
+    L.push('<div class="a-st '+cls+'"><b>'+(i<n?'✓':i)+'</b><span>'+txt+'</span></div>');
+    if(i<3)L.push('<div class="a-bar"></div>');
+  }
+  st(1,'الكود');st(2,'النوع');st(3,'كلمة السر');
+  L.push('</div>');
+  return L.join('');
+}
+function actHead(sub){
+  return '<div class="a-top"><div class="a-mini">م</div><div class="a-wm">Memy Cash<small>'+esc(sub)+'</small></div></div>';
+}
+function actRender(){
+  actMount();
+  if(actView==='emplogin'&&window.MC&&window.MC.staff){actHide();window.MC.staff.login();return}
+  var box=document.getElementById('mcAct');
+  if(!box)return;
+  var st=licState();
+  var active=(st.state==='active');
+  var L=st.L||null;
+  var role=actRole();
+  var pass=actPassGet();
+  var shop=L&&L.name?L.name:(db&&db.shop?db.shop:'محلك');
+  var h='';
+  if(actView==='type'){
+    h+=actHead(active?esc(shop):'تفعيل الجهاز');
+    h+=actSteps(1);
+    h+='<div class="a-card">';
+    h+='<div class="a-h">'+(active?'اختار نوع الجهاز':'فعّل الجهاز')+'</div>';
+    h+='<div class="a-hs">'+(active?'الجهاز ده هيشتغل إيه؟ صاحب المحل بس هو اللي محتاج كلمة سر.':'كود الاشتراك + نوع الجهاز. صاحب المحل بس هو اللي محتاج كلمة سر.')+'</div>';
+    if(active){
+      h+='<div class="a-fld"><label class="a-lab">كود الاشتراك</label><div class="a-inp mono" style="opacity:.75">'+esc(L&&L.code?L.code:'مفعّل')+'</div></div>';
+    }else{
+      h+='<div class="a-fld"><label class="a-lab">كود الاشتراك</label><input id="actCode" class="a-inp mono" placeholder="MEMY-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false" value="'+esc(actLS('memycash.actCode'))+'"></div>';
+    }
+    h+='<label class="a-lab">نوع الجهاز</label>';
+    h+='<div class="a-row'+(actType==='owner'?' sel':'')+'" data-atype="owner"><div class="a-ic">'+ACT_ICO.store+'</div>'+
+       '<div><div class="a-t">صاحب المحل <span class="a-tag warn">بكلمة سر</span></div><div class="a-s">بيتحكم في المنتجات والأسعار والتقارير</div></div><div class="a-pick"></div></div>';
+    h+='<div class="a-row'+(actType==='emp'?' sel':'')+'" data-atype="emp"><div class="a-ic">'+ACT_ICO.user+'</div>'+
+       '<div><div class="a-t">موظف <span class="a-tag">من غير كلمة سر</span></div><div class="a-s">بيبيع بس — المنتجات بتنزل من جهاز صاحب المحل</div></div><div class="a-pick"></div></div>';
+    h+='<div class="a-err">'+esc(actMsg)+'</div>';
+    h+='<button class="a-btn" data-act2="next">كمّل</button>';
+    h+='</div>';
+    h+='<div class="a-help">الجهازين لازم يكونوا بنفس كود الاشتراك<br>عشان البيوع توصل لبعضها لحظيًا'+(st.state==='expired'?'<br><a href="'+esc(waURL())+'" target="_blank" rel="noopener">اشتراكك خلص — كلمني على واتساب</a>':'')+'</div>';
+  }else if(actView==='emp'){
+    h+=actHead('موظف');
+    h+=actSteps(2);
+    h+='<div class="a-card"><div class="a-badge">'+ACT_ICO.user+'</div>';
+    h+='<div class="a-h">دخول كموظف</div>';
+    h+='<div class="a-hs">مفيش كلمة سر للموظف. الجهاز هيدخل على البيع على طول.</div>';
+    if(L&&L.code)h+='<div class="a-chip">كود الاشتراك: '+esc(String(L.code).slice(0,9))+' ···</div>';
+    h+='<div class="a-list" style="margin-top:12px">'+
+       '<div class="a-li y"><i>✓</i> بيسجل البيوع والمرتجعات</div>'+
+       '<div class="a-li y"><i>✓</i> بيشوف المنتجات والأسعار والكميات</div>'+
+       '<div class="a-li n"><i>✕</i> مبيغيّرش أسعار ولا يضيف منتجات</div>'+
+       '<div class="a-li n"><i>✕</i> مش بيشوف تقارير الأرباح ولا الحسابات</div>'+
+       '</div>';
+    h+='<button class="a-btn" data-act2="empGo">دخول كموظف</button>';
+    h+='<button class="a-btn ghost" data-act2="back">رجوع</button>';
+    h+='</div>';
+    h+='<div class="a-help">عايز تبقى صاحب المحل؟ ارجع واختار «صاحب المحل» وحط كلمة السر</div>';
+  }else if(actView==='setpass'||actView==='unlock'||actView==='recovery'||actView==='newpass'){
+    var isSet=(actView==='setpass'||actView==='newpass');
+    var isRec=(actView==='recovery');
+    h+=actHead('صاحب المحل');
+    h+=actSteps(3);
+    h+='<div class="a-card"><div class="a-badge">'+(isRec?ACT_ICO.key:ACT_ICO.lock)+'</div>';
+    if(isRec){
+      h+='<div class="a-h">كود الاسترجاع</div>';
+      h+='<div class="a-hs">الكود بيجي من صاحب البرنامج. اكتبه هنا وهتحدد كلمة سر جديدة.</div>';
+      h+='<div class="a-fld"><label class="a-lab">كود الاسترجاع</label><input id="actRec" class="a-inp mono" placeholder="RCV-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>';
+      h+='<div class="a-err">'+esc(actMsg)+'</div>';
+      h+='<button class="a-btn" data-act2="recover">تأكيد الكود</button>';
+    }else if(isSet){
+      h+='<div class="a-h">'+(actView==='newpass'?'كلمة سر جديدة':'كلمة سر صاحب المحل')+'</div>';
+      h+='<div class="a-hs">أول مرة على الجهاز ده. حدد كلمة سر، وبعد كده هتدخلها كل مرة تفتح البرنامج كصاحب محل.</div>';
+      h+='<div class="a-fld"><label class="a-lab">كلمة السر</label><input id="actP1" type="password" inputmode="numeric" class="a-inp" autocomplete="new-password"></div>';
+      h+='<div class="a-fld"><label class="a-lab">تأكيد كلمة السر</label><input id="actP2" type="password" inputmode="numeric" class="a-inp" autocomplete="new-password"></div>';
+      h+='<div class="a-err">'+esc(actMsg)+'</div>';
+      h+='<button class="a-btn" data-act2="savePass">تأكيد وفتح الجهاز</button>';
+    }else{
+      h+='<div class="a-h">كلمة سر صاحب المحل</div>';
+      h+='<div class="a-hs">اكتب كلمة السر اللي حددتها عشان تفتح البرنامج.</div>';
+      h+='<div class="a-fld"><label class="a-lab">كلمة السر</label><input id="actP1" type="password" inputmode="numeric" class="a-inp" autocomplete="current-password"></div>';
+      h+='<div class="a-err">'+esc(actMsg)+'</div>';
+      h+='<button class="a-btn" data-act2="unlock">دخول</button>';
+      h+='<div class="a-link" data-act2="forgot">نسيت كلمة السر؟</div>';
+    }
+    h+='</div>';
+    h+='<div class="a-help">الكلمة على الجهاز ده بس — لو نسيتها هتحتاج كود استرجاع من Memy Cash</div>';
+  }
+  box.innerHTML=h;
+  var inp=box.querySelector('input');
+  if(inp)setTimeout(function(){try{inp.focus()}catch(e){}},120);
+  var k=box.querySelector('#actCode');
+  if(k)k.addEventListener('input',function(){actLSset('memycash.actCode',k.value)});
+  var p1=box.querySelector('#actP1');
+  if(p1)p1.addEventListener('keydown',function(e){if(e.key==='Enter'){var b=box.querySelector('[data-act2="unlock"],[data-act2="savePass"]');if(b)b.click()}});
+  var p2=box.querySelector('#actP2');
+  if(p2)p2.addEventListener('keydown',function(e){if(e.key==='Enter'){var b=box.querySelector('[data-act2="savePass"]');if(b)b.click()}});
+}
+function actShow(){
+  actMount();
+  var box=document.getElementById('mcAct');
+  if(box)box.classList.add('on');
+  var lk=document.getElementById('lock');
+  if(lk)lk.style.display='none';
+  clearInterval(actTimer);
+  actTimer=setInterval(function(){
+    var b=document.getElementById('mcAct');
+    if(!b||!b.classList.contains('on')){clearInterval(actTimer);return}
+    if(actView==='type'&&!licState().L){return}
+  },3000);
+}
+function actHide(){
+  clearInterval(actTimer);
+  var box=document.getElementById('mcAct');
+  if(box)box.classList.remove('on');
+}
+
+/* ---------- الخطوات ---------- */
+function actNext(){
+  var st=licState();
+  var box=document.getElementById('mcAct');
+  if(st.state!=='active'){
+    var inp=box.querySelector('#actCode');
+    var v=(inp&&inp.value||'').trim();
+    if(!v){actMsg='اكتب كود الاشتراك الأول';actRender();return}
+    var p=licParse(v);
+    if(!p){actMsg='الكود مش صح. راجع الكود وجرب تاني';actRender();return}
+    var exp=licExp(p.expDay);
+    if(Date.now()>exp){actMsg='الكود ده خلص يوم '+dstr(exp)+'، اطلب كود جديد';actRender();return}
+    if(p.name){db.shop=p.name;try{save()}catch(e){}}
+    licSave({code:v,expDay:p.expDay,serial:p.serial,months:p.months,name:p.name||db.shop||'',at:Date.now()});
+    actLSdel('memycash.actCode');
+    actMsg='';
+  }
+  actOwnerStep();
+}
+function actOwnerStep(){
+  if(actType==='emp'){actView='emp';actMsg='';actRender();return}
+  var P=actPassGet();
+  var role=actRole();
+  if(role==='emp'&&!(P&&P.h)){
+    actView='unlock';
+    actMsg='الجهاز ده متظبط كموظف — محتاج كلمة سر صاحب المحل، أو كود استرجاع';
+    actRender();return;
+  }
+  actView=P&&P.h?'unlock':'setpass';
+  actMsg='';
+  actRender();
+}
+function actSavePass(){
+  var box=document.getElementById('mcAct');
+  var a=box.querySelector('#actP1'),b=box.querySelector('#actP2');
+  var p1=a?a.value:'',p2=b?b.value:'';
+  if(String(p1).length<4){actMsg='كلمة السر 4 حروف أو أرقام على الأقل';actRender();return}
+  if(p1!==p2){actMsg='كلمتين السر مش زي بعض';actRender();return}
+  var h=actHash(p1);
+  if(!h){actMsg='مش عارف أحفظ كلمة السر، جرب تاني';actRender();return}
+  actPassSet({h:h,at:Date.now()});
+  actSaveRole('owner');
+  actUnlocked=true;
+  actFinish();
+}
+function actUnlock(){
+  var box=document.getElementById('mcAct');
+  var a=box.querySelector('#actP1');
+  var p1=a?a.value:'';
+  if(!p1){actMsg='اكتب كلمة السر';actRender();return}
+  var P=actPassGet();
+  if(!P||!P.h){actMsg='مفيش كلمة سر محفوظة على الجهاز ده — استخدم كود استرجاع';actRender();return}
+  if(!actPassOk(p1)){actMsg='كلمة السر غلط';actRender();return}
+  actSaveRole('owner');
+  actUnlocked=true;
+  actFinish();
+}
+function actRecover(){
+  var box=document.getElementById('mcAct');
+  var a=box.querySelector('#actRec');
+  var v=a?a.value:'';
+  var r=actRecoveryParse(v);
+  if(!r){actMsg='كود الاسترجاع مش صح';actRender();return}
+  var L=licStore();
+  var serial=L?Number(L.serial||0):0;
+  if(Number(r.serial)!==serial){actMsg='الكود ده لمحل تاني';actRender();return}
+  actLSdel(ACT_PASS_K);
+  actView='newpass';actMsg='';
+  actRender();
+  try{toast('اتقبل الكود — حدد كلمة سر جديدة')}catch(e){}
+}
+function actEmpGo(){
+  if(window.MC&&window.MC.staff){actView='emplogin';actRender();return}
+  actSaveRole('emp');
+  actUnlocked=false;
+  actFinish();
+}
+function actFinish(){
+  actHide();
+  var lk=document.getElementById('lock');
+  if(lk)lk.style.display='none';
+  try{
+    if(document.body.classList.contains('locked')){document.body.classList.remove('locked')}
+  }catch(e){}
+  try{boot()}catch(e){}
+  try{renderAll()}catch(e){}
+  try{if(window.MC&&window.MC.sync&&window.MC.sync.start)window.MC.sync.start()}catch(e){}
+  try{toast(actRole()==='emp'?'الجهاز اتظبط كموظف':'الجهاز اتظبط كصاحب المحل')}catch(e){}
+}
+
+/* ---------- التشغيل ---------- */
+function actBoot(){
+  var st=licState();
+  var role=actRole();
+  var P=actPassGet();
+  actView='type';
+  actType=role||'owner';
+  if(st.state==='active'&&role&&actType!=='emp'&&P&&P.h&&!actUnlocked)actView='unlock';
+  if(st.state==='active'&&role==='owner'&&P&&P.h&&!actUnlocked)actView='unlock';
+  if(st.state==='active'&&role==='emp'){
+    if(window.MC&&window.MC.staff){actView='emplogin';actRender();return}
+    actHide();return;
+  }
+  if(st.state==='active'&&role==='owner'&&!P){actView='setpass'}
+  actMsg='';
+  actRender();
+  actShow();
+}
+window.MC=window.MC||{};
+window.MC.act={
+  open:function(v){actView=v||'type';actMsg='';actRender();actShow()},
+  done:function(role){if(role)actSaveRole(role);actUnlocked=false;actFinish()},
+  boot:actBoot,
+  role:actRole,
+  recoveryMake:actRecoveryMake,
+  recoveryParse:actRecoveryParse,
+  hash:actHash,
+  passOk:actPassOk,
+  reset:function(){actLSdel(ACT_ROLE_K);actLSdel(ACT_PASS_K);actLSdel(ACT_AT_K);actUnlocked=false}
+};
+setTimeout(function(){try{actBoot()}catch(e){}},600);
+
+/* ================================================================
+   حسابات الموظفين: صاحب المحل يضيف موظف باسم وكلمة سر،
+   والموظف بيدخل بالاسم والباسورد. كل حاجة زيادة — مفيش تعديل على كود قديم
+   ================================================================ */
+var STF_K='memycash.staff', STF_AT='memycash.staffAt', STF_EMP='memycash.emp';
+var stfView='list', stfMsg='', stfEdit=null, stfBusy=false, stfLastName='';
+
+function stfList(){try{var a=JSON.parse(localStorage.getItem(STF_K)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function stfSave(a){try{localStorage.setItem(STF_K,JSON.stringify(a));return true}catch(e){return false}}
+function stfNorm(n){return String(n||'').replace(/\s+/g,' ').trim().toLowerCase()}
+function stfHash(name,pass){
+  var key='';
+  try{key=syShopKey()}catch(e){}
+  try{return liclHex(sha256(liclBytes('mc-staff|'+key+'|'+stfNorm(name)+'|'+String(pass))))}catch(e){return ''}
+}
+function stfCurrent(){try{return JSON.parse(localStorage.getItem(STF_EMP)||'null')}catch(e){return null}}
+function stfSetCurrent(o){try{o?localStorage.setItem(STF_EMP,JSON.stringify(o)):localStorage.removeItem(STF_EMP)}catch(e){}}
+function stfFind(name){
+  var n=stfNorm(name),L=stfList();
+  for(var i=0;i<L.length;i++)if(stfNorm(L[i].name)===n)return L[i];
+  return null;
+}
+function stfNameById(id){
+  var L=stfList();
+  for(var i=0;i<L.length;i++)if(String(L[i].id)===String(id))return L[i].name;
+  return '';
+}
+
+/* ---------- فايربيس ---------- */
+function stfPush(cb){
+  var url='';
+  try{url=syUrl()}catch(e){}
+  if(!url||!syApi()){if(cb)cb(new Error('nosync'));return}
+  var L=stfList();
+  var payload={updatedAt:Date.now(),list:L.map(function(x){return {id:String(x.id),name:String(x.name),ph:String(x.ph||''),on:x.on===false?false:true,at:Number(x.at)||0}})};
+  syToken(function(err,tok){
+    if(err){if(cb)cb(err);return}
+    syPut(syPath('/staff.json'),payload,tok,function(e){
+      if(!e){try{localStorage.setItem(STF_AT,String(payload.updatedAt))}catch(e2){}}
+      if(cb)cb(e||null);
+    });
+  });
+}
+function stfPull(cb){
+  var url='';
+  try{url=syUrl()}catch(e){}
+  if(!url||!syApi()){if(cb)cb(new Error('nosync'),null);return}
+  syToken(function(err,tok){
+    if(err){if(cb)cb(err,null);return}
+    syGet(syPath('/staff.json'),tok,function(e,obj){
+      if(e||!obj||!Array.isArray(obj.list)){if(cb)cb(e||null,null);return}
+      var localAt=Number(localStorage.getItem(STF_AT)||0);
+      if(Number(obj.updatedAt||0)>localAt){
+        stfSave(obj.list);
+        try{localStorage.setItem(STF_AT,String(obj.updatedAt))}catch(e2){}
+      }
+      if(cb)cb(null,obj.list);
+    });
+  });
+}
+
+/* ---------- الشاشة ---------- */
+function stfStyle(){
+  if(document.getElementById('stfCss'))return;
+  var st=document.createElement('style');
+  st.id='stfCss';
+  st.textContent=[
+  '#mcStf{position:fixed;inset:0;z-index:910;display:none;flex-direction:column;background:#F7F1E7;overflow-y:auto;font-family:"Cairo","Noto Kufi Arabic",Tahoma,Arial,sans-serif;color:#17231F;direction:rtl}',
+  '#mcStf.on{display:flex}',
+  '#mcStf .s-hd{background:linear-gradient(150deg,#12907B,#0E6B5B);padding:16px 18px 20px;border-radius:0 0 26px 26px;color:#fff;display:flex;align-items:center;gap:11px}',
+  '#mcStf .s-av{width:44px;height:44px;border-radius:15px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex:0 0 auto}',
+  '#mcStf .s-t{font-size:18px;font-weight:900}',
+  '#mcStf .s-s{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.8);margin-top:2px}',
+  '#mcStf .s-x{margin-inline-start:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:900;font-family:inherit}',
+  '#mcStf .s-body{padding:16px}',
+  '#mcStf .s-stats{display:flex;gap:9px;margin-bottom:6px}',
+  '#mcStf .s-stat{flex:1;background:#fff;border:1.6px solid #EBE0CC;border-radius:16px;padding:11px 12px}',
+  '#mcStf .s-stat.hi{background:#0E6B5B;border-color:#0E6B5B;color:#fff}',
+  '#mcStf .s-stat .l{font-size:11px;font-weight:800;color:#6E7F7A}',
+  '#mcStf .s-stat.hi .l{color:rgba(255,255,255,.8)}',
+  '#mcStf .s-stat .v{font-size:21px;font-weight:900;margin-top:2px}',
+  '#mcStf .s-sec{font-size:13px;font-weight:900;color:#3C4A45;margin:16px 0 9px}',
+  '#mcStf .s-row{background:#fff;border:1.6px solid #EBE0CC;border-radius:18px;padding:12px;display:flex;align-items:center;gap:11px;margin-bottom:9px}',
+  '#mcStf .s-tile{width:42px;height:42px;border-radius:13px;background:#E3F4EE;color:#0E6B5B;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}',
+  '#mcStf .s-row.on .s-tile{background:#0E6B5B;color:#fff}',
+  '#mcStf .s-nm{font-size:14.5px;font-weight:900}',
+  '#mcStf .s-mt{font-size:11px;color:#6E7F7A;font-weight:700;margin-top:2px}',
+  '#mcStf .s-tag{font-size:10px;font-weight:900;border-radius:99px;padding:2px 7px;background:#E3F4EE;color:#0E6B5B;margin-inline-start:6px}',
+  '#mcStf .s-tag.off{background:#F1EDE3;color:#8A9A95}',
+  '#mcStf .s-dots{margin-inline-start:auto;width:32px;height:32px;border-radius:11px;background:#F7F1E7;display:flex;align-items:center;justify-content:center;color:#6E7F7A;font-weight:900;letter-spacing:1px;flex:0 0 auto}',
+  '#mcStf .s-btn{width:100%;height:54px;border-radius:16px;background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;font-size:15.5px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 12px 22px rgba(14,107,91,.28);margin-top:14px;font-family:inherit;border:0}',
+  '#mcStf .s-btn.ghost{background:#fff;color:#0E6B5B;border:1.6px solid #EBE0CC;box-shadow:none}',
+  '#mcStf .s-btn.sm{height:44px;font-size:13.5px;margin-top:9px;box-shadow:none}',
+  '#mcStf .s-note{background:#FFF0D2;color:#8A5B00;border-radius:14px;padding:11px 13px;font-size:11.5px;font-weight:800;line-height:1.7;margin-top:12px}',
+  '#mcStf .s-fld{margin-bottom:12px}',
+  '#mcStf .s-lab{font-size:12px;font-weight:800;color:#3C4A45;margin:0 0 7px;display:block}',
+  '#mcStf input{width:100%;height:54px;border-radius:15px;border:1.6px solid #EBE0CC;background:#fff;padding:0 15px;font-size:16px;font-weight:800;color:#17231F;font-family:inherit;outline:none}',
+  '#mcStf .s-err{font-size:12px;font-weight:800;color:#A8321F;margin-top:8px;min-height:16px}',
+  '#mcStf .s-ok{font-size:12px;font-weight:800;color:#0E6B5B;margin-top:8px}',
+  '#mcStf .s-card{background:#fff;border:1.6px solid #EBE0CC;border-radius:20px;padding:16px}',
+  '#mcStf .s-empty{background:#fff;border:1.6px dashed #EBE0CC;border-radius:16px;padding:14px;font-size:12px;font-weight:800;color:#6E7F7A;text-align:center;line-height:1.8}',
+  '#mcStf.login{background:radial-gradient(circle at 82% 8%,rgba(23,161,135,.55),transparent 42%),radial-gradient(circle at 10% 92%,rgba(255,194,75,.22),transparent 40%),linear-gradient(165deg,#127E6C 0%,#0E6B5B 45%,#0A5A4C 100%)}',
+  '#mcStf.login .s-hd{background:transparent;border-radius:0;padding-bottom:6px}',
+  '#mcStf.login .s-card{background:#FFFDF8;border-color:transparent;border-radius:26px;box-shadow:0 22px 44px rgba(4,42,35,.35)}',
+  '#mcStf.login .s-note{background:rgba(255,255,255,.14);color:#fff;font-size:11.5px;text-align:center;margin-top:14px}',
+  '#mcStf.login .s-badge{width:52px;height:52px;border-radius:17px;background:linear-gradient(150deg,#12907B,#0E6B5B);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:11px;box-shadow:0 10px 20px rgba(14,107,91,.25)}',
+  '#mcStf.login .s-badge svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}'
+  ].join('');
+  document.head.appendChild(st);
+}
+function stfMount(){
+  stfStyle();
+  if(document.getElementById('mcStf'))return;
+  var d=document.createElement('div');
+  d.id='mcStf';
+  d.setAttribute('role','dialog');
+  d.setAttribute('aria-modal','true');
+  document.body.appendChild(d);
+  d.addEventListener('click',function(e){
+    var t=e.target;
+    var b=t.closest?t.closest('[data-stf]'):null;
+    if(!b)return;
+    var a=b.getAttribute('data-stf'),id=b.getAttribute('data-id');
+    if(a==='close')stfHide();
+    else if(a==='add'){stfView='add';stfMsg='';stfEdit=null;stfRender()}
+    else if(a==='back'){stfView='list';stfMsg='';stfRender()}
+    else if(a==='save')stfSaveForm();
+    else if(a==='pass'){stfView='pass';stfEdit=id;stfMsg='';stfRender()}
+    else if(a==='savepass')stfSavePass();
+    else if(a==='toggle')stfToggle(id);
+    else if(a==='del')stfDel(id);
+    else if(a==='login')stfLogin();
+    else if(a==='gen')stfGen();
+  },false);
+}
+function stfInitial(n){var s=String(n||' ').trim();return s?s.charAt(0):'م'}
+function stfRender(){
+  stfMount();
+  var box=document.getElementById('mcStf');
+  if(!box)return;
+  var L=stfList(),now=Date.now();
+  var h='';
+  if(stfView==='login'){
+    h+='<div class="s-hd"><div class="s-av">'+esc(stfInitial(db&&db.shop?db.shop:'م'))+'</div><div><div class="s-t">دخول موظف</div><div class="s-s">'+esc((db&&db.shop)||'محلك')+'</div></div></div>';
+    h+='<div class="s-body"><div class="s-card">'+
+      '<div class="s-badge"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.2-3.6 4-5.4 7.5-5.4S18.3 16.4 19.5 20"/></svg></div>'+
+      '<div class="s-s" style="margin:0 0 12px;color:#6E7F7A;font-size:12.5px;font-weight:700;line-height:1.7">اكتب اسمك وكلمة السر اللي صاحب المحل بعتهملك.</div>'+
+      '<div class="s-fld"><label class="s-lab">اسم الموظف</label><input id="stfName" autocomplete="off" value="'+esc((stfCurrent()||{}).name||stfLastName||'')+'"></div>'+
+      '<div class="s-fld"><label class="s-lab">كلمة السر</label><input id="stfPass" type="password" inputmode="numeric" autocomplete="current-password"></div>'+
+      '<div class="s-err">'+esc(stfMsg)+'</div>'+
+      '<button class="s-btn" data-stf="login">دخول</button>'+
+      '</div><div class="s-note">كل موظف ليه حسابه لوحده. نسيت كلمة السر؟ كلّم صاحب المحل يغيّرها لك.</div></div>';
+  }else if(stfView==='add'||stfView==='pass'){
+    var ed=stfView==='pass'?stfList().filter(function(x){return String(x.id)===String(stfEdit)})[0]:null;
+    h+='<div class="s-hd"><div class="s-av">'+esc(stfInitial(db&&db.shop?db.shop:'م'))+'</div><div><div class="s-t">'+(stfView==='pass'?'كلمة سر جديدة':'إضافة موظف')+'</div><div class="s-s">'+(ed?esc(ed.name):'اسم وكلمة سر')+'</div></div><button class="s-x" data-stf="back">رجوع</button></div>';
+    h+='<div class="s-body"><div class="s-card">';
+    if(stfView==='add'){
+      h+='<div class="s-fld"><label class="s-lab">اسم الموظف</label><input id="stfNewName" autocomplete="off" placeholder="مثال: أحمد"></div>';
+    }
+    h+='<div class="s-fld"><label class="s-lab">كلمة السر</label><input id="stfNewPass" autocomplete="new-password" placeholder="4 حروف أو أرقام على الأقل"></div>'+
+       '<div class="s-err">'+esc(stfMsg)+'</div>'+
+       '<button class="s-btn" data-stf="'+(stfView==='pass'?'savepass':'save')+'">حفظ</button>'+
+       '<button class="s-btn ghost sm" data-stf="gen">اقترح كلمة سر</button>'+
+       '</div>';
+    if(stfView==='add')h+='<div class="s-note">بعد الحفظ هتشوف كلمة السر مرة واحدة عشان تبعتها للموظف.</div>';
+    h+='</div>';
+  }else{
+    var on=L.filter(function(x){return x.on!==false}).length;
+    h+='<div class="s-hd"><div class="s-av">'+esc(stfInitial(db&&db.shop?db.shop:'م'))+'</div><div><div class="s-t">الموظفين</div><div class="s-s">'+esc((db&&db.shop)||'محلك')+'</div></div><button class="s-x" data-stf="close">تم</button></div>';
+    h+='<div class="s-body">';
+    h+='<div class="s-stats"><div class="s-stat hi"><div class="l">الموظفين</div><div class="v">'+L.length+'</div></div><div class="s-stat"><div class="l">حسابات شغالة</div><div class="v">'+on+'</div></div></div>';
+    h+='<div class="s-sec">قائمة الموظفين</div>';
+    if(!L.length){
+      h+='<div class="s-empty">لسه مفيش موظفين. اضغط «إضافة موظف» وحدد اسم وكلمة سر، وبعدها ابعتها للموظف.</div>';
+    }else{
+      L.forEach(function(x){
+        h+='<div class="s-row'+(x.on!==false?' on':'')+'"><div class="s-tile">'+esc(stfInitial(x.name))+'</div>'+
+          '<div><div class="s-nm">'+esc(x.name)+(x.on===false?'<span class="s-tag off">موقوف</span>':'<span class="s-tag">شغال</span>')+'</div>'+
+          '<div class="s-mt">'+(x.at?'اتضاف '+dayLabel(Number(x.at)):'—')+'</div></div>'+
+          '<div style="margin-inline-start:auto;display:flex;gap:6px">'+
+          '<button class="s-dots" data-stf="pass" data-id="'+esc(x.id)+'" title="تغيير كلمة السر">✎</button>'+
+          '<button class="s-dots" data-stf="toggle" data-id="'+esc(x.id)+'" title="إيقاف/تشغيل">'+(x.on===false?'▶':'⏸')+'</button>'+
+          '<button class="s-dots" data-stf="del" data-id="'+esc(x.id)+'" title="حذف">✕</button>'+
+          '</div></div>';
+      });
+    }
+    h+='<button class="s-btn" data-stf="add">+ إضافة موظف جديد</button>';
+    h+='<div class="s-note">كلمة سر الموظف بتتخزن مشفّرة ومحدش يقدر يشوفها بعد الحفظ — لو نسيها حطله واحدة جديدة من هنا.</div>';
+    var okMsg=/^(اتضاف|اتغيرت|اتحذف|اتوقف|اتفتح)/.test(stfMsg||'');
+    h+='<div class="'+(okMsg?'s-ok':'s-err')+'" style="text-align:center;font-size:13px">'+esc(stfMsg)+'</div>';
+    h+='</div>';
+  }
+  box.className=stfView==='login'?'on login':'on';
+  box.innerHTML=h;
+  var f=box.querySelector('input');
+  if(f&&stfView!=='list')setTimeout(function(){try{f.focus()}catch(e){}},120);
+  var pp=box.querySelector('#stfPass');
+  if(pp)pp.addEventListener('keydown',function(e){if(e.key==='Enter')stfLogin()});
+}
+function stfShow(){stfMount();var b=document.getElementById('mcStf');if(b)b.classList.add('on')}
+function stfHide(){var b=document.getElementById('mcStf');if(b)b.classList.remove('on')}
+
+function stfSaveForm(){
+  var box=document.getElementById('mcStf');
+  var n=(box.querySelector('#stfNewName')||{}).value||'';
+  var p=(box.querySelector('#stfNewPass')||{}).value||'';
+  n=String(n).replace(/\s+/g,' ').trim();
+  if(n.length<2){stfMsg='اكتب اسم الموظف';stfRender();return}
+  if(stfFind(n)){stfMsg='فيه موظف بنفس الاسم';stfRender();return}
+  if(String(p).length<4){stfMsg='كلمة السر 4 حروف أو أرقام على الأقل';stfRender();return}
+  var L=stfList();
+  var rec={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:n,ph:stfHash(n,p),on:true,at:Date.now()};
+  L.push(rec);stfSave(L);
+  stfView='list';stfMsg='اتضاف '+n+' — كلمة السر: '+p;
+  stfRender();stfPush();
+  try{toast('اتضاف الموظف '+n)}catch(e){}
+}
+function stfSavePass(){
+  var box=document.getElementById('mcStf');
+  var p=(box.querySelector('#stfNewPass')||{}).value||'';
+  if(String(p).length<4){stfMsg='كلمة السر 4 حروف أو أرقام على الأقل';stfRender();return}
+  var L=stfList(),x=null;
+  for(var i=0;i<L.length;i++)if(String(L[i].id)===String(stfEdit))x=L[i];
+  if(!x){stfMsg='الموظف مش موجود';stfRender();return}
+  x.ph=stfHash(x.name,p);x.at=Date.now();stfSave(L);
+  stfView='list';stfMsg='اتغيرت كلمة سر '+x.name+' — الجديدة: '+p;
+  stfRender();stfPush();
+}
+function stfToggle(id){
+  var L=stfList();
+  for(var i=0;i<L.length;i++)if(String(L[i].id)===String(id)){L[i].on=(L[i].on===false);stfMsg=(L[i].on?'اتفتح حساب ':'اتوقف حساب ')+L[i].name}
+  stfSave(L);stfRender();stfPush();
+}
+function stfDel(id){
+  var L=stfList(),n='';
+  for(var i=0;i<L.length;i++)if(String(L[i].id)===String(id))n=L[i].name;
+  L=L.filter(function(x){return String(x.id)!==String(id)});
+  stfSave(L);stfMsg='اتحذف '+n;stfRender();stfPush();
+}
+function stfGen(){
+  var box=document.getElementById('mcStf');
+  var inp=box.querySelector('#stfNewPass');
+  if(inp){inp.value=String(Math.floor(1000+Math.random()*9000));try{inp.focus()}catch(e){}}
+}
+function stfLogin(){
+  var box=document.getElementById('mcStf');
+  var n=((box.querySelector('#stfName')||{}).value||'').trim();
+  var p=((box.querySelector('#stfPass')||{}).value||'');
+  if(n)stfLastName=n;
+  if(!n||!p){stfMsg='اكتب الاسم وكلمة السر';stfRender();return}
+  if(stfBusy)return;
+  stfBusy=true;
+  var tryLocal=function(){
+    stfBusy=false;
+    var rec=stfFind(n);
+    if(!rec){stfMsg='مفيش موظف بالاسم ده — راجع صاحب المحل';stfRender();return}
+    if(rec.on===false){stfMsg='الحساب ده موقوف — كلّم صاحب المحل';stfRender();return}
+    if(!rec.ph||rec.ph!==stfHash(rec.name,p)){stfMsg='كلمة السر غلط';stfRender();return}
+    stfSetCurrent({id:rec.id,name:rec.name,at:Date.now()});
+    stfMsg='';
+    stfHide();
+    try{window.MC.act.done('emp')}catch(e){}
+  };
+  stfPull(function(err,list){
+    if(err){tryLocal();return}
+    var rec=null;
+    for(var i=0;i<(list||[]).length;i++)if(stfNorm(list[i].name)===stfNorm(n))rec=list[i];
+    stfBusy=false;
+    if(!rec){stfMsg='مفيش موظف بالاسم ده — راجع صاحب المحل';stfRender();return}
+    if(rec.on===false){stfMsg='الحساب ده موقوف — كلّم صاحب المحل';stfRender();return}
+    if(!rec.ph||rec.ph!==stfHash(rec.name,p)){stfMsg='كلمة السر غلط';stfRender();return}
+    stfSetCurrent({id:rec.id,name:rec.name,at:Date.now()});
+    stfMsg='';
+    stfHide();
+    try{window.MC.act.done('emp')}catch(e){}
+  });
+}
+
+/* ---------- ربط الزرار في الإعدادات ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('[data-act="syStaff"]'):null;
+  if(!b)return;
+  stfView='list';stfMsg='';stfRender();stfShow();stfPull(function(){});
+},false);
+
+/* ---------- ختم البيوع باسم الموظف ---------- */
+var _payStaff=pay;
+pay=function(){
+  var before=0;try{before=db.sales.length}catch(e){}
+  _payStaff.apply(this,arguments);
+  try{
+    if(db.sales.length>before){
+      var s=db.sales[db.sales.length-1];
+      var e2=stfCurrent();
+      var role='';try{role=window.MC.act.role()}catch(err){}
+      if(s&&!s.emp&&role==='emp'&&e2&&e2.name){
+        s.emp=String(e2.name);
+        try{salesSaveMonth(sMonth(s.ts))}catch(err2){}
+      }
+    }
+  }catch(e){}
+};
+
+try{if(window.MC)window.MC.pay=pay}catch(e){}
+window.MC=window.MC||{};
+window.MC.staff={
+  open:function(){stfView='list';stfMsg='';stfRender();stfShow();stfPull(function(){})},
+  login:function(){stfView='login';stfMsg='';stfRender();stfShow()},
+  list:stfList,
+  current:stfCurrent,
+  setCurrent:stfSetCurrent,
+  hash:stfHash,
+  push:stfPush,
+  pull:stfPull,
+  nameById:stfNameById
+};
 
 migrate();boot();
 try{
