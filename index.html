@@ -2669,7 +2669,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.92';
+var APP_VER='1.2.93';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2746,7 +2746,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.92","notes":["أي تعديل في الأسعار أو المنتجات من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","شاشة «جديد في التحديث» بتفتح وتوريك اللي اتغير في النسخة","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.93","notes":["تغيير السعر أو المنتجات من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني (فحص خفيف كل ثانيتين ونص)","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","شاشة «جديد في التحديث» بتفتح وتوريك اللي اتغير في النسخة","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
@@ -4729,7 +4729,7 @@ var SY_URL_K='memycash.syncUrl', SY_API_K='memycash.syncApi', SY_Q_K='memycash.s
     SY_ROLE_K='memycash.syncRole', SY_LAST_K='memycash.syncLast', SY_AUTH_K='memycash.syncAuth',
     SY_PROD_K='memycash.syncProdAt';
 
-var sy={conn:false,timer:0,poll:0,busy:false,lastErr:'',backoff:0,abort:null,pullT:0,pconn:false,pabort:null,ptimer:0};
+var sy={conn:false,timer:0,poll:0,busy:false,lastErr:'',backoff:0,abort:null,pullT:0,pconn:false,pabort:null,ptimer:0,prodPoll:0};
 
 function syLS(k){try{return String(localStorage.getItem(k)||'')}catch(e){return ''}}
 function syLSset(k,v){try{localStorage.setItem(k,String(v||''))}catch(e){}}
@@ -5120,6 +5120,29 @@ function syProdWatch(){
     }).catch(again);
   });
 }
+/* ---------- فحص سريع لتغييرات المنتجات على جهاز الموظف (1.2.93): بيقرا الهاش بس (بايتات قليلة) ولو اتغير ينزّل القايمة ---------- */
+function syProdPollStart(){
+  if(syRole()==='owner')return;
+  try{if(window.MC&&window.MC.act&&window.MC.act.role()!=='emp')return}catch(e){}
+  clearInterval(sy.prodPoll);
+  sy.prodPoll=setInterval(function(){
+    try{
+      if(document.hidden)return;
+      if(document.body.classList.contains('locked'))return;
+      if(syRole()==='owner')return;
+      var url=syUrl();if(!url||!syApi())return;
+      syToken(function(err,tok){
+        if(err)return;
+        syGet(syPath('/products/hash.json'),tok,function(e,h){
+          if(e)return;
+          var hv=String(h||'');
+          if(!hv||hv===syLS(SY_PROD_K))return;
+          try{syPullProductsEmp()}catch(x){}
+        });
+      });
+    }catch(e){}
+  },2500);
+}
 /* ---------- التشغيل والحالة ---------- */
 function syStatus(){
   var url=syUrl();
@@ -5208,7 +5231,7 @@ function syStart(){
   syFlush();
   syConnect();
   syPushMeta();
-  if(syRole()!=='owner'){syPullProductsEmp();try{syProdWatch()}catch(e){}}
+  if(syRole()!=='owner'){syPullProductsEmp();try{syProdWatch()}catch(e){}try{syProdPollStart()}catch(e){}}
   else{if(db.products&&db.products.length){syPushProducts()}else{syPullOwnerBoot()}}
   try{accSyncPull()}catch(e){}
   try{syFlushRet();syPullRets()}catch(e){}
