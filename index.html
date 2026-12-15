@@ -2670,7 +2670,7 @@ function privacyIntro(){
 }
 
 /* ---------- جديد في التحديث ---------- */
-var APP_VER='1.2.95';
+var APP_VER='1.2.96';
 var WHATS_NEW=[
   {v:'1.2.0',items:[
     'النسخة الاحتياطية بتتحفظ في مجلد التنزيلات جوه فولدر MemyCash',
@@ -2747,7 +2747,7 @@ var updRemote='',updNative=false,updContent=false,updApk=DL_URL,updSha='',updHtm
 
 var updPinged=false,updNotes=[],updVerNew='';
 /* ملاحظات النسخة: دي بس اللي بتظهر للمستخدم في شاشة التحديث، وبتتكتب لوحدها في version.json وقت البناء */
-var WHATS_NEW={"v":"1.2.95","notes":["الفاتورة بقت تفضل مفتوحة بعد الدفع (قبل كده كانت بتظهر وتقفل على طول)","البرنامج بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل نسخة قديمة متخزنة","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
+var WHATS_NEW={"v":"1.2.96","notes":["الفاتورة بقت تفضل مفتوحة بعد الدفع (قبل كده كانت بتظهر وتقفل على طول)","البرنامج بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل نسخة قديمة متخزنة","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","التجديد بقى لوحده: الكود بيفضل زي ما هو، وأول ما صاحب البرنامج يمدد المدة البرنامج بيفتح على طول من غير ما حد يكتب كود جديد","الفاتورة بقت تفضل مفتوحة بعد الدفع","البرنامج بيجيب الأسعار والمنتجات الجديدة من السيرفر على طول بدل نسخة قديمة متخزنة","تغيير السعر من جهاز صاحب المحل بيوصل لأجهزة الموظفين في ثواني","تعديل سعر الصنف في الفاتورة لصاحب المحل بس — الموظف مش بغيّر أسعار","البيع بالوزن، مرتجع من غير فاتورة، سجل الأسعار، ومشاركة تقفيلة الوردية على واتساب"]};
 function br(){return (window.MCInstall&&window.MCInstall.versionCode)?window.MCInstall:null}
 function ld(){return (window.MCLoader&&window.MCLoader.sha)?window.MCLoader:null}
 function gateEl(){return document.getElementById('gate')}
@@ -2986,6 +2986,56 @@ function liclRemoteExp(){
   for(var i=0;i<c.list.length;i++){var e=c.list[i];if(e&&e.hash===h&&Number(e.exp||0)>best)best=Number(e.exp)}
   return best;
 }
+
+/* ---------- 1.2.96: التجديد عن بعد — نفس الكود، والبرنامج بيفتح لوحده ---------- */
+var liclBootChecked=false;
+function liclRemoteEntry(){
+  var c=liclCache();if(!c||!c.list)return null;
+  var L=licStore();var code=(L&&L.code)?String(L.code):'';if(!code)return null;
+  var h=licCodeHash(code);if(!h)return null;
+  for(var i=0;i<c.list.length;i++){var e=c.list[i];if(e&&e.hash===h)return e}
+  return null;
+}
+/* لو القائمة على الموقع فيها مدة أطول لنفس الكود: نمدّد المدة المحفوظة على الجهاز
+   (عشان تفضل شغالة أوفلاين، والعداد يبان صح) */
+function liclApplyRenewal(){
+  var e=liclRemoteEntry();
+  if(!e||e.state==='stopped')return false;
+  var rx=Number(e.exp||0);if(!(rx>0))return false;
+  var L=licStore();if(!L||!L.code)return false;
+  if(rx<=licExp(Number(L.expDay||0)))return false;
+  var day=dayFromTs(rx+1)-1;
+  if(!(day>Number(L.expDay||0)))return false;
+  L.expDay=day;L.renewedMs=rx;L.renewedAt=Date.now();
+  licSave(L);
+  return true;
+}
+/* وقت الفتح: لو الاشتراك واقف/خلص، بنسأل قائمة الأكواد الأول (لو فيه نت).
+   لو القائمة بتقول لسه شغال: بنفتح على شاشة كلمة السر — من غير كود جديد.
+   لو مفيش نت: شاشة التفعيل زي ما هي بالظبط. */
+function liclBootRenewal(){
+  if(liclBootChecked)return;
+  liclBootChecked=true;
+  try{
+    var L=licStore();
+    if(!L||!L.code)return;
+    if(licState().state==='active')return;
+    liclFetch().then(function(res){
+      try{
+        if(res&&res.ok&&res.list)liclSaveList(res.list);
+        var got=liclApplyRenewal();
+        var st=licState();
+        if(st.state==='active'){
+          actMsg='';actUnlocked=false;
+          actBoot();
+          try{toast('الاشتراك اتجدد لحد '+dstr(st.exp)+' — اكتب كلمة السر')}catch(e3){}
+          return;
+        }
+        if(got)actRender();
+      }catch(e4){}
+    });
+  }catch(e5){}
+}
 var liclTick=0,liclVis=Date.now(),liclHidden=false;
 function liclSaveList(list){lsPut(LICL_KEY,{at:Date.now(),list:list})}
 function liclFromCache(){var c=liclCache();return c?{ok:false,list:c.list,at:Number(c.at||0),cached:true}:{ok:false,list:null,at:0,cached:false}}
@@ -3015,7 +3065,9 @@ function liclDecide(res){
   if(!h)return null;
   var e=null;
   for(var i=0;i<res.list.length;i++){if(res.list[i].hash===h){e=res.list[i];break}}
-  if(!e)return {reason:'missing'};
+  /* 1.2.96: كود مش موجود في القائمة = سيب المدة المحفوظة على الجهاز هي الحكم (مفيش قفل)،
+     عشان قائمة ناقصة أو تصدير ناقص ما يقفلش محل شغال. الإيقاف بيتم بـ«إيقاف الكود» (state:stopped). */
+  if(!e)return null;
   if(e.state==='stopped')return {reason:'stopped'};
   if(e.exp&&Date.now()>e.exp)return {reason:'expired',exp:e.exp};
   return null;
@@ -3064,6 +3116,7 @@ function liclGate(){
   liclPromise.then(function(res){
     liclLast=res;
     if(res&&res.ok&&res.list)liclSaveList(res.list);
+    try{liclApplyRenewal()}catch(eR){}
     if(document.body.classList.contains('admin')||document.body.classList.contains('admgate'))return;
     var b=liclDecide(res);
     if(b){liclBlock=b;liclLock(b);return}
@@ -3207,6 +3260,7 @@ function boot(){
     liclPromise.then(function(res){
       try{
         if(res&&res.ok&&res.list)liclSaveList(res.list);
+        try{liclApplyRenewal()}catch(eR){}
         if(licState().state==='active'){
           liclReset();
           document.body.classList.remove('locked');
@@ -5787,6 +5841,7 @@ function actFinish(){
 
 /* ---------- التشغيل ---------- */
 function actBoot(){
+  try{liclBootRenewal()}catch(e0){}
   var st=licState();
   var role=actRole();
   var P=actPassGet();
