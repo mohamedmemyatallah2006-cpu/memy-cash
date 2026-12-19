@@ -3,7 +3,7 @@
     {
       "hash": "09be0be1adf92d05548cfc212621ad47f0e155e2db47b52d54cbc037e181a919",
       "state": "active",
-      "exp": 2452031999999
+      "exp": 2720217599999
     },
     {
       "hash": "7497398c409de9ec33ca77204b0446dc6921c477f90edd7c81fcaf351ea7145e",
@@ -12,11 +12,6 @@
     },
     {
       "hash": "647ae6b9336b0b786c2c60b1a6f0f4ee3ba59e9c7e7fbfc0b23dec081d5fa6ab",
-      "state": "active",
-      "exp": 1805068799999
-    },
-    {
-      "hash": "94258b30d3b39b29d35154566b0910474d70b51f0dfede6bc1f0bf2e5eb49025",
       "state": "active",
       "exp": 1805068799999
     },
